@@ -313,6 +313,15 @@
     background-color: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
   }
 
+  /* Wide tables scroll inside their panel; the page itself never scrolls.
+     position:relative makes the wrapper the containing block for the
+     absolutely-positioned .sr-only help text inside table cells, so that
+     text is clipped too instead of extending the document scroll box. */
+  .table-scroll {
+    position: relative;
+    overflow-x: auto;
+  }
+
   .mono {
     font-family: var(--font-mono);
     font-size: var(--text-xs);

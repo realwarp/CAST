@@ -119,6 +119,7 @@ export function InspectionPanel({
 
             {/* ---- per-file results ---- */}
             {scan.files.length > 0 ? (
+              <div className="table-scroll">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -135,6 +136,7 @@ export function InspectionPanel({
                   ))}
                 </tbody>
               </table>
+              </div>
             ) : null}
 
             {/* ---- limitations the engine disclosed ---- */}

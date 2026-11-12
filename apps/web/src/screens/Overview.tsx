@@ -88,6 +88,7 @@ export function Overview() {
               {deliveries.length} total
             </span>
           </div>
+          <div className="table-scroll">
           <table className="data-table">
             <thead>
               <tr>
@@ -121,6 +122,7 @@ export function Overview() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </>

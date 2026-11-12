@@ -106,16 +106,17 @@ export function DeliveryWorkspace() {
     setScanError(null);
     try {
       await api.startScan(delivery.id);
+      // Fetch the queued run now; the polling effect takes over from here and
+      // refreshes until the run settles.
+      reload();
     } catch (err) {
-      setScanning(false);
       setScanError(err instanceof Error ? err : new Error(String(err)));
+    } finally {
+      setScanning(false);
     }
   };
 
   const onScanDisabledReason = () => {
-    if (scanStatus === "COMPLETED" || scanStatus === "COMPLETED_WITH_ERRORS" || scanStatus === "FAILED") {
-      return "Inspection already settled";
-    }
     if (scanStatus === "QUEUED" || scanStatus === "SCANNING") {
       return "Inspection already running";
     }
@@ -227,6 +228,7 @@ export function DeliveryWorkspace() {
               <p className="hint">Every change to this delivery is recorded here.</p>
             </div>
           ) : (
+            <div className="table-scroll">
             <table className="data-table">
               <thead>
                 <tr>
@@ -245,6 +247,7 @@ export function DeliveryWorkspace() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </Panel>
 
@@ -506,7 +509,7 @@ function RequirementsPanel({
           findings during inspection.
         </EmptyState>
       ) : (
-        <ul className="mb-5 flex fs-col divide-y divide-[color-mix(in_srgb,var(--color-line)_55%,transparent)]">
+        <ul className="mb-5 flex flex-col divide-y divide-[color-mix(in_srgb,var(--color-line)_55%,transparent)]">
           {requirements.map((req) => (
             <li key={req.id} className="flex items-start justify-between gap-4 py-3">
               <div className="min-w-0">
@@ -696,6 +699,7 @@ function FilesPanel({
       </div>
 
       {files.length > 0 ? (
+        <div className="table-scroll">
         <table className="data-table">
           <thead>
             <tr>
@@ -760,6 +764,7 @@ function FilesPanel({
             ))}
           </tbody>
         </table>
+        </div>
       ) : null}
     </Panel>
   );

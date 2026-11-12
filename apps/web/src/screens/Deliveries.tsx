@@ -58,7 +58,8 @@ export function Deliveries() {
         </div>
       ) : (
         <div className="panel">
-          <table className="data-table">
+          <div className="table-scroll">
+            <table className="data-table">
             <thead>
               <tr>
                 <th scope="col">Delivery</th>
@@ -93,7 +94,8 @@ export function Deliveries() {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
       )}
     </>

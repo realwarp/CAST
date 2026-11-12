@@ -636,6 +636,49 @@ describe("scan API", () => {
     expect(bundle.json.findings.length).toBe(run.findingsTotal);
   });
 
+  test("the workspace bundle exposes the run immediately after a 202", async () => {
+    const id = await createDelivery("Scan Bundle Visible");
+    await upload(id, [
+      { name: "f", filename: "Proposal.pdf", contentType: "application/pdf", data: PDF_BYTES },
+    ]);
+
+    const queued = await call("POST", `/api/deliveries/${id}/scans`);
+    expect(queued.status).toBe(202);
+    const runId = queued.json.run.id as string;
+
+    // The client reloads the bundle right after the POST; it must not observe
+    // a stale NOT_SCANNED bundle or it will never see the run (Phase 2 browser
+    // verification defect: the UI never left the "No inspection yet" state).
+    const bundle = await call("GET", `/api/deliveries/${id}`);
+    expect(bundle.json.scanStatus).not.toBe("NOT_SCANNED");
+    expect(["QUEUED", "SCANNING", "COMPLETED", "COMPLETED_WITH_ERRORS", "FAILED"]).toContain(
+      bundle.json.scanStatus,
+    );
+    expect(bundle.json.scanCurrent?.id).toBe(runId);
+    expect(bundle.json.scanHistory[0]?.id).toBe(runId);
+
+    await pollRun(id, runId);
+  });
+
+  test("accepts a second run after the first settles", async () => {
+    const id = await createDelivery("Scan Re-run");
+    await upload(id, [
+      { name: "f", filename: "Proposal.pdf", contentType: "application/pdf", data: PDF_BYTES },
+    ]);
+
+    const first = await call("POST", `/api/deliveries/${id}/scans`);
+    expect(first.status).toBe(202);
+    await pollRun(id, first.json.run.id as string);
+
+    const second = await call("POST", `/api/deliveries/${id}/scans`);
+    expect(second.status).toBe(202);
+    await pollRun(id, second.json.run.id as string);
+
+    const bundle = await call("GET", `/api/deliveries/${id}`);
+    expect(bundle.json.scanHistory.length).toBe(2);
+    expect(bundle.json.scanHistory[0].number).toBe(2);
+  });
+
   test("refuses a second scan while one is running", async () => {
     const id = await createDelivery("Scan Concurrency");
     await upload(id, [
