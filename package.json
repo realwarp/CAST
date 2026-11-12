@@ -1,0 +1,29 @@
+{
+  "name": "cast",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CAST — Shape the handoff. Intelligent project delivery verification.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "dev:server": "bun run --filter 'cast-server' dev",
+    "dev:web": "bun run --filter 'cast-web' dev",
+    "build": "bun run typecheck && bun run --filter '*' build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "lint": "bun run --filter '*' lint"
+  },
+  "engines": {
+    "bun": ">=1.1.0",
+    "node": ">=22.0.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/bun": "^1.4.4"
+  }
+}

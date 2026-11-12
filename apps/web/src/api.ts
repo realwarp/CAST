@@ -1,0 +1,221 @@
+import type {
+  Delivery,
+  Finding,
+  Requirement,
+  RequirementInput,
+  ScanRun,
+  ScanRunSummary,
+  ScanSummary,
+  StoredFile,
+} from "@cast/shared";
+import { DeliveryState, type ScanLifecycle } from "@cast/shared";
+
+/**
+ * Typed client for the CAST API. Same-origin in dev (Vite proxy) and prod
+ * (served beside the API). All server-derived strings are rendered as text
+ * by React — never as markup.
+ */
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: unknown;
+  constructor(status: number, code: string, message: string, details?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+interface ApiEnvelope {
+  error?: { code: string; message: string; details?: unknown };
+}
+
+async function request<T>(
+  path: string,
+  init?: RequestInit & { json?: unknown },
+): Promise<T> {
+  const { json, ...rest } = init ?? {};
+  const res = await fetch(path, {
+    ...rest,
+    headers: {
+      ...(json !== undefined ? { "content-type": "application/json" } : {}),
+      ...(rest.headers ?? {}),
+    },
+    body: json !== undefined ? JSON.stringify(json) : rest.body,
+  });
+
+  const text = await res.text();
+  let payload: unknown = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!res.ok) {
+    const envelope = (payload ?? {}) as ApiEnvelope;
+    throw new ApiError(
+      res.status,
+      envelope.error?.code ?? "unknown_error",
+      envelope.error?.message ?? `Request failed (${res.status})`,
+      envelope.error?.details,
+    );
+  }
+  return payload as T;
+}
+
+/* ----------------------------- shapes ------------------------------ */
+
+export interface DeliveryBundle {
+  delivery: Delivery;
+  files: StoredFile[];
+  requirements: Requirement[];
+  findings: Finding[];
+  /** Legacy projection of the latest run (kept for back-compat). */
+  scan: ScanSummary | null;
+  /** Lifecycle of the latest run, or NOT_SCANNED when none exists. */
+  scanStatus: ScanLifecycle;
+  /** Full latest run with per-file results, or null when never scanned. */
+  scanCurrent: ScanRun | null;
+  /** Most recent runs, newest first. */
+  scanHistory: ScanRunSummary[];
+  audit: AuditEvent[];
+}
+
+export interface AuditEvent {
+  id: string;
+  deliveryId: string;
+  at: string;
+  actor: string;
+  action: string;
+  detail: string;
+}
+
+export interface UploadResult {
+  file: StoredFile;
+  duplicate: boolean;
+  nameSanitized: boolean;
+}
+
+export type DeliveryInput = {
+  name: string;
+  recipient: string;
+  description?: string;
+  purpose?: string;
+  brief?: string;
+  restrictedTerms?: string[];
+  notes?: string;
+};
+
+/* ------------------------------ api ------------------------------- */
+
+export const api = {
+  health: () => request<{ ok: boolean }>("/api/health"),
+
+  listDeliveries: () =>
+    request<{ deliveries: Delivery[] }>("/api/deliveries").then(
+      (r) => r.deliveries,
+    ),
+
+  createDelivery: (input: DeliveryInput) =>
+    request<{ delivery: Delivery }>("/api/deliveries", {
+      method: "POST",
+      json: input,
+    }).then((r) => r.delivery),
+
+  getDelivery: (id: string) =>
+    request<DeliveryBundle>(`/api/deliveries/${encodeURIComponent(id)}`),
+
+  updateDelivery: (id: string, patch: Partial<DeliveryInput>) =>
+    request<{ delivery: Delivery }>(`/api/deliveries/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      json: patch,
+    }).then((r) => r.delivery),
+
+  deleteDelivery: (id: string) =>
+    request<{ ok: boolean }>(`/api/deliveries/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+
+  listFiles: (id: string) =>
+    request<{ files: StoredFile[] }>(
+      `/api/deliveries/${encodeURIComponent(id)}/files`,
+    ).then((r) => r.files),
+
+  uploadFiles: async (id: string, files: File[]): Promise<UploadResult[]> => {
+    const form = new FormData();
+    for (const file of files) form.append("files", file, file.name);
+    const res = await fetch(
+      `/api/deliveries/${encodeURIComponent(id)}/files`,
+      { method: "POST", body: form },
+    );
+    const text = await res.text();
+    let payload: unknown = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = null;
+      }
+    }
+    if (!res.ok) {
+      const envelope = (payload ?? {}) as ApiEnvelope;
+      throw new ApiError(
+        res.status,
+        envelope.error?.code ?? "unknown_error",
+        envelope.error?.message ?? `Upload failed (${res.status})`,
+        envelope.error?.details,
+      );
+    }
+    return (payload as { files: UploadResult[] }).files;
+  },
+
+  deleteFile: (deliveryId: string, fileId: string) =>
+    request<{ ok: boolean }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/files/${encodeURIComponent(fileId)}`,
+      { method: "DELETE" },
+    ),
+
+  addRequirements: (deliveryId: string, inputs: RequirementInput[]) =>
+    request<{ requirements: Requirement[] }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/requirements`,
+      { method: "POST", json: inputs },
+    ).then((r) => r.requirements),
+
+  updateRequirement: (
+    reqId: string,
+    patch: Partial<Pick<Requirement, "label" | "description" | "required">>,
+  ) =>
+    request<{ requirement: Requirement }>(
+      `/api/requirements/${encodeURIComponent(reqId)}`,
+      { method: "PATCH", json: patch },
+    ).then((r) => r.requirement),
+
+  deleteRequirement: (reqId: string) =>
+    request<{ ok: boolean }>(`/api/requirements/${encodeURIComponent(reqId)}`, {
+      method: "DELETE",
+    }),
+
+  startScan: (deliveryId: string) =>
+    request<{ run: ScanRunSummary }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/scans`,
+      { method: "POST" },
+    ).then((r) => r.run),
+
+  listScanRuns: (deliveryId: string) =>
+    request<{ scanStatus: ScanLifecycle; runs: ScanRunSummary[] }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/scans`,
+    ),
+
+  getScanRun: (deliveryId: string, runId: string) =>
+    request<{ run: ScanRun }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/scans/${encodeURIComponent(runId)}`,
+    ).then((r) => r.run),
+};
+
+export { DeliveryState };

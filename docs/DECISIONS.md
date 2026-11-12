@@ -1,0 +1,132 @@
+# CAST — Technical Decisions
+
+Record of the meaningful product, security and cost decisions taken during design and
+implementation, with the reasoning behind each.
+
+---
+
+## D1. Greenfield TypeScript monorepo, no reuse from FLUX
+
+**Decision:** Build CAST as a fresh TypeScript project. The only reusable asset identified
+in the environment was `Desktop\FLUX` (the WARP ecosystem's `Idea → Code` product), which
+is a terminal CLI coding agent with a completely different runtime, dependency set and
+concerns. Nothing in it transfers to CAST beyond brand philosophy.
+
+**Reason:** Reusing unrelated code would cost more than it saves and would blur product
+boundaries. FLUX stays untouched.
+
+## D2. Bun for package management and dev scripts, Node-compatible output
+
+**Decision:** Use Bun (`bun install`, `bun run`, `bun test`) for developer workflow, and
+keep the server code Node-compatible (no Bun-only runtime APIs) so the backend runs on
+Node as well.
+
+**Reason:** Bun is already installed (1.4.4) and gives fast installs and a built-in test
+runner. Node-compatibility keeps deployment/hosting options open and avoids lock-in to a
+single runtime for the processing layer that handles untrusted files.
+
+## D3. Two-process architecture: API server + SPA frontend, developed separately
+
+**Decision:**
+- `apps/server` — typed HTTP API, file ingestion, inspection orchestration, persistence.
+- `apps/web` — React SPA (Vite) with the CAST design system.
+
+**Reason:** Clear separation between application logic and presentation, matching the
+requirement for clean layering between API, application logic and inspection engines. A
+dev proxy keeps development seamless; production build serves static assets from the
+server.
+
+## D4. Local persistence: SQLite via a thin typed data layer, no external DB
+
+**Decision:** Persist deliveries, files, findings, decisions and audit events in a local
+SQLite file inside the app's data directory. No database server, no cloud.
+
+**Reason:** Delivery history and auditability genuinely benefit from durable storage
+(audit trail, rescans, manifests). SQLite is embedded, transactional, requires no
+infrastructure, and matches the "runs locally" constraint.
+
+## D5. File inspection core as a workspace package with a registry of inspectors
+
+**Decision:** `packages/inspectors` (plus `archive`, `intelligence`, `ai`, `reports`,
+`core`, `shared`) — but only where it genuinely improves maintainability. A single
+`Finding` model, a single rule-catalog vocabulary, and one normalization step shared by
+every inspector.
+
+**Reason:** The brief explicitly asks for independent inspectors with a common interface,
+not one enormous function. Splitting archives, intelligence, AI and reports keeps each
+concern testable in isolation.
+
+## D6. ESM + workspace-internal imports compiled per app (no bundler for server)
+
+**Decision:** Strict TypeScript, ESM, `tsc` build for the server. The web app uses Vite.
+
+**Reason:** Predictable, reproducible builds with minimal configuration; Vite is the
+modern standard for React SPAs and gives fast HMR.
+
+## D7. ZIP archives are parsed in memory with hard safety limits — never `unzip` to disk
+
+**Decision:** Read ZIP central directory ourselves (via a maintained library with
+explicit bounds), enforce: max entry count, max uncompressed (per-entry and total)
+size, max compression ratio, max nesting depth (ZIP-in-ZIP), sanitized entry names
+(traversal / absolute / drive-letter / UNC rejected), and never extract to arbitrary
+paths.
+
+**Reason:** ZIP content is fully attacker-controlled. This is the highest-risk import
+surface in the product (zip bombs, path traversal, malicious filenames).
+
+## D8. AI is optional and evidence-grounded; deterministic path must work without it
+
+**Decision:** All inspection, package intelligence, and release decisions function with
+zero AI configured. AI adds brief parsing assistance, contextual explanations and
+cross-file inference — always schema-validated and marked `inferred`.
+
+**Reason:** The product promise is evidence, not AI assertion. It also keeps the local-
+only mode genuinely useful (no network dependency).
+
+## D9. API keys only via environment variables, never stored
+
+**Decision:** Provider config references environment variable *names* (like FLUX does).
+No key values are persisted to disk, logs, manifests or reports.
+
+**Reason:** Standard secret-handling practice; matches WARP ecosystem conventions.
+
+## D10. Fixture-driven testing with programmatically generated synthetic documents
+
+**Decision:** Generate test documents (PDF/DOCX/XLSX/PPTX/PNG/ZIP) in code so tests are
+reproducible and don't depend on checked-in binary blobs with unclear provenance.
+
+**Reason:** Deterministic tests, reviewable fixtures, no licensing questions, and the
+demo package is built the same way.
+
+## D11. Fixtures are generated, never hand-crafted findings
+
+**Decision:** The demo (ACME branding package) plants *real conditions* in synthetic files
+(speaker notes, hidden sheet, version ambiguity, missing deliverable) and lets the
+inspection engine discover them. No demo-specific hardcoding in inspectors.
+
+**Reason:** A fake finding would undermine the product's central claim.
+
+## D12. Design identity: typography-led, dark, restrained; motion tells the story
+
+**Decision:** Deep charcoal surfaces, warm white type, single restrained accent, thin
+borders, strong typographic hierarchy, purposeful motion (files → structured package →
+verified release). CAST wordmark is independent; WARP does not appear in UI.
+
+**Reason:** Required by the brief; also the correct positioning for a professional trust
+tool.
+
+## D13. Local-only default; external AI transmission is an explicit opt-in
+
+**Decision:** File bytes never leave the machine by default. If the user enables an
+external provider, the UI discloses exactly what may be sent (extracted text excerpts +
+structured findings, not original files).
+
+**Reason:** The product processes confidential documents; privacy is a first-class
+feature, not a footnote.
+
+## D14. No authentication for the local MVP
+
+**Decision:** The local prototype runs as a single-user tool on localhost.
+
+**Reason:** Brief explicitly says no accounts/auth needed for v1. Documented as a known
+limitation in SECURITY.md (whoever can reach the port has full access).

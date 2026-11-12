@@ -1,0 +1,23 @@
+{
+  "name": "@cast/archive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "description": "Security-critical ZIP inspection for CAST: bounded, fail-closed archive parsing (docs/SECURITY.md §3). No runtime dependencies; adversarial fixtures come from @cast/synth (dev only).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "build": "tsc -p tsconfig.json",
+    "dev": "echo \"@cast/archive has no dev process\"",
+    "lint": "echo \"no lint configured\""
+  },
+  "devDependencies": {
+    "@cast/synth": "workspace:*",
+    "typescript": "^5.9.3",
+    "@types/bun": "^1.4.4"
+  }
+}

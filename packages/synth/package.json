@@ -1,0 +1,22 @@
+{
+  "name": "@cast/synth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "description": "Programmatic synthetic document generation for CAST tests and the demo delivery (docs/DECISIONS.md D10, D11). Fixtures are built in code, never shipped as binary blobs.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "build": "tsc -p tsconfig.json",
+    "dev": "echo \"@cast/synth has no dev process\"",
+    "lint": "echo \"no lint configured\""
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/bun": "^1.4.4"
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-11T00:00:00.000Z",
+  "title": "Design System: CAST",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Deep Charcoal",
+        "canonical": "#141311",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel Charcoal",
+        "canonical": "#1b1917",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Hover Charcoal",
+        "canonical": "#232120",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Warm Hairline",
+        "canonical": "#2d2a27",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Deep Hairline",
+        "canonical": "#3a3632",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "#ece7dc",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Warm Grey",
+        "canonical": "#b7afa2",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Deep Warm Grey",
+        "canonical": "#8a8375",
+        "tonalRamp": ["#141311", "#1b1917", "#232120", "#2d2a27", "#3a3632", "#8a8375", "#b7afa2", "#ece7dc"]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Handstamp Brass",
+        "canonical": "#d8a44a",
+        "tonalRamp": ["#120900", "#312001", "#533801", "#785305", "#9f7011", "#c39033", "#e6b258", "#ffd799"]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Brightened Brass",
+        "canonical": "#e4b568",
+        "tonalRamp": ["#120900", "#312001", "#533800", "#785303", "#9d711d", "#bf9144", "#e2b366", "#fdd89d"]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Brass Ink",
+        "canonical": "#241c0e",
+        "tonalRamp": ["#110a01", "#2a2214", "#463d2e", "#635a4a", "#837968", "#a39987", "#c5baa8", "#e8ddca"]
+      },
+      "ready": {
+        "role": "state",
+        "displayName": "Verified Green",
+        "canonical": "#8fbe74",
+        "tonalRamp": ["#040f00", "#122a01", "#254907", "#3e6820", "#5c8941", "#7caa61", "#9ccc81", "#beefa3"]
+      },
+      "review": {
+        "role": "state",
+        "displayName": "Review Brass",
+        "canonical": "#d8a44a",
+        "tonalRamp": ["#120900", "#312001", "#533801", "#785305", "#9f7011", "#c39033", "#e6b258", "#ffd799"]
+      },
+      "blocked": {
+        "role": "state",
+        "displayName": "Blocked Coral",
+        "canonical": "#e07862",
+        "tonalRamp": ["#1d0200", "#460901", "#751300", "#983724", "#bc5843", "#e07862", "#fe9f8a", "#fdd3c9"]
+      },
+      "info": {
+        "role": "state",
+        "displayName": "Inspector Blue",
+        "canonical": "#7ba7c4",
+        "tonalRamp": ["#000d17", "#00273b", "#18435c", "#36607b", "#55809c", "#75a0bd", "#95c2e0", "#bee4fd"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Page Title", "purpose": "Page titles, one per screen — the largest type in the app." },
+      "title": { "displayName": "Panel Title", "purpose": "Panel header bands; empty-state titles run the same weight at 15px." },
+      "body": { "displayName": "Body", "purpose": "Prose, table cells, hints — capped at 52–75 characters per line." },
+      "control": { "displayName": "Control", "purpose": "Buttons, nav links, file names — the interactive register." },
+      "label": { "displayName": "Micro-Label", "purpose": "Uppercase field labels and table column headers." },
+      "mono": { "displayName": "Measurement Mono", "purpose": "Hashes, byte sizes, formats, timestamps, counts — fact from narration." },
+      "chip": { "displayName": "State Chip", "purpose": "Quiet mono state markers at label size." },
+      "verdict": { "displayName": "Verdict", "purpose": "Verdict badges — the release decision in uppercase." }
+    },
+    "motion": [
+      { "name": "control", "value": "160ms ease-out", "purpose": "Buttons, fields, and dropzone state transitions (background-color, border-color, color)." },
+      { "name": "nav", "value": "150ms ease-out", "purpose": "Rail navigation link color and fill transitions." },
+      { "name": "row", "value": "120ms ease-out", "purpose": "Data-table row hover fill." },
+      { "name": "skeleton-sweep", "value": "1.4s ease-out infinite", "purpose": "The system's only gradient: the loading skeleton sweep between the two surface tones." },
+      { "name": "reduced-motion", "value": "0.01ms", "purpose": "prefers-reduced-motion clamps all animation and transition durations to effectively zero." }
+    ],
+    "breakpoints": [
+      { "name": "rail-collapse", "value": "900px" },
+      { "name": "form-grid", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single brass action — exactly one per panel; the action that moves work forward.",
+      "html": "<button class=\"ds-btn-primary\">New delivery</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--color-accent, #d8a44a); color: var(--color-accent-ink, #241c0e); border: 1px solid transparent; border-radius: 3px; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; font-weight: 530; letter-spacing: 0.01em; padding: 0.4rem 0.85rem; cursor: pointer; white-space: nowrap; transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out; } .ds-btn-primary:hover { background-color: var(--color-accent-strong, #e4b568); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent, #d8a44a); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined companion to the primary — cancel actions and file choosers.",
+      "html": "<button class=\"ds-btn-secondary\">Choose files</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: transparent; color: var(--color-ink, #ece7dc); border: 1px solid var(--color-line-strong, #3a3632); border-radius: 3px; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; font-weight: 530; letter-spacing: 0.01em; padding: 0.4rem 0.85rem; cursor: pointer; white-space: nowrap; transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out; } .ds-btn-secondary:hover { background-color: var(--color-surface-2, #232120); border-color: var(--color-ink-3, #8a8375); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-accent, #d8a44a); outline-offset: 2px; } .ds-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Borderless tertiary row action — Edit, Remove, Keep.",
+      "html": "<button class=\"ds-btn-ghost\">Remove</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: transparent; color: var(--color-ink-2, #b7afa2); border: 1px solid transparent; border-radius: 3px; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; font-weight: 530; letter-spacing: 0.01em; padding: 0.3rem 0.55rem; cursor: pointer; white-space: nowrap; transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out; } .ds-btn-ghost:hover { background-color: var(--color-surface-2, #232120); color: var(--color-ink, #ece7dc); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-accent, #d8a44a); outline-offset: 2px; } .ds-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Coral-outlined destructive confirmation — delete actions only.",
+      "html": "<button class=\"ds-btn-danger\">Delete permanently</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: transparent; color: var(--color-blocked, #e07862); border: 1px solid color-mix(in srgb, var(--color-blocked, #e07862) 45%, transparent); border-radius: 3px; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; font-weight: 530; letter-spacing: 0.01em; padding: 0.4rem 0.85rem; cursor: pointer; white-space: nowrap; transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out; } .ds-btn-danger:hover { background-color: color-mix(in srgb, var(--color-blocked, #e07862) 12%, transparent); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-accent, #d8a44a); outline-offset: 2px; } .ds-btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Text Field with Label",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "The form input — sinks into the ground, brass focus border, uppercase micro-label above.",
+      "html": "<div class=\"ds-field-group\">\n  <label class=\"ds-field-label\" for=\"ds-field-demo\">Delivery name</label>\n  <input class=\"ds-field\" id=\"ds-field-demo\" placeholder=\"ACME branding final\" />\n  <p class=\"ds-field-hint\">e.g. ACME branding final</p>\n</div>",
+      "css": ".ds-field-group { display: flex; flex-direction: column; gap: 0.125rem; max-width: 24rem; } .ds-field-label { display: block; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.6875rem; font-weight: 590; letter-spacing: 0.09em; text-transform: uppercase; color: var(--color-ink-3, #8a8375); margin-bottom: 0.4rem; } .ds-field { display: block; width: 100%; box-sizing: border-box; background-color: var(--color-ground, #141311); border: 1px solid var(--color-line-strong, #3a3632); border-radius: 3px; color: var(--color-ink, #ece7dc); font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; padding: 0.45rem 0.6rem; transition: border-color 160ms ease-out; } .ds-field::placeholder { color: var(--color-ink-3, #8a8375); } .ds-field:hover { border-color: var(--color-ink-3, #8a8375); } .ds-field:focus { border-color: var(--color-accent, #d8a44a); outline: none; } .ds-field:focus-visible { outline: 2px solid var(--color-accent, #d8a44a); outline-offset: 1px; } .ds-field-hint { margin: 0.25rem 0 0; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.75rem; line-height: 1.55; color: var(--color-ink-3, #8a8375); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The container of nearly everything — raised charcoal sheet with a titled header band and mono count.",
+      "html": "<section class=\"ds-panel\">\n  <header class=\"ds-panel-header\">\n    <h2 class=\"ds-panel-title\">Delivered files</h2>\n    <span class=\"ds-panel-count\">4 stored</span>\n  </header>\n  <div class=\"ds-panel-body\">Panel content sits here.</div>\n</section>",
+      "css": ".ds-panel { background-color: var(--color-surface, #1b1917); border: 1px solid var(--color-line, #2d2a27); border-radius: 4px; } .ds-panel-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.1rem 0.75rem; border-bottom: 1px solid var(--color-line, #2d2a27); } .ds-panel-title { margin: 0; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; font-weight: 640; letter-spacing: 0.02em; color: var(--color-ink, #ece7dc); } .ds-panel-count { font-family: var(--font-mono, 'Fragment Mono', ui-monospace, monospace); font-size: 0.75rem; letter-spacing: 0.01em; color: var(--color-ink-3, #8a8375); } .ds-panel-body { padding: 1.1rem; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; line-height: 1.625; color: var(--color-ink-2, #b7afa2); }"
+    },
+    {
+      "name": "State Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Quiet mono state marker at label size — file statuses, terms, demo and inspecting states.",
+      "html": "<span class=\"ds-chip\">stored</span> <span class=\"ds-chip ds-chip-ready\">inspected</span> <span class=\"ds-chip ds-chip-blocked\">rejected</span> <span class=\"ds-chip ds-chip-info\">must include</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-mono, 'Fragment Mono', ui-monospace, monospace); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--color-ink-2, #b7afa2); border: 1px solid var(--color-line-strong, #3a3632); border-radius: 3px; padding: 0.14rem 0.45rem; white-space: nowrap; } .ds-chip-ready { color: var(--color-ready, #8fbe74); border-color: color-mix(in srgb, var(--color-ready, #8fbe74) 45%, transparent); } .ds-chip-blocked { color: var(--color-blocked, #e07862); border-color: color-mix(in srgb, var(--color-blocked, #e07862) 45%, transparent); } .ds-chip-review { color: var(--color-review, #d8a44a); border-color: color-mix(in srgb, var(--color-review, #d8a44a) 45%, transparent); } .ds-chip-info { color: var(--color-info, #7ba7c4); border-color: color-mix(in srgb, var(--color-info, #7ba7c4) 45%, transparent); }"
+    },
+    {
+      "name": "Verdict Badge",
+      "kind": "custom",
+      "refersTo": "verdict",
+      "description": "Signature: the release decision itself — larger than a chip, uppercase, washed in its state color.",
+      "html": "<span class=\"ds-verdict ds-verdict-ready\">Ready to release</span> <span class=\"ds-verdict ds-verdict-pending\">Not evaluated</span>",
+      "css": ".ds-verdict { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.75rem; font-weight: 620; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 3px; padding: 0.28rem 0.7rem; white-space: nowrap; } .ds-verdict-ready { color: var(--color-ready, #8fbe74); border: 1px solid color-mix(in srgb, var(--color-ready, #8fbe74) 55%, transparent); background-color: color-mix(in srgb, var(--color-ready, #8fbe74) 9%, transparent); } .ds-verdict-review { color: var(--color-review, #d8a44a); border: 1px solid color-mix(in srgb, var(--color-review, #d8a44a) 55%, transparent); background-color: color-mix(in srgb, var(--color-review, #d8a44a) 9%, transparent); } .ds-verdict-blocked { color: var(--color-blocked, #e07862); border: 1px solid color-mix(in srgb, var(--color-blocked, #e07862) 55%, transparent); background-color: color-mix(in srgb, var(--color-blocked, #e07862) 9%, transparent); } .ds-verdict-pending { color: var(--color-ink-3, #8a8375); border: 1px solid var(--color-line-strong, #3a3632); }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Signature: the fixed left rail — wordmark, text-only links, brass tick marking current position.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\">\n  <div class=\"ds-nav-brand\">\n    <p class=\"ds-nav-wordmark\">CAST</p>\n    <p class=\"ds-nav-tagline\">Shape the handoff</p>\n  </div>\n  <ul class=\"ds-nav-list\">\n    <li><a class=\"ds-nav-link ds-nav-link-active\" href=\"#overview\"><span class=\"ds-nav-tick\" aria-hidden=\"true\"></span>Overview</a></li>\n    <li><a class=\"ds-nav-link\" href=\"#deliveries\"><span class=\"ds-nav-tick ds-nav-tick-idle\" aria-hidden=\"true\"></span>Deliveries</a></li>\n    <li><a class=\"ds-nav-link\" href=\"#findings\"><span class=\"ds-nav-tick ds-nav-tick-idle\" aria-hidden=\"true\"></span>Findings</a></li>\n  </ul>\n  <p class=\"ds-nav-foot\">Local · no account · nothing leaves this machine</p>\n</nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; width: 13.5rem; min-height: 18rem; background-color: var(--color-ground, #141311); border-right: 1px solid var(--color-line, #2d2a27); } .ds-nav-brand { padding: 1.5rem 1.25rem 0.5rem; } .ds-nav-wordmark { margin: 0; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: var(--color-ink, #ece7dc); } .ds-nav-tagline { margin: 0.125rem 0 0; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.75rem; font-weight: 430; letter-spacing: 0.02em; color: var(--color-ink-3, #8a8375); } .ds-nav-list { list-style: none; margin: 1rem 0 0; padding: 0 0.75rem; display: flex; flex-direction: column; gap: 0.125rem; } .ds-nav-link { display: flex; align-items: center; border-radius: 3px; padding: 0.5rem 0.75rem; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; font-weight: 530; letter-spacing: 0.01em; color: var(--color-ink-2, #b7afa2); text-decoration: none; transition: color 150ms ease-out, background-color 150ms ease-out; } .ds-nav-link:hover { background-color: var(--color-surface, #1b1917); color: var(--color-ink, #ece7dc); } .ds-nav-link:focus-visible { outline: 2px solid var(--color-accent, #d8a44a); outline-offset: 2px; } .ds-nav-link-active { background-color: var(--color-surface-2, #232120); color: var(--color-ink, #ece7dc); } .ds-nav-tick { display: inline-block; width: 2px; height: 1.1rem; margin-right: 0.75rem; border-radius: 9999px; background-color: var(--color-accent, #d8a44a); } .ds-nav-tick-idle { background-color: transparent; } .ds-nav-foot { margin: 0; padding: 0.5rem 1.25rem 1.25rem; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.06em; color: var(--color-ink-3, #8a8375); }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "table-cell",
+      "description": "Signature: the primary listing form — uppercase micro-heads, hairline rules, mono measurement columns, quiet row hover.",
+      "html": "<table class=\"ds-table\">\n  <thead>\n    <tr><th>File</th><th>Size</th><th>SHA-256</th><th>Imported</th></tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td class=\"ds-table-name\">Proposal_v2.pdf</td>\n      <td class=\"ds-table-mono\">2.1 MB</td>\n      <td class=\"ds-table-mono\">9f2c…41a0</td>\n      <td class=\"ds-table-mono\">Nov 11, 2026 14:02</td>\n    </tr>\n    <tr>\n      <td class=\"ds-table-name\">Logo_Final.png</td>\n      <td class=\"ds-table-mono\">484 KB</td>\n      <td class=\"ds-table-mono\">b81e…77c3</td>\n      <td class=\"ds-table-mono\">Nov 11, 2026 14:02</td>\n    </tr>\n  </tbody>\n</table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.875rem; } .ds-table th { text-align: left; font-family: var(--font-sans, 'Archivo Variable', system-ui, sans-serif); font-size: 0.6875rem; font-weight: 590; letter-spacing: 0.09em; text-transform: uppercase; color: var(--color-ink-3, #8a8375); padding: 0.5rem 1.1rem; border-bottom: 1px solid var(--color-line, #2d2a27); white-space: nowrap; } .ds-table td { padding: 0.6rem 1.1rem; border-bottom: 1px solid color-mix(in srgb, var(--color-line, #2d2a27) 55%, transparent); vertical-align: top; color: var(--color-ink-2, #b7afa2); } .ds-table tbody tr:last-child td { border-bottom: none; } .ds-table tbody tr { transition: background-color 120ms ease-out; } .ds-table tbody tr:hover { background-color: color-mix(in srgb, var(--color-surface-2, #232120) 55%, transparent); } .ds-table-mono { font-family: var(--font-mono, 'Fragment Mono', ui-monospace, monospace); font-size: 0.75rem; letter-spacing: 0.01em; } .ds-table-name { color: var(--color-ink, #ece7dc); font-weight: 530; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Press Proof Sheet",
+    "overview": "CAST is a verification instrument, not a dashboard. The interface reads like a press proof sheet laid out on a matte charcoal table: the deep ground is the table, panels are sheets resting on it in two raised layers, hairline warm borders are the registration marks, and every fact arrives typeset as evidence — measurements in Fragment Mono, claims in warm-white Archivo, decisions stamped in a single brass. Nothing glows, nothing floats, nothing casts a shadow; the surface is matte everywhere, and the only drama on screen is the state of the handoff itself.\n\nIt is an operator's tool, desktop-first and dense but calm: a fixed left rail and one content column of stacked panels and tables. Hierarchy is led by weight and tracking across a deliberately narrow size scale rather than by size jumps or ornament. Color beyond the warm neutral ramp appears only to report a state — a verdict, a file status, a restricted term. The release verdict is rendered as a decision the operator makes, never decoration the tool performs on their behalf.\n\nThe system refuses hero-metric scaffolds, icon-card grids, and glow-on-dark dashboards. There is no iconography at all: words carry meaning, Fragment Mono carries measurement, and state color carries status. The tone is plain and direct, like a proof sheet annotating itself.",
+    "keyCharacteristics": [
+      "Matte deep-charcoal ground rising through exactly two raised layers, bounded by hairline warm borders — no shadows, no blurs, no glows; the single gradient in the system is the loading skeleton's sweep",
+      "Warm-white Archivo Variable led by weight (400–800) and tracking; Fragment Mono reserved for measurement (hashes, sizes, timestamps, counts)",
+      "One brass accent for primary action, current position, attention, and the needs-review verdict — measured at 0.35–1.19% of pixels per screen",
+      "Green, coral, and blue exist only as state vocabulary — verdicts, file statuses, restricted terms — never decoration",
+      "Crisp near-square corners: 3px on controls, 4px on containers",
+      "Desktop-first Operate shell — fixed left rail (216px) plus a single content column; no phone layout",
+      "Keyboard focus is always visible: a 2px brass outline with 2px offset; every token pair in use passes WCAG AA"
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Brass (#d8a44a) is the only accent in the system, reserved for primary action, current position, attention, and the needs-review verdict. If brass appears anywhere else, it is wrong — and it stays under roughly 1.2% of pixels per screen. Its rarity is the point.",
+        "section": "colors"
+      },
+      {
+        "name": "The Verdicts-Only Rule",
+        "body": "Green, coral, and the state blue exist only to report a state — release verdicts, file statuses, restricted terms, errors. They are vocabulary, not decoration. If a color is not reporting a state, it is not on screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measurement-in-Mono Rule",
+        "body": "Anything measured or machine-generated — SHA-256 hashes, byte sizes, MIME formats, timestamps, counts (\"4 listed\", \"12 events\") — is set in Fragment Mono. Anything a human wrote is Archivo. The two typefaces divide fact from narration; never typeset measurement in Archivo or prose in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight-Leads Rule",
+        "body": "Hierarchy is carried by weight and tracking, not size: the whole app spans 11–24px while Archivo steps 400 → 430 → 530 → 560 → 590 → 620 → 640 → 700 → 800. Reach for a weight step before a size step.",
+        "section": "typography"
+      },
+      {
+        "name": "The One-Column Rule",
+        "body": "Content is a single stacked column of panels and tables over the fixed rail. Never tile panels into grids or split the column; the rail is the only permanent chrome.",
+        "section": "layout"
+      },
+      {
+        "name": "The Matte Rule",
+        "body": "Nothing casts, glows, or blurs. Depth comes only from the two raised charcoal layers and hairline borders; the skeleton's loading sweep is the one permitted gradient.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One-Shape-Per-Concept Rule",
+        "body": "Each concept has exactly one shape, used identically everywhere: buttons are buttons, chips are chips, verdicts are verdicts. Never remix a chip into a badge or a panel into a card.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do set every measurement in Fragment Mono at 12px — hashes, sizes, formats, timestamps, counts.",
+      "Do keep brass to primary action, current position, attention, and the needs-review verdict — roughly 1% of pixels per screen.",
+      "Do lead hierarchy with weight steps (530 → 640 → 700) and tracking before reaching for a larger size.",
+      "Do build hover and focus from the existing ramp — hairline border shifts and tonal fills over 120–160ms ease-out; keyboard focus is always the 2px brass outline with 2px offset.",
+      "Do use one primary action per panel; secondary actions outline, tertiary actions go ghost.",
+      "Do show loading as skeletons, and write empty states that teach (title, ≤52ch explanation, brass action).",
+      "Do cap prose line lengths (52–75ch) inside the single content column."
+    ],
+    "donts": [
+      "Don't add shadows, blurs, glows, or gradients — depth is tonal only (two raised layers plus hairlines); the skeleton sweep is the one exception.",
+      "Don't use green, coral, or blue outside state reporting, and never use any color decoratively.",
+      "Don't introduce iconography — words, mono, and state color carry meaning.",
+      "Don't build hero-metric scaffolds, icon-card grids, or glow-on-dark dashboards.",
+      "Don't tile panels into multi-column card grids; content is a single stacked column.",
+      "Don't add a third typeface or leave the defined size scale (11–24px in use) — step the weight instead.",
+      "Don't design below the ~900px collapsed-rail layout; there is no phone layout."
+    ]
+  }
+}

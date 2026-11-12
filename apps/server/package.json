@@ -1,0 +1,25 @@
+{
+  "name": "cast-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "lint": "echo \"no lint configured\""
+  },
+  "dependencies": {
+    "@cast/core": "workspace:*",
+    "@cast/inspectors": "workspace:*",
+    "@cast/shared": "workspace:*",
+    "@fastify/busboy": "^3.2.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@cast/synth": "workspace:*",
+    "typescript": "^5.9.3",
+    "@types/bun": "^1.4.4"
+  }
+}
