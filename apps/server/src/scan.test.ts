@@ -283,7 +283,7 @@ describe("scan lifecycle", () => {
     expect(run.limitations.join(" ")).toContain("duplicate file(s) were excluded");
   });
 
-  test("a rescan clears previous open findings but keeps resolved decisions", async () => {
+  test("a rescan appends fresh findings and keeps prior runs' findings forever", async () => {
     await addFixture({
       path: "meta.pdf",
       bytes: new Uint8Array(
@@ -294,14 +294,18 @@ describe("scan lifecycle", () => {
     });
     const first = await runToCompletion();
     expect(first.findingsTotal).toBeGreaterThan(0);
-    const open = repo.listFindings(deliveryId);
-    expect(open.length).toBe(first.findingsTotal);
-    repo.setFindingStatus(open[0]!.id, "resolved");
+    const run1Findings = repo.listFindings(deliveryId);
+    expect(run1Findings).toHaveLength(first.findingsTotal);
+    repo.setFindingStatus(run1Findings[0]!.id, "resolved");
 
-    await runToCompletion();
+    const second = await runToCompletion();
     const after = repo.listFindings(deliveryId);
-    expect(after.filter((f) => f.status === "open")).toHaveLength(first.findingsTotal);
-    expect(after.filter((f) => f.status === "resolved")).toHaveLength(1);
+    // Findings are append-only: the rescan records a fresh set on top of the old.
+    expect(after).toHaveLength(first.findingsTotal + second.findingsTotal);
+    expect(repo.listFindingsByRun(first.id)).toHaveLength(first.findingsTotal);
+    expect(repo.listFindingsByRun(second.id)).toHaveLength(second.findingsTotal);
+    // The triage mark stays attached to the original finding row.
+    expect(after.find((f) => f.id === run1Findings[0]!.id)?.status).toBe("resolved");
   });
 
   test("empty delivery finishes without claiming a complete inspection", async () => {
@@ -427,5 +431,74 @@ describe("legacy scan migration", () => {
     // The legacy table is gone after migration.
     expect(repo.getScanStatus(d.id)).toBe(ScanLifecycle.CompletedWithErrors);
     expect(repo.recoverInterruptedScans()).toBe(0);
+  });
+});
+
+describe("restricted terms in the scan pipeline", () => {
+  test("a configured restricted term produces a run-scoped finding", async () => {
+    const withTerms = repo.createDelivery({
+      name: "Restricted",
+      recipient: "r",
+      restrictedTerms: ["bluefin"],
+    });
+    deliveryId = withTerms.id;
+
+    await addFixture({
+      path: "notes.txt",
+      bytes: new TextEncoder().encode("the bluefin plan\nand the rest"),
+      extension: "txt",
+      format: null,
+    });
+
+    const run = await runToCompletion();
+    const findings = repo.listFindingsByRun(run.id);
+    const restricted = findings.filter((f) => f.ruleId === "restricted.term");
+    expect(restricted).toHaveLength(1);
+    expect(restricted[0]!.runId).toBe(run.id);
+    expect(restricted[0]!.reviewRequired).toBe(true);
+    expect(restricted[0]!.evidence[0]?.locator).toBe("line 1");
+    const scanned = repo.getScanRun(run.id)?.files[0];
+    expect(scanned?.findingCount).toBe(1);
+    expect(scanned?.limitations.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test("an unconfigured delivery produces no restricted findings", async () => {
+    await addFixture({
+      path: "notes.txt",
+      bytes: new TextEncoder().encode("the bluefin plan"),
+      extension: "txt",
+      format: null,
+    });
+
+    const run = await runToCompletion();
+    const findings = repo.listFindingsByRun(run.id);
+    expect(findings.some((f) => f.ruleId === "restricted.term")).toBe(false);
+    expect(findings.some((f) => f.ruleId === "restricted.scan")).toBe(false);
+  });
+
+  test("an un-inspectable file with configured terms records the limitation on the file and run", async () => {
+    const withTerms = repo.createDelivery({
+      name: "Restricted image",
+      recipient: "r",
+      restrictedTerms: ["bluefin"],
+    });
+    deliveryId = withTerms.id;
+
+    const { buildPng } = await import("@cast/synth");
+    await addFixture({
+      path: "photo.png",
+      bytes: new Uint8Array(buildPng({})),
+      extension: "png",
+      format: "image/png",
+    });
+
+    const run = await runToCompletion();
+    const findings = repo.listFindingsByRun(run.id);
+    const limitation = findings.find((f) => f.ruleId === "restricted.scan");
+    expect(limitation).toBeDefined();
+    expect(limitation!.reviewRequired).toBe(true);
+    const scanned = repo.getScanRun(run.id)?.files[0];
+    expect(scanned?.limitations.some((l) => l.includes("binary"))).toBe(true);
+    expect(scanned?.findingCount).toBeGreaterThanOrEqual(1);
   });
 });

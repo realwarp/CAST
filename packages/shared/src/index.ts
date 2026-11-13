@@ -5,6 +5,10 @@
  * Anything persisted, returned over HTTP, or written into a report passes through here.
  */
 import { z } from "zod";
+import {
+  RequirementVerificationStatus,
+  RequirementMethod,
+} from "./decision.js";
 
 /* ------------------------------------------------------------------ */
 /* Enums                                                               */
@@ -122,14 +126,17 @@ export const FindingSchema = z.object({
   status: z.nativeEnum(FindingStatus).default(FindingStatus.Open),
   /** Populated when the inspector could not complete a check. */
   limitation: z.string().nullable().default(null),
+  /** Run that produced this finding; null only for pre-Phase-3 legacy findings. */
+  runId: z.string().nullable().default(null),
 });
 export type Finding = z.infer<typeof FindingSchema>;
 
 export const FindingInputSchema = FindingSchema.omit({
   id: true,
   status: true,
+  runId: true,
 });
-export type FindingInput = z.infer<typeof FindingInputSchema>;
+export type FindingInput = z.input<typeof FindingInputSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Requirements & brief                                                */
@@ -141,6 +148,8 @@ export const RequirementSchema = z.object({
   label: z.string().min(1).max(200),
   /** Free-text description of what satisfies this requirement. */
   description: z.string().default(""),
+  /** Operator notes on this requirement. */
+  notes: z.string().default(""),
   /** true = required for release; false = optional / nice-to-have. */
   required: z.boolean().default(true),
   /**
@@ -150,6 +159,17 @@ export const RequirementSchema = z.object({
   matchedFileIds: z.array(z.string()).default([]),
   /** Whether the user has explicitly confirmed the match. */
   confirmed: z.boolean().default(false),
+  /** Verification status. The engine reads this persisted status, never guesses. */
+  status: z.nativeEnum(RequirementVerificationStatus).default(
+    RequirementVerificationStatus.Unverified,
+  ),
+  /** How the current status was reached: manual operator action, accepted suggestion, waiver. */
+  method: z.nativeEnum(RequirementMethod).default(RequirementMethod.Manual),
+  /** Waiver metadata — populated only while status = waived. */
+  waiverReason: z.string().nullable().default(null),
+  waiverActor: z.string().nullable().default(null),
+  waivedAt: z.string().nullable().default(null),
+  waiverPolicyVersion: z.string().nullable().default(null),
 });
 export type Requirement = z.infer<typeof RequirementSchema>;
 
@@ -158,7 +178,7 @@ export const RequirementInputSchema = RequirementSchema.omit({
   matchedFileIds: true,
   confirmed: true,
 });
-export type RequirementInput = z.infer<typeof RequirementInputSchema>;
+export type RequirementInput = z.input<typeof RequirementInputSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Files                                                               */
@@ -276,3 +296,4 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 
 export * from "./coverage.js";
 export * from "./scan.js";
+export * from "./decision.js";

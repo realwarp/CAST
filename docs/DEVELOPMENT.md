@@ -23,6 +23,7 @@ CAST/
 │   ├── core/           # Domain logic: deliveries, requirements, persistence (SQLite), audit
 │   ├── inspectors/     # Deterministic inspectors: PDF (pdfjs-dist + lexical scan), OOXML, images
 │   ├── archive/        # Strict ZIP handling with hard limits (traversal, bombs, encrypted entries)
+│   ├── release-engine/ # Pure deterministic release-decision engine (policy v1.0.0, no I/O)
 │   └── synth/          # Programmatic synthetic test documents (PDF/OOXML/image/ZIP), built in code
 ├── docs/               # Architecture, decisions, development, security, inspection rules, review records
 └── README.md
@@ -31,6 +32,8 @@ CAST/
 Packages communicate through explicit typed interfaces — there is no hidden global
 state, and no inspector reaches into another inspector. Packages not yet present
 (`intelligence`, `ai`, `reports`) are intentionally absent; see `ARCHITECTURE.md`.
+The release engine depends only on `@cast/shared` and never on React, HTTP,
+SQLite or AI.
 
 ## Commands
 
@@ -89,17 +92,19 @@ All optional; CAST works fully offline without them.
 
 ## Tests
 
-- The suite runs with `bun test` from the repo root (310 tests / 1073 expect
-  calls as of 2026-11-12). Unit tests live next to the code (`packages/**/*.test.ts`,
-  `apps/server/src/*.test.ts`, `apps/web/src/*.test.ts`).
+- The suite runs with `bun test` from the repo root (437 tests / 1458 expect
+  calls across 24 files as of 2026-11-12). Unit tests live next to the code
+  (`packages/**/*.test.ts`, `apps/server/src/*.test.ts`, `apps/web/src/*.test.ts`).
 - `packages/synth` builds the synthetic PDF/OOXML/image/ZIP fixtures used by the
   tests programmatically — fixtures are code, never hand-edited binary blobs.
 - There is no `tests/` directory yet; the server's HTTP integration tests
   (`apps/server/src/http.test.ts`) exercise the API in-process via `node:http`.
 - Web tests cover pure display functions (`apps/web/src/format.test.ts`); the
-  UI is verified with `bun run --filter 'cast-web' typecheck` and `bun run build`.
+  UI is verified with `bun run --filter 'cast-web' typecheck` and `bun run build`,
+  plus an end-to-end browser pass with Playwright/system Chrome (see
+  `docs/PHASE3-VERIFICATION.md` for the record and its limits).
 - Run `bun run typecheck` before committing anything: it typechecks all
-  seven workspaces (strict, `noUncheckedIndexedAccess`).
+  eight workspaces (strict, `noUncheckedIndexedAccess`).
 - AI (when it lands) will use a fake provider in tests; there must be no network
   access in tests.
 
@@ -109,4 +114,6 @@ All optional; CAST works fully offline without them.
 - Every external input (HTTP body, uploaded file, AI response) is validated with Zod.
 - Findings are never invented to make a dashboard look busy; if a check cannot run, the
   limitation is recorded explicitly.
+- A release decision is never silently reused: any mutation of the delivery
+  invalidates it and the operator must re-evaluate. See `RELEASE_POLICY.md`.
 - Prefer small modules with explicit error handling over deep abstractions.

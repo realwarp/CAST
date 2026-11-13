@@ -2,11 +2,14 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Delivery } from "@cast/shared";
 import {
   CreateDeliveryInputSchema,
+  FindingDecisionKindSchema,
   RequirementInputSchema,
+  RequirementVerificationStatus,
   UpdateDeliveryInputSchema,
 } from "@cast/shared";
 import type { FileStore } from "@cast/core";
-import { DeliveryRepository } from "@cast/core";
+import { DeliveryRepository, suggestRequirementMatches } from "@cast/core";
+import { DEFAULT_RELEASE_POLICY } from "@cast/release-engine";
 import { z } from "zod";
 import type { ServerConfig } from "./config";
 import { badRequest, HttpError, notFound } from "./config";
@@ -14,6 +17,7 @@ import type { IngestService } from "./ingest";
 import { Router, readJsonBody, sendJson } from "./router";
 import { streamMultipart } from "./multipart";
 import type { ScanService } from "./scan";
+import { evaluateDelivery } from "./evaluate";
 
 /**
  * M1 API surface (docs/ARCHITECTURE.md "API"):
@@ -29,12 +33,28 @@ import type { ScanService } from "./scan";
  *   DELETE /api/deliveries/:id/files/:fileId
  *   POST   /api/deliveries/:id/requirements
  *   GET    /api/deliveries/:id/requirements
- *   PATCH  /api/requirements/:id
+ *   PATCH  /api/requirements/:id            (label/description/notes/required only — never a verification verdict)
  *   DELETE /api/requirements/:id
+ *   GET    /api/deliveries/:id/requirements/suggestions   (deterministic filename-token suggestions)
+ *   PATCH  /api/requirements/:id/match      (operator confirms file associations)
+ *   PATCH  /api/requirements/:id/missing    (operator confirms a mandatory requirement is absent)
+ *   PATCH  /api/requirements/:id/needs-review
+ *   POST   /api/requirements/:id/reset      (back to unverified)
+ *   POST   /api/requirements/:id/waive      (explicit reason, policy version recorded)
  *   POST   /api/deliveries/:id/scans         (queue a deterministic scan run)
  *   GET    /api/deliveries/:id/scans         (run history, newest first)
  *   GET    /api/deliveries/:id/scans/:runId  (one run with per-file results)
+ *   POST   /api/deliveries/:id/evaluate      (run the release engine; 409 while a scan is queued/running)
+ *   GET    /api/deliveries/:id/decision      (latest decision + freshness)
+ *   GET    /api/deliveries/:id/decision-history
+ *   GET    /api/deliveries/:id/findings/decisions   (append-only triage log)
+ *   PATCH  /api/findings/:id/decision        (record a triage decision; finding itself is never mutated)
  *   GET    /api/deliveries/:id/audit
+ *
+ * No endpoint ever sets a release verdict: READY/NEEDS_REVIEW/BLOCKED come
+ * solely from the deterministic engine over persisted evidence. Clients can
+ * record facts (operator positions, waiver reasons, triage decisions) and
+ * trigger evaluation — never a verdict.
  *
  * Upload semantics: files within one multipart request are ingested
  * sequentially; a cap violation aborts the rest of the upload and returns an
@@ -59,6 +79,53 @@ const RequirementListSchema = z.union([
   RequirementInputSchema,
   z.array(RequirementInputSchema).min(1).max(100),
 ]);
+
+/**
+ * The only fields a client may edit on a requirement directly. Verification
+ * positions (status, waiver, matched associations, confirmation) are never
+ * accepted from clients — they go through the dedicated endpoints below,
+ * which record them with actor, reason and policy version.
+ */
+const RequirementPatchSchema = z
+  .object({
+    label: z.string().min(1).max(200),
+    description: z.string().max(4000),
+    notes: z.string().max(4000),
+    required: z.boolean(),
+  })
+  .partial()
+  .strict();
+
+const ActorSchema = z.string().trim().min(1).max(120);
+
+const RequirementMatchSchema = z
+  .object({
+    fileIds: z.array(z.string().min(1)).min(1).max(100),
+    /** "suggestion" when confirming a suggested match; "manual" otherwise. */
+    method: z.enum(["manual", "suggestion"]).default("manual"),
+    actor: ActorSchema.optional(),
+  })
+  .strict();
+
+const ActorOnlySchema = z
+  .object({ actor: ActorSchema.optional() })
+  .strict();
+
+const RequirementWaiveSchema = z
+  .object({
+    reason: z.string().trim().min(1).max(2000),
+    actor: ActorSchema.optional(),
+  })
+  .strict();
+
+const FindingDecisionBodySchema = z
+  .object({
+    deliveryId: z.string().min(1),
+    kind: FindingDecisionKindSchema,
+    reason: z.string().trim().min(1).max(4000),
+    actor: ActorSchema.optional(),
+  })
+  .strict();
 
 function parseBody<S extends z.ZodTypeAny>(
   schema: S,
@@ -222,10 +289,13 @@ export function registerRoutes(router: Router, app: AppContext): void {
   router.patch("/api/requirements/:id", async (_req, params, _query, body) => {
     const existing = app.repo.getRequirementWithDelivery(params.id!);
     if (!existing) throw notFound("Requirement not found");
+    // Only label/description/notes/required may be edited here. Verification
+    // positions go through the dedicated endpoints below — a client can never
+    // mark its own requirement verified.
     const patch = parseBody(
-      RequirementInputSchema.partial(),
+      RequirementPatchSchema,
       body,
-      "Invalid requirement update",
+      "Invalid requirement update: only label, description, notes and required are accepted",
     );
     const updated = app.repo.updateRequirement(existing.requirement.id, patch);
     if (!updated) throw notFound("Requirement not found");
@@ -248,6 +318,142 @@ export function registerRoutes(router: Router, app: AppContext): void {
     );
     return { status: 200, body: { ok: true } };
   });
+
+  /* ------------------ requirement verification -------------------- */
+
+  // Deterministic filename-token suggestions for requirements that still need
+  // verification. Suggestions are never verification: the operator confirms
+  // (match), rejects (missing / needs-review) or defers (reset) them.
+  router.get(
+    "/api/deliveries/:id/requirements/suggestions",
+    (_req, params) => {
+      const delivery = requireDelivery(app, params.id!);
+      const pending = app.repo
+        .listRequirements(delivery.id)
+        .filter(
+          (requirement) =>
+            requirement.status === RequirementVerificationStatus.Unverified ||
+            requirement.status === RequirementVerificationStatus.NeedsReview,
+        );
+      const files = app.repo
+        .listFiles(delivery.id)
+        .map((file) => ({ id: file.id, name: file.name, path: file.path }));
+      return {
+        status: 200,
+        body: { suggestions: suggestRequirementMatches(pending, files) },
+      };
+    },
+  );
+
+  // The operator confirms the file associations for a requirement. Every
+  // fileId must belong to this delivery; the method records whether the
+  // operator confirmed a suggestion or made the association themselves.
+  router.patch(
+    "/api/requirements/:id/match",
+    async (_req, params, _query, body) => {
+      const existing = app.repo.getRequirementWithDelivery(params.id!);
+      if (!existing) throw notFound("Requirement not found");
+      const input = parseBody(
+        RequirementMatchSchema,
+        body,
+        "Invalid match confirmation: expected { fileIds: [...], method?: 'manual' | 'suggestion', actor? }",
+      );
+      const owned = new Set(
+        app.repo.listFiles(existing.deliveryId).map((file) => file.id),
+      );
+      for (const fileId of input.fileIds) {
+        if (!owned.has(fileId)) {
+          throw badRequest(`File ${fileId} does not belong to this delivery`);
+        }
+      }
+      const updated = app.repo.setRequirementMatched(
+        existing.requirement.id,
+        input.fileIds,
+        input.method,
+        input.actor ?? "user",
+      );
+      return { status: 200, body: { requirement: updated } };
+    },
+  );
+
+  // The operator confirms the requirement cannot be met from the delivery.
+  router.patch(
+    "/api/requirements/:id/missing",
+    async (_req, params, _query, body) => {
+      const existing = app.repo.getRequirementWithDelivery(params.id!);
+      if (!existing) throw notFound("Requirement not found");
+      const input = parseBody(
+        ActorOnlySchema,
+        body,
+        "Invalid request: expected { actor? }",
+      );
+      const updated = app.repo.setRequirementMissing(
+        existing.requirement.id,
+        input.actor ?? "user",
+      );
+      return { status: 200, body: { requirement: updated } };
+    },
+  );
+
+  // The operator keeps a candidate association but flags it uncertain.
+  router.patch(
+    "/api/requirements/:id/needs-review",
+    async (_req, params, _query, body) => {
+      const existing = app.repo.getRequirementWithDelivery(params.id!);
+      if (!existing) throw notFound("Requirement not found");
+      const input = parseBody(
+        ActorOnlySchema,
+        body,
+        "Invalid request: expected { actor? }",
+      );
+      const updated = app.repo.setRequirementNeedsReview(
+        existing.requirement.id,
+        input.actor ?? "user",
+      );
+      return { status: 200, body: { requirement: updated } };
+    },
+  );
+
+  // Re-open verification for a requirement.
+  router.post(
+    "/api/requirements/:id/reset",
+    async (_req, params, _query, body) => {
+      const existing = app.repo.getRequirementWithDelivery(params.id!);
+      if (!existing) throw notFound("Requirement not found");
+      const input = parseBody(
+        ActorOnlySchema,
+        body,
+        "Invalid request: expected { actor? }",
+      );
+      const updated = app.repo.resetRequirementToUnverified(
+        existing.requirement.id,
+        input.actor ?? "user",
+      );
+      return { status: 200, body: { requirement: updated } };
+    },
+  );
+
+  // Waive a mandatory requirement. Requires an explicit reason; records actor,
+  // timestamp and the policy version in effect. The waiver is visible in
+  // every later decision and audit event.
+  router.post(
+    "/api/requirements/:id/waive",
+    async (_req, params, _query, body) => {
+      const existing = app.repo.getRequirementWithDelivery(params.id!);
+      if (!existing) throw notFound("Requirement not found");
+      const input = parseBody(
+        RequirementWaiveSchema,
+        body,
+        "Invalid waiver: an explicit reason is required",
+      );
+      const updated = app.repo.waiveRequirement(existing.requirement.id, {
+        reason: input.reason,
+        actor: input.actor ?? "user",
+        policyVersion: DEFAULT_RELEASE_POLICY.version,
+      });
+      return { status: 200, body: { requirement: updated } };
+    },
+  );
 
   /* ------------------------------- scans ------------------------------ */
 
@@ -286,6 +492,94 @@ export function registerRoutes(router: Router, app: AppContext): void {
     }
     return { status: 200, body: { run } };
   });
+
+  /* ------------------------ release decisions -------------------------- */
+
+  // Run the deterministic engine. Refuses while a scan is queued/running:
+  // the decision must consume settled evidence only. The verdict is never
+  // taken from the client; clients trigger evaluation, nothing more.
+  router.post("/api/deliveries/:id/evaluate", async (_req, params) => {
+    const delivery = requireDelivery(app, params.id!);
+    const result = evaluateDelivery(app.repo, delivery.id);
+    if (result.kind === "in_progress") {
+      throw new HttpError(
+        409,
+        "scan_in_progress",
+        "A scan of this delivery is queued or running. Evaluate once it settles.",
+      );
+    }
+    return {
+      status: 201,
+      body: { decision: result.record, freshness: result.freshness },
+    };
+  });
+
+  // The latest recorded decision and whether it is still current against the
+  // delivery as it exists right now (content fingerprint + evaluated run).
+  router.get("/api/deliveries/:id/decision", (_req, params) => {
+    const delivery = requireDelivery(app, params.id!);
+    const freshness = app.repo.getDecisionFreshness(delivery.id);
+    return {
+      status: 200,
+      body: { decision: freshness.latest, freshness },
+    };
+  });
+
+  // Append-only history, oldest first.
+  router.get("/api/deliveries/:id/decision-history", (_req, params) => {
+    const delivery = requireDelivery(app, params.id!);
+    return {
+      status: 200,
+      body: { history: app.repo.listDecisionHistory(delivery.id) },
+    };
+  });
+
+  router.get(
+    "/api/deliveries/:id/findings/decisions",
+    (_req, params) => {
+      const delivery = requireDelivery(app, params.id!);
+      return {
+        status: 200,
+        body: { decisions: app.repo.listFindingDecisions(delivery.id) },
+      };
+    },
+  );
+
+  // Record a triage decision. The finding row itself is never mutated; the
+  // decision is appended with reason, actor and policy version. Dismissing
+  // a hard-blocking finding never clears its policy block — that rule lives
+  // in the engine, not in this route.
+  router.patch(
+    "/api/findings/:id/decision",
+    async (_req, params, _query, body) => {
+      const existing = app.repo.getFindingWithDelivery(params.id!);
+      if (!existing) throw notFound("Finding not found");
+      const input = parseBody(
+        FindingDecisionBodySchema,
+        body,
+        "Invalid finding decision: expected { deliveryId, kind: 'resolved' | 'dismissed' | 'accepted_risk', reason, actor? }",
+      );
+      if (existing.deliveryId !== input.deliveryId) {
+        // Do not confirm the finding exists outside this delivery.
+        throw notFound("Finding not found for this delivery");
+      }
+      try {
+        const record = app.repo.recordFindingDecision({
+          deliveryId: existing.deliveryId,
+          findingId: existing.finding.id,
+          kind: input.kind,
+          reason: input.reason,
+          actor: input.actor ?? "user",
+          policyVersion: DEFAULT_RELEASE_POLICY.version,
+        });
+        return { status: 201, body: { decision: record } };
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "triage could not be recorded";
+        throw badRequest(message);
+      }
+    },
+  );
 
   /* ------------------------------- audit ------------------------------ */
 

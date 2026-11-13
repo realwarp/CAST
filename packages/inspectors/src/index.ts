@@ -49,6 +49,16 @@ export {
   type OoxmlRules,
 } from "./ooxml.js";
 export {
+  RESTRICTED_SCAN_PARSER_SOURCE,
+  RESTRICTED_SCAN_RULE,
+  RESTRICTED_SCAN_SOURCE,
+  RESTRICTED_TERM_RULE,
+  normalizeForRestrictedScan,
+  scanRestrictedTerms,
+  type RestrictedScanMeta,
+  type RestrictedScanResult,
+} from "./restricted.js";
+export {
   attributeOf,
   decodeXmlBytes,
   findFirst,

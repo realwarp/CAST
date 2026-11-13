@@ -1,6 +1,9 @@
 import type {
+  DecisionRecord,
   Delivery,
   Finding,
+  FindingDecisionKind,
+  FindingDecisionRecord,
   Requirement,
   RequirementInput,
   ScanRun,
@@ -8,7 +11,10 @@ import type {
   ScanSummary,
   StoredFile,
 } from "@cast/shared";
-import { DeliveryState, type ScanLifecycle } from "@cast/shared";
+import {
+  DeliveryState,
+  type ScanLifecycle,
+} from "@cast/shared";
 
 /**
  * Typed client for the CAST API. Same-origin in dev (Vite proxy) and prod
@@ -100,6 +106,32 @@ export interface UploadResult {
   file: StoredFile;
   duplicate: boolean;
   nameSanitized: boolean;
+}
+
+/* ------------------ release decision shapes (Phase 3) ------------------ */
+
+export interface DecisionFreshness {
+  latest: DecisionRecord | null;
+  currentFingerprint: string;
+  /** True only when the recorded decision matches the delivery right now. */
+  current: boolean;
+}
+
+export interface DecisionView {
+  decision: DecisionRecord | null;
+  freshness: DecisionFreshness;
+}
+
+export interface SuggestionCandidate {
+  fileId: string;
+  fileName: string;
+  score: number;
+  matchedTokens: string[];
+}
+
+export interface RequirementSuggestion {
+  requirementId: string;
+  suggestions: SuggestionCandidate[];
 }
 
 export type DeliveryInput = {
@@ -216,6 +248,83 @@ export const api = {
     request<{ run: ScanRun }>(
       `/api/deliveries/${encodeURIComponent(deliveryId)}/scans/${encodeURIComponent(runId)}`,
     ).then((r) => r.run),
+
+  /* --------------------- release decisions (Phase 3) -------------------- */
+
+  /** Run the deterministic engine. 409 while a scan is queued/running. */
+  evaluateDelivery: (id: string) =>
+    request<{ decision: DecisionRecord; freshness: DecisionFreshness }>(
+      `/api/deliveries/${encodeURIComponent(id)}/evaluate`,
+      { method: "POST" },
+    ),
+
+  getDecision: (id: string) =>
+    request<DecisionView>(`/api/deliveries/${encodeURIComponent(id)}/decision`),
+
+  getDecisionHistory: (id: string) =>
+    request<{ history: DecisionRecord[] }>(
+      `/api/deliveries/${encodeURIComponent(id)}/decision-history`,
+    ).then((r) => r.history),
+
+  listFindingDecisions: (id: string) =>
+    request<{ decisions: FindingDecisionRecord[] }>(
+      `/api/deliveries/${encodeURIComponent(id)}/findings/decisions`,
+    ).then((r) => r.decisions),
+
+  /** Record a triage decision; the finding row itself is never mutated. */
+  recordFindingDecision: (
+    findingId: string,
+    body: {
+      deliveryId: string;
+      kind: FindingDecisionKind;
+      reason: string;
+      actor?: string;
+    },
+  ) =>
+    request<{ decision: FindingDecisionRecord }>(
+      `/api/findings/${encodeURIComponent(findingId)}/decision`,
+      { method: "PATCH", json: body },
+    ).then((r) => r.decision),
+
+  /* ----------------- requirement verification (Phase 3) ---------------- */
+
+  suggestRequirementMatches: (id: string) =>
+    request<{ suggestions: RequirementSuggestion[] }>(
+      `/api/deliveries/${encodeURIComponent(id)}/requirements/suggestions`,
+    ).then((r) => r.suggestions),
+
+  matchRequirement: (
+    reqId: string,
+    body: { fileIds: string[]; method?: "manual" | "suggestion"; actor?: string },
+  ) =>
+    request<{ requirement: Requirement }>(
+      `/api/requirements/${encodeURIComponent(reqId)}/match`,
+      { method: "PATCH", json: body },
+    ).then((r) => r.requirement),
+
+  markRequirementMissing: (reqId: string, actor?: string) =>
+    request<{ requirement: Requirement }>(
+      `/api/requirements/${encodeURIComponent(reqId)}/missing`,
+      { method: "PATCH", json: { actor } },
+    ).then((r) => r.requirement),
+
+  markRequirementNeedsReview: (reqId: string, actor?: string) =>
+    request<{ requirement: Requirement }>(
+      `/api/requirements/${encodeURIComponent(reqId)}/needs-review`,
+      { method: "PATCH", json: { actor } },
+    ).then((r) => r.requirement),
+
+  resetRequirement: (reqId: string, actor?: string) =>
+    request<{ requirement: Requirement }>(
+      `/api/requirements/${encodeURIComponent(reqId)}/reset`,
+      { method: "POST", json: { actor } },
+    ).then((r) => r.requirement),
+
+  waiveRequirement: (reqId: string, reason: string, actor?: string) =>
+    request<{ requirement: Requirement }>(
+      `/api/requirements/${encodeURIComponent(reqId)}/waive`,
+      { method: "POST", json: { reason, actor } },
+    ).then((r) => r.requirement),
 };
 
 export { DeliveryState };

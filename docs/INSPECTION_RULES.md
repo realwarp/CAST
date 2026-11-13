@@ -1,11 +1,12 @@
-# CAST — Inspection Rules (Phase 2, as built)
+# CAST — Inspection Rules (as built)
 
 This document describes the deterministic inspection engine **as it exists
 today**: what it checks, what it declares, what it refuses to do, and what it
 cannot establish. It is the companion to `ARCHITECTURE.md` and is kept honest
 by the code it describes (`packages/inspectors`, `packages/archive`,
-`packages/shared`, `apps/server/src/scan.ts`). If the code changes, this file
-changes with it.
+`packages/shared`, `apps/server/src/scan.ts`, `packages/release-engine`). If the
+code changes, this file changes with it. For the release-decision policy built on
+this inspection, see `RELEASE_POLICY.md`.
 
 **Golden rule: zero findings never means "fully inspected".** A file with no
 findings is only as verified as the checks that actually ran to completion.
@@ -300,7 +301,38 @@ description, comment, maker_note, incomplete}` ·
 
 ---
 
-## 5. Findings vs. limitations
+## 5. Restricted-term content scan (pipeline-level)
+
+Not an inspector — a scan stage that runs over the package alongside the
+inspectors during a run, scoped to the operator's restricted-term list (the
+delivery's `restrictedTerms`). Deterministic, read-only text comparison — never
+AI, never fuzzy matching. See `packages/inspectors/src/restricted.ts`.
+
+**Scope of genuinely extracted text:** PDF page text via pdf.js (within the
+existing 300-page cap), OOXML text-bearing XML parts (same 8 MiB/part, 64 MiB
+package caps as §4.2), SVG text/markup, and plain-text formats decoded as
+UTF-8 (≤ 16 MiB). Binary/legacy containers and unparsable content cannot be
+scanned.
+
+**Ground rules:**
+
+- Matching is case-insensitive on Unicode NFKD-normalized text with combining
+  marks removed and whitespace collapsed. Evidence excerpts come from the
+  *normalized* text; this is disclosed in every finding's explanation.
+- Each hit produces a `restricted.term` finding (High, reviewRequired) with
+  file + locator (page / part path + element context) and ≤ 5 evidence
+  excerpts; at most 25 findings per file.
+- A file that cannot be scanned produces a `restricted.scan` limitation
+  finding (with `reviewRequired`) — an explicit, visible statement of
+  uninspectable surface. It is never silently passed.
+- A hit proves the term occurs, not why. Restricted findings are ordinary
+  findings for the release engine — never auto-blocking, never auto-satisfied.
+- SVG files have no dedicated inspector; for them the restricted scan is the
+  only content-reading check that runs, and its limitations cover the rest.
+
+**Rule ids:** `restricted.term`, `restricted.scan`.
+
+## 6. Findings vs. limitations
 
 - **Findings** are produced only with evidence from the file itself
   (locator such as `word/document.xml (w:vanish)` or a byte offset; short
@@ -312,29 +344,34 @@ description, comment, maker_note, incomplete}` ·
 
 ---
 
-## 6. What the engine never does
+## 7. What the engine never does
 
 - No content execution of any kind (JS, macros, formulas, embedded objects).
 - No network access, no external AI calls in the scan path.
 - No decryption of encrypted material.
 - No OCR / computer vision / pixel decoding.
 - No guessing: unknown capability ⇒ UNSUPPORTED/SKIPPED/FAILED, never PASSED.
-- No release decision is computed from an incomplete run.
+- No release decision is produced without the run's limitations being visible;
+  incomplete coverage never becomes READY silently (see `RELEASE_POLICY.md`).
 
 ---
 
-## 7. Release-decision tiers (current state)
+## 8. Release decisions
 
-Today the engine produces, per run: `complete` (strict boolean) and
-`unverifiedSecurityFiles` (count). The release engine that maps these onto the
-M1 `READY / NEEDS REVIEW / BLOCKED` verdicts (ARCHITECTURE §6) is **not built
-yet**; the UI presents inspection results and the three coverage tiers
-honestly, and explicitly refuses to treat an incompletely inspected delivery
-as clean.
+Release decisions are computed by `packages/release-engine` — a pure,
+deterministic module (no I/O) implementing policy v1.0.0: four states
+(`ready` / `needs_review` / `blocked` / `not_evaluated`), precedence 1–7,
+hard blocks declared by rule id, full trace of refs and reasons, append-only
+decision history and fingerprint-based freshness. The policy, its reason
+codes, the waiver/dismiss/accept-risk semantics and the limitations that bind
+every decision are documented in **`RELEASE_POLICY.md`** — read it before
+relying on a verdict. A decision is never computed from an incomplete run
+silently; incomplete security coverage keeps the delivery out of READY, and
+zero findings with coverage gaps is never READY.
 
 ---
 
-## 8. Determinism
+## 9. Determinism
 
 Given the same bytes and the same engine build, results are identical. Run
 history is append-only; runs are not edited after settle. Counters and

@@ -15,6 +15,7 @@ import {
   computeCoverage,
   inspectors as defaultInspectors,
   pickInspector,
+  scanRestrictedTerms,
   type FileInspection,
   type Inspector,
 } from "@cast/inspectors";
@@ -102,15 +103,29 @@ export class ScanService {
       .listFiles(deliveryId)
       .filter((file) => file.status === FileStatus.Rejected).length;
 
-    try {
-      // A rescan clears unresolved findings but leaves human decisions intact.
-      this.repo.clearOpenFindings(deliveryId);
+    // Restricted terms are a delivery-level configuration: fetch once per run.
+    const restrictedTerms =
+      this.repo.getDelivery(deliveryId)?.restrictedTerms ?? [];
 
+    try {
+      // Findings are run-scoped and never deleted: a rescan records a fresh
+      // set against the new run, and past findings stay in their run forever.
+      // Triage decisions live in the append-only finding_decisions table and
+      // carry forward across runs by content fingerprint.
       for (const [position, file] of files.entries()) {
-        const outcome = await this.inspectFile(deliveryId, file, position);
+        const outcome = await this.inspectFile(
+          deliveryId,
+          file,
+          position,
+          restrictedTerms,
+        );
         this.repo.recordScanFile(runId, outcome.scanned);
         if (outcome.findings.length > 0) {
-          this.repo.appendFindings(deliveryId, outcome.findings);
+          this.repo.appendFindings(
+            deliveryId,
+            outcome.findings.map((f) => ({ ...f, limitation: f.limitation ?? null })),
+            runId,
+          );
         }
       }
 
@@ -158,6 +173,7 @@ export class ScanService {
     deliveryId: string,
     file: StoredFile,
     position: number,
+    restrictedTerms: readonly string[],
   ): Promise<FileOutcome> {
     const bytes = await this.store.read(`${deliveryId}/${file.path}`).catch(() => null);
     if (!bytes) {
@@ -170,6 +186,32 @@ export class ScanService {
         findings: [],
       };
     }
+
+    // Restricted-term check runs on real bytes, independent of which inspector
+    // (if any) claims the file. It never throws; coverage gaps come back as
+    // limitation findings, never as silence.
+    const restricted =
+      restrictedTerms.length > 0
+        ? await scanRestrictedTerms(
+            new Uint8Array(bytes),
+            {
+              fileId: file.id,
+              fileName: file.name,
+              extension: file.extension ?? "",
+            },
+            restrictedTerms,
+          )
+        : { findings: [] as FindingInput[], limitations: [] as string[] };
+
+    /** Merge restricted-term results into any outcome with readable bytes. */
+    const withRestricted = (outcome: FileOutcome): FileOutcome => ({
+      scanned: {
+        ...outcome.scanned,
+        limitations: [...outcome.scanned.limitations, ...restricted.limitations],
+        findingCount: outcome.scanned.findingCount + restricted.findings.length,
+      },
+      findings: [...outcome.findings, ...restricted.findings],
+    });
 
     const inspectable = new BufferFile(
       {
@@ -185,14 +227,14 @@ export class ScanService {
     try {
       inspector = await pickInspector(this.inspectors, inspectable);
     } catch (err) {
-      return {
+      return withRestricted({
         scanned: failedFile(file, position, null, errorMessage(err)),
         findings: [],
-      };
+      });
     }
 
     if (!inspector) {
-      return {
+      return withRestricted({
         scanned: {
           fileId: file.id,
           fileName: file.name,
@@ -210,20 +252,20 @@ export class ScanService {
           error: null,
         },
         findings: [],
-      };
+      });
     }
 
     let inspection: FileInspection;
     try {
       inspection = await inspector.inspect(inspectable);
     } catch (err) {
-      return {
+      return withRestricted({
         scanned: failedFile(file, position, inspector, errorMessage(err)),
         findings: [],
-      };
+      });
     }
 
-    return {
+    return withRestricted({
       scanned: {
         fileId: file.id,
         fileName: file.name,
@@ -241,7 +283,7 @@ export class ScanService {
         error: null,
       },
       findings: inspection.findings,
-    };
+    });
   }
 
   private requireRun(runId: string): ScanRun {

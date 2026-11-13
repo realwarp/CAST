@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type {
   CreateDeliveryFields,
   Delivery,
+  DecisionRecord,
   Finding,
   FindingStatus,
   Requirement,
@@ -12,7 +13,16 @@ import type {
   ScannedFile,
   StoredFile,
 } from "@cast/shared";
-import { DeliveryState, ReleaseState, ScanLifecycle } from "@cast/shared";
+import {
+  DeliveryState,
+  ReleaseState,
+  ScanLifecycle,
+  RequirementVerificationStatus,
+  RequirementMethod,
+  type FindingDecisionRecord,
+} from "@cast/shared";
+import { contentFingerprint } from "@cast/release-engine";
+import type { ReleaseDecision } from "@cast/release-engine";
 import { openSql, type SqlDb } from "./db.js";
 
 /**
@@ -61,6 +71,13 @@ interface RequirementRow {
   required: number;
   matched_file_ids: string;
   confirmed: number;
+  notes: string;
+  status: string;
+  method: string;
+  waiver_reason: string | null;
+  waiver_actor: string | null;
+  waived_at: string | null;
+  waiver_policy_version: string | null;
 }
 
 interface FindingRow {
@@ -82,6 +99,21 @@ interface FindingRow {
   limitation: string | null;
   created_at: string;
   updated_at: string;
+  run_id: string | null;
+}
+
+interface FindingDecisionRow {
+  id: string;
+  delivery_id: string;
+  finding_id: string;
+  run_id: string | null;
+  fingerprint: string;
+  rule_id: string;
+  kind: string;
+  reason: string;
+  actor: string;
+  decided_at: string;
+  policy_version: string;
 }
 
 interface ScanRunRow {
@@ -119,6 +151,85 @@ interface ScanFileRow {
   finding_count: number;
   limitations: string;
   error: string | null;
+}
+
+interface DecisionRecordRow {
+  id: string;
+  delivery_id: string;
+  run_id: string | null;
+  run_number: number | null;
+  run_status: string | null;
+  status: string;
+  evaluated_at: string;
+  policy_version: string;
+  fingerprint: string;
+  reasons: string;
+  blocking_conditions: string;
+  review_items: string;
+  unverified_areas: string;
+  requirement_completion: string;
+  exceptions: string;
+}
+
+/** What the delivery content looks like right now, for fingerprint comparison. */
+export interface DecisionFreshness {
+  /** Most recent recorded decision, if any. */
+  latest: DecisionRecord | null;
+  /** Fingerprint computed from the current delivery content. */
+  currentFingerprint: string;
+  /**
+   * False when no decision exists, the delivery changed, or a new settled
+   * inspection exists that the decision did not use.
+   */
+  current: boolean;
+}
+
+/**
+ * Pre-verification derivation of requirement status from the legacy
+ * matchedFileIds/confirmed columns. Used only for backfill and for the
+ * legacy update path; the persisted `status` column is the source of truth.
+ */
+export function deriveRequirementStatus(
+  requirement: Requirement,
+): "unverified" | "matched" | "needs_review" {
+  if (requirement.confirmed && requirement.matchedFileIds.length > 0) {
+    return "matched";
+  }
+  if (requirement.matchedFileIds.length > 0) {
+    // Suggested association that has not been confirmed - never proof.
+    return "needs_review";
+  }
+  if (requirement.confirmed) {
+    // Confirmed with no association: ambiguous, keep visible, never proof.
+    return "needs_review";
+  }
+  return "unverified";
+}
+
+/**
+ * Stable cross-run identity of a finding: rule, file, file content hash and
+ * evidence location/excerpt. Used to carry triage decisions forward across
+ * rescans without ever merging or deleting findings.
+ */
+export function findingFingerprint(
+  finding: Pick<Finding, "ruleId" | "fileId" | "evidence">,
+  fileSha256: string | null,
+): string {
+  const evidence = finding.evidence
+    .map((entry) => ({
+      f: entry.fileId,
+      l: entry.locator ?? null,
+      x: entry.excerpt ?? null,
+    }))
+    .sort((a, b) =>
+      JSON.stringify([a.f, a.l, a.x]).localeCompare(JSON.stringify([b.f, b.l, b.x])),
+    );
+  return createHash("sha256")
+    .update(
+      JSON.stringify({ r: finding.ruleId, f: finding.fileId, s: fileSha256, e: evidence }),
+      "utf8",
+    )
+    .digest("hex");
 }
 
 const SCHEMA = `
@@ -227,6 +338,42 @@ CREATE TABLE IF NOT EXISTS scan_file_results (
 );
 CREATE INDEX IF NOT EXISTS idx_scan_file_results_run ON scan_file_results(run_id);
 
+CREATE TABLE IF NOT EXISTS decision_records (
+  id TEXT PRIMARY KEY,
+  delivery_id TEXT NOT NULL REFERENCES deliveries(id) ON DELETE CASCADE,
+  run_id TEXT,
+  run_number INTEGER,
+  run_status TEXT,
+  status TEXT NOT NULL,
+  evaluated_at TEXT NOT NULL,
+  policy_version TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  reasons TEXT NOT NULL DEFAULT '[]',
+  blocking_conditions TEXT NOT NULL DEFAULT '[]',
+  review_items TEXT NOT NULL DEFAULT '[]',
+  unverified_areas TEXT NOT NULL DEFAULT '[]',
+  requirement_completion TEXT NOT NULL DEFAULT '{}',
+  exceptions TEXT NOT NULL DEFAULT '[]'
+);
+CREATE INDEX IF NOT EXISTS idx_decision_records_delivery
+  ON decision_records(delivery_id, evaluated_at);
+
+CREATE TABLE IF NOT EXISTS finding_decisions (
+  id TEXT PRIMARY KEY,
+  delivery_id TEXT NOT NULL REFERENCES deliveries(id) ON DELETE CASCADE,
+  finding_id TEXT NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+  run_id TEXT,
+  fingerprint TEXT NOT NULL,
+  rule_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  actor TEXT NOT NULL DEFAULT 'user',
+  decided_at TEXT NOT NULL,
+  policy_version TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_finding_decisions_delivery ON finding_decisions(delivery_id);
+CREATE INDEX IF NOT EXISTS idx_finding_decisions_fingerprint ON finding_decisions(fingerprint);
+
 CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY,
   delivery_id TEXT NOT NULL REFERENCES deliveries(id) ON DELETE CASCADE,
@@ -246,6 +393,51 @@ CREATE INDEX IF NOT EXISTS idx_audit_delivery ON audit_events(delivery_id);
  * COMPLETED_WITH_ERRORS with `complete = 0` and an explicit limitation. That is
  * honest: the scan finished, but nothing about its coverage is knowable now.
  */
+function tableColumns(db: SqlDb, table: string): Set<string> {
+  const rows = db.all<{ name: string }>(`PRAGMA table_info(${table})`);
+  return new Set(rows.map((row) => row.name));
+}
+
+/**
+ * Phase 3 finding scoping. Findings gain a nullable run_id; legacy findings
+ * (created before run scoping existed) are attached to the latest settled
+ * run so the current-findings view is honest for pre-Phase-3 deliveries.
+ */
+function migrateFindingRunIds(db: SqlDb): void {
+  const columns = tableColumns(db, "findings");
+  if (columns.has("run_id")) return;
+  db.exec("ALTER TABLE findings ADD COLUMN run_id TEXT");
+  const settled = db.get<{ id: string }>(
+    "SELECT id FROM scan_runs WHERE status IN ('COMPLETED','COMPLETED_WITH_ERRORS','FAILED') ORDER BY run_number DESC LIMIT 1",
+  );
+  if (settled) {
+    db.run("UPDATE findings SET run_id = ? WHERE run_id IS NULL", [settled.id]);
+  }
+}
+
+/**
+ * Phase 3 requirement verification. Adds the persisted verification columns
+ * and backfills status from the legacy confirmed/matched_file_ids columns so
+ * existing deliveries keep behaving the same until the operator re-verifies.
+ */
+function migrateRequirementVerification(db: SqlDb): void {
+  const columns = tableColumns(db, "requirements");
+  if (columns.has("status")) return;
+  db.exec("ALTER TABLE requirements ADD COLUMN status TEXT NOT NULL DEFAULT 'unverified'");
+  db.exec("ALTER TABLE requirements ADD COLUMN notes TEXT NOT NULL DEFAULT ''");
+  db.exec("ALTER TABLE requirements ADD COLUMN method TEXT NOT NULL DEFAULT 'manual'");
+  db.exec("ALTER TABLE requirements ADD COLUMN waiver_reason TEXT");
+  db.exec("ALTER TABLE requirements ADD COLUMN waiver_actor TEXT");
+  db.exec("ALTER TABLE requirements ADD COLUMN waived_at TEXT");
+  db.exec("ALTER TABLE requirements ADD COLUMN waiver_policy_version TEXT");
+  db.exec(`UPDATE requirements SET status = CASE
+    WHEN confirmed = 1 AND matched_file_ids != '[]' THEN 'matched'
+    WHEN matched_file_ids != '[]' OR confirmed = 1 THEN 'needs_review'
+    ELSE 'unverified' END`);
+  db.exec(`UPDATE requirements SET method = 'suggestion'
+    WHERE status = 'needs_review' AND matched_file_ids != '[]'`);
+}
+
 function migrateLegacyScans(db: SqlDb): void {
   const legacy = db.get<{ name: string }>(
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'scans'",
@@ -342,9 +534,16 @@ function rowToRequirement(row: RequirementRow): Requirement {
     id: row.id,
     label: row.label,
     description: row.description,
+    notes: row.notes,
     required: row.required === 1,
     matchedFileIds: JSON.parse(row.matched_file_ids) as string[],
     confirmed: row.confirmed === 1,
+    status: row.status as Requirement["status"],
+    method: row.method as Requirement["method"],
+    waiverReason: row.waiver_reason,
+    waiverActor: row.waiver_actor,
+    waivedAt: row.waived_at,
+    waiverPolicyVersion: row.waiver_policy_version,
   };
 }
 
@@ -365,6 +564,7 @@ export function rowToFinding(row: FindingRow): Finding {
     kind: row.kind as Finding["kind"],
     status: row.status as FindingStatus,
     limitation: row.limitation,
+    runId: row.run_id,
   };
 }
 
@@ -428,6 +628,55 @@ function uniqueStrings(values: readonly string[]): string[] {
   return [...new Set(values.filter((value) => value.length > 0))];
 }
 
+function parseJsonField<T>(label: string, raw: string): T {
+  try {
+    return JSON.parse(raw) as T;
+  } catch (error) {
+    throw new Error(
+      `decision_records.${label} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+function rowToFindingDecision(row: FindingDecisionRow): FindingDecisionRecord {
+  return {
+    id: row.id,
+    deliveryId: row.delivery_id,
+    findingId: row.finding_id,
+    runId: row.run_id,
+    fingerprint: row.fingerprint,
+    ruleId: row.rule_id,
+    kind: row.kind as FindingDecisionRecord["kind"],
+    reason: row.reason,
+    actor: row.actor,
+    decidedAt: row.decided_at,
+    policyVersion: row.policy_version,
+  };
+}
+
+function rowToDecisionRecord(row: DecisionRecordRow): DecisionRecord {
+  return {
+    id: row.id,
+    deliveryId: row.delivery_id,
+    runId: row.run_id,
+    runNumber: row.run_number,
+    runStatus: row.run_status,
+    status: row.status as DecisionRecord["status"],
+    evaluatedAt: row.evaluated_at,
+    policyVersion: row.policy_version,
+    fingerprint: row.fingerprint,
+    reasons: parseJsonField("reasons", row.reasons),
+    blockingConditions: parseJsonField("blocking_conditions", row.blocking_conditions),
+    reviewItems: parseJsonField("review_items", row.review_items),
+    unverifiedAreas: parseJsonField("unverified_areas", row.unverified_areas),
+    requirementCompletion: parseJsonField(
+      "requirement_completion",
+      row.requirement_completion,
+    ),
+    exceptions: parseJsonField("exceptions", row.exceptions),
+  };
+}
+
 export class DeliveryRepository {
   private constructor(private db: SqlDb) {}
 
@@ -435,6 +684,8 @@ export class DeliveryRepository {
     const db = await openSql(path);
     db.exec(SCHEMA);
     migrateLegacyScans(db);
+    migrateFindingRunIds(db);
+    migrateRequirementVerification(db);
     return new DeliveryRepository(db);
   }
 
@@ -597,6 +848,7 @@ export class DeliveryRepository {
         stored.importedAt,
       ],
     );
+    this.invalidateReleaseDecision(deliveryId, `file added: ${stored.name}`);
     return stored;
   }
 
@@ -633,7 +885,14 @@ export class DeliveryRepository {
   }
 
   removeFile(fileId: string): void {
+    const row = this.db.get<{ delivery_id: string; name: string }>(
+      "SELECT delivery_id, name FROM files WHERE id = ?",
+      [fileId],
+    );
     this.db.run("DELETE FROM files WHERE id = ?", [fileId]);
+    if (row) {
+      this.invalidateReleaseDecision(row.delivery_id, `file removed: ${row.name}`);
+    }
   }
 
   /** Files sharing the same SHA-256 (duplicate content) within a delivery. */
@@ -660,6 +919,13 @@ export class DeliveryRepository {
         required: input.required ?? true,
         matchedFileIds: [],
         confirmed: false,
+        status: "unverified",
+        notes: "",
+        method: "manual",
+        waiverReason: null,
+        waiverActor: null,
+        waivedAt: null,
+        waiverPolicyVersion: null,
       };
       this.db.run(
         `INSERT INTO requirements (id, delivery_id, label, description, required,
@@ -676,7 +942,28 @@ export class DeliveryRepository {
       );
       out.push(req);
     }
+    this.invalidateReleaseDecision(
+      deliveryId,
+      "requirements added or replaced",
+    );
     return out;
+  }
+
+  /**
+   * Ownership lookup for the findings routes: one finding together with the
+   * delivery it belongs to, or null when the finding does not exist.
+   */
+  getFindingWithDelivery(
+    findingId: string,
+  ): { finding: Finding; deliveryId: string } | null {
+    const row = this.db.get<{ delivery_id: string }>(
+      "SELECT delivery_id FROM findings WHERE id = ?",
+      [findingId],
+    );
+    if (!row) return null;
+    const finding = this.getFinding(findingId);
+    if (!finding) return null;
+    return { finding, deliveryId: row.delivery_id };
   }
 
   /** Look up one requirement together with the delivery it belongs to. */
@@ -701,7 +988,12 @@ export class DeliveryRepository {
 
   updateRequirement(
     reqId: string,
-    patch: Partial<Pick<Requirement, "label" | "description" | "required" | "matchedFileIds" | "confirmed">>,
+    patch: Partial<
+      Pick<
+        Requirement,
+        "label" | "description" | "notes" | "required" | "matchedFileIds" | "confirmed"
+      >
+    >,
   ): Requirement | null {
     const row = this.db.get<RequirementRow>(
       "SELECT * FROM requirements WHERE id = ?",
@@ -713,57 +1005,209 @@ export class DeliveryRepository {
       ...existing,
       ...patch,
     };
+    // Keep the persisted verification status consistent with the legacy
+    // patch path: never derive it from patch-less edits, never resurrect a
+    // waived/missing requirement into 'matched' without a fresh association.
+    if (patch.matchedFileIds !== undefined || patch.confirmed !== undefined) {
+      const derived = deriveRequirementStatus(merged);
+      merged.status = derived as Requirement["status"];
+      merged.method = "manual";
+      merged.confirmed = derived === "matched";
+      merged.waiverReason = null;
+      merged.waiverActor = null;
+      merged.waivedAt = null;
+      merged.waiverPolicyVersion = null;
+    }
     this.db.run(
-      `UPDATE requirements SET label=?, description=?, required=?, matched_file_ids=?,
-        confirmed=? WHERE id=?`,
+      `UPDATE requirements SET label=?, description=?, notes=?, required=?, matched_file_ids=?,
+        confirmed=?, status=?, method=?, waiver_reason=?, waiver_actor=?, waived_at=?,
+        waiver_policy_version=? WHERE id=?`,
       [
         merged.label,
         merged.description,
+        merged.notes,
         merged.required ? 1 : 0,
         JSON.stringify(merged.matchedFileIds),
         merged.confirmed ? 1 : 0,
+        merged.status,
+        merged.method,
+        merged.waiverReason,
+        merged.waiverActor,
+        merged.waivedAt,
+        merged.waiverPolicyVersion,
         reqId,
       ],
     );
+    this.invalidateReleaseDecision(row.delivery_id, `requirement updated: ${merged.label}`);
     return merged;
   }
 
   removeRequirement(reqId: string): void {
+    const row = this.db.get<{ delivery_id: string; label: string }>(
+      "SELECT delivery_id, label FROM requirements WHERE id = ?",
+      [reqId],
+    );
     this.db.run("DELETE FROM requirements WHERE id = ?", [reqId]);
+    if (row) {
+      this.invalidateReleaseDecision(row.delivery_id, `requirement removed: ${row.label}`);
+    }
   }
 
   clearRequirements(deliveryId: string): void {
     this.db.run("DELETE FROM requirements WHERE delivery_id = ?", [deliveryId]);
+    this.invalidateReleaseDecision(deliveryId, "requirements cleared");
   }
 
-  /* -------------------------- findings -------------------------- */
-
-  /** Replace the full open-finding set for a delivery with a fresh scan's results. */
-  replaceFindings(
-    deliveryId: string,
-    findings: Omit<Finding, "id" | "status">[],
-  ): Finding[] {
-    // A rescan clears previous open findings but keeps resolved/dismissed decisions so
-    // the audit trail survives. Decision records are matched by rule+file later.
-    this.clearOpenFindings(deliveryId);
-    return this.appendFindings(deliveryId, findings);
+  private getRequirementRow(reqId: string): RequirementRow | undefined {
+    return this.db.get<RequirementRow>(
+      "SELECT * FROM requirements WHERE id = ?",
+      [reqId],
+    );
   }
 
-  /** Remove unresolved findings only; human decisions are preserved. */
-  clearOpenFindings(deliveryId: string): void {
+  private finishRequirementTransition(
+    row: RequirementRow,
+    auditAction: string,
+    detail: string,
+    actor: string,
+  ): Requirement {
+    this.invalidateReleaseDecision(row.delivery_id, detail);
+    this.recordAudit(row.delivery_id, auditAction, detail, actor);
+    const fresh = this.db.get<RequirementRow>(
+      "SELECT * FROM requirements WHERE id = ?",
+      [row.id],
+    );
+    if (!fresh) throw new Error("requirement disappeared during transition");
+    return rowToRequirement(fresh);
+  }
+
+  /** Operator confirms a file association. Method records how it was reached. */
+  setRequirementMatched(
+    reqId: string,
+    matchedFileIds: string[],
+    method: "manual" | "suggestion",
+    actor: string,
+  ): Requirement | null {
+    const row = this.getRequirementRow(reqId);
+    if (!row) return null;
+    const clean = [...new Set(matchedFileIds)];
+    if (clean.length === 0) {
+      throw new Error("a match requires at least one file association");
+    }
     this.db.run(
-      "DELETE FROM findings WHERE delivery_id = ? AND status = 'open'",
-      [deliveryId],
+      `UPDATE requirements SET matched_file_ids = ?, confirmed = 1,
+        status = 'matched', method = ?,
+        waiver_reason = NULL, waiver_actor = NULL, waived_at = NULL,
+        waiver_policy_version = NULL
+       WHERE id = ?`,
+      [JSON.stringify(clean), method, reqId],
+    );
+    return this.finishRequirementTransition(
+      row,
+      "requirement_matched",
+      `${row.label} -> ${clean.length} file(s) (${method})`,
+      actor,
+    );
+  }
+
+  /** Operator confirms the requirement cannot be met: absent, with reason via audit. */
+  setRequirementMissing(reqId: string, actor: string): Requirement | null {
+    const row = this.getRequirementRow(reqId);
+    if (!row) return null;
+    this.db.run(
+      `UPDATE requirements SET matched_file_ids = '[]', confirmed = 0,
+        status = 'missing', method = 'manual',
+        waiver_reason = NULL, waiver_actor = NULL, waived_at = NULL,
+        waiver_policy_version = NULL
+       WHERE id = ?`,
+      [reqId],
+    );
+    return this.finishRequirementTransition(
+      row,
+      "requirement_missing",
+      `${row.label} confirmed missing`,
+      actor,
+    );
+  }
+
+  /** Operator keeps a candidate association flagged as uncertain. */
+  setRequirementNeedsReview(reqId: string, actor: string): Requirement | null {
+    const row = this.getRequirementRow(reqId);
+    if (!row) return null;
+    this.db.run(
+      `UPDATE requirements SET confirmed = 0, status = 'needs_review', method = 'manual'
+       WHERE id = ?`,
+      [reqId],
+    );
+    return this.finishRequirementTransition(
+      row,
+      "requirement_needs_review",
+      `${row.label} flagged as needing review`,
+      actor,
     );
   }
 
   /**
-   * Append findings from a scan in progress. Used by the incremental scan so
-   * partial results are visible before the run finishes.
+   * Operator waives a mandatory requirement. Requires an explicit reason;
+   * recorded with actor, timestamp and the policy version in effect. The
+   * waiver is auditable and visible in every later decision.
+   */
+  waiveRequirement(
+    reqId: string,
+    input: { reason: string; actor: string; policyVersion: string },
+  ): Requirement | null {
+    const row = this.getRequirementRow(reqId);
+    if (!row) return null;
+    const reason = input.reason.trim();
+    if (reason.length === 0) {
+      throw new Error("waiving a requirement requires an explicit reason");
+    }
+    const actor = input.actor.trim() || "user";
+    this.db.run(
+      `UPDATE requirements SET status = 'waived', method = 'waiver',
+        confirmed = 0,
+        waiver_reason = ?, waiver_actor = ?, waived_at = ?, waiver_policy_version = ?
+       WHERE id = ?`,
+      [reason, actor, nowIso(), input.policyVersion, reqId],
+    );
+    return this.finishRequirementTransition(
+      row,
+      "requirement_waived",
+      `${row.label}: ${reason}`,
+      actor,
+    );
+  }
+
+  /** Operator returns a requirement to unverified (re-opens verification). */
+  resetRequirementToUnverified(reqId: string, actor: string): Requirement | null {
+    const row = this.getRequirementRow(reqId);
+    if (!row) return null;
+    this.db.run(
+      `UPDATE requirements SET matched_file_ids = '[]', confirmed = 0,
+        status = 'unverified', method = 'manual',
+        waiver_reason = NULL, waiver_actor = NULL, waived_at = NULL,
+        waiver_policy_version = NULL
+       WHERE id = ?`,
+      [reqId],
+    );
+    return this.finishRequirementTransition(
+      row,
+      "requirement_unverified",
+      `${row.label} returned to unverified`,
+      actor,
+    );
+  }
+
+  /* -------------------------- findings -------------------------- */
+
+  /**
+   * Append findings from a scan for a specific run (or legacy null for
+   * findings recorded before run scoping existed).
    */
   appendFindings(
     deliveryId: string,
-    findings: Omit<Finding, "id" | "status">[],
+    findings: (Omit<Finding, "id" | "status" | "runId"> & { runId?: string | null })[],
+    runId: string | null = null,
   ): Finding[] {
     const out: Finding[] = [];
     const ts = nowIso();
@@ -772,8 +1216,8 @@ export class DeliveryRepository {
       this.db.run(
         `INSERT INTO findings (id, delivery_id, rule_id, file_id, file_name, category,
           severity, confidence, title, explanation, evidence, recommended_action,
-          review_required, kind, status, limitation, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?)`,
+          review_required, kind, status, limitation, created_at, updated_at, run_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`,
         [
           id,
           deliveryId,
@@ -792,15 +1236,38 @@ export class DeliveryRepository {
           f.limitation,
           ts,
           ts,
+          runId,
         ],
       );
       out.push({
         ...f,
         id,
         status: "open",
+        runId,
       });
     }
     return out;
+  }
+
+  /** Findings recorded for one run, in recording order. */
+  listFindingsByRun(runId: string): Finding[] {
+    const rows = this.db.all<FindingRow>(
+      "SELECT * FROM findings WHERE run_id = ? ORDER BY rowid",
+      [runId],
+    );
+    return rows.map(rowToFinding);
+  }
+
+  /**
+   * The evidence set a release decision uses: findings of the latest settled
+   * run. Null when no settled run exists yet (an empty delivery included).
+   */
+  getSettledFindings(
+    deliveryId: string,
+  ): { run: ScanRun; findings: Finding[] } | null {
+    const run = this.getLatestSettledRun(deliveryId);
+    if (!run) return null;
+    return { run, findings: this.listFindingsByRun(run.id) };
   }
 
   listFindings(deliveryId: string): Finding[] {
@@ -831,6 +1298,142 @@ export class DeliveryRepository {
       findingId,
     ]);
     return this.getFinding(findingId);
+  }
+
+  /** Hash of the file a finding concerns, or null for package-level findings. */
+  private findingSha256(deliveryId: string, fileId: string | null): string | null {
+    if (!fileId) return null;
+    const row = this.db.get<{ sha256: string }>(
+      "SELECT sha256 FROM files WHERE id = ? AND delivery_id = ?",
+      [fileId, deliveryId],
+    );
+    return row?.sha256 ?? null;
+  }
+
+  /**
+   * Record a triage decision. Append-only: the finding is never mutated and
+   * this insert never updates or deletes a prior decision. Dismissal of a
+   * hard-blocking finding does not clear its policy block — release policy is
+   * the engine's concern, not this method's.
+   */
+  recordFindingDecision(input: {
+    deliveryId: string;
+    findingId: string;
+    kind: FindingDecisionRecord["kind"];
+    reason: string;
+    actor: string;
+    policyVersion: string;
+  }): FindingDecisionRecord {
+    const finding = this.getFinding(input.findingId);
+    if (!finding) {
+      throw new Error(`finding ${input.findingId} not found`);
+    }
+    const owner = this.db.get<{ delivery_id: string }>(
+      "SELECT delivery_id FROM findings WHERE id = ?",
+      [input.findingId],
+    );
+    if (owner?.delivery_id !== input.deliveryId) {
+      throw new Error("finding does not belong to this delivery");
+    }
+    const reason = input.reason.trim();
+    if (reason.length === 0) {
+      throw new Error("a triage decision requires a reason");
+    }
+    const actor = input.actor.trim() || "user";
+    const record: FindingDecisionRecord = {
+      id: randomUUID(),
+      deliveryId: input.deliveryId,
+      findingId: finding.id,
+      runId: finding.runId,
+      fingerprint: findingFingerprint(
+        finding,
+        this.findingSha256(input.deliveryId, finding.fileId),
+      ),
+      ruleId: finding.ruleId,
+      kind: input.kind,
+      reason,
+      actor,
+      decidedAt: nowIso(),
+      policyVersion: input.policyVersion,
+    };
+    this.db.run(
+      `INSERT INTO finding_decisions (id, delivery_id, finding_id, run_id,
+        fingerprint, rule_id, kind, reason, actor, decided_at, policy_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        record.id,
+        record.deliveryId,
+        record.findingId,
+        record.runId,
+        record.fingerprint,
+        record.ruleId,
+        record.kind,
+        record.reason,
+        record.actor,
+        record.decidedAt,
+        record.policyVersion,
+      ],
+    );
+    this.recordAudit(
+      record.deliveryId,
+      "finding_decision_recorded",
+      `rule=${record.ruleId} kind=${record.kind}`,
+      actor,
+    );
+    this.invalidateReleaseDecision(
+      record.deliveryId,
+      `finding triage recorded: ${record.kind} on ${record.ruleId}`,
+    );
+    return record;
+  }
+
+  /** All triage decisions for a delivery, oldest first. Immutable by construction. */
+  listFindingDecisions(deliveryId: string): FindingDecisionRecord[] {
+    const rows = this.db.all<FindingDecisionRow>(
+      "SELECT * FROM finding_decisions WHERE delivery_id = ? ORDER BY rowid",
+      [deliveryId],
+    );
+    return rows.map(rowToFindingDecision);
+  }
+
+  /**
+   * Latest decision per finding fingerprint (append-only log, most recent
+   * wins). Decisions carry forward across rescans by fingerprint; a changed
+   * file (new sha256) produces a new fingerprint, so old decisions never
+   * silently apply to new content.
+   */
+  resolveFindingDecisions(deliveryId: string): Map<string, FindingDecisionRecord> {
+    const rows = this.db.all<FindingDecisionRow>(
+      "SELECT * FROM finding_decisions WHERE delivery_id = ? ORDER BY rowid",
+      [deliveryId],
+    );
+    const byFingerprint = new Map<string, FindingDecisionRecord>();
+    for (const row of rows) {
+      const record = rowToFindingDecision(row);
+      byFingerprint.set(record.fingerprint, record);
+    }
+    return byFingerprint;
+  }
+
+  /**
+   * Triage status visible for one finding: the decision that applies right
+   * now (latest by fingerprint), or null when never decided. Reads only —
+   * recording goes through recordFindingDecision.
+   */
+  getEffectiveFindingDecision(findingId: string): FindingDecisionRecord | null {
+    const finding = this.getFinding(findingId);
+    if (!finding) return null;
+    const owner = this.db.get<{ delivery_id: string }>(
+      "SELECT delivery_id FROM findings WHERE id = ?",
+      [findingId],
+    );
+    const deliveryId = owner?.delivery_id ?? null;
+    if (!deliveryId) return null;
+    const fingerprint = findingFingerprint(
+      finding,
+      this.findingSha256(deliveryId, finding.fileId),
+    );
+    return this.resolveFindingDecisions(deliveryId).get(fingerprint) ?? null;
   }
 
   /* --------------------------- scans ---------------------------- */
@@ -1119,6 +1722,202 @@ export class DeliveryRepository {
       limitations: run.limitations,
       rulesApplied: run.rulesApplied,
     };
+  }
+
+  /* ----------------------- decision records ---------------------- */
+
+  private fingerprintInputOf(deliveryId: string) {
+    const files = this.listFiles(deliveryId).map((file) => ({
+      id: file.id,
+      sha256: file.sha256,
+    }));
+    const requirements = this.listRequirements(deliveryId).map((requirement) => ({
+      id: requirement.id,
+      label: requirement.label,
+      required: requirement.required,
+      matchedFileIds: requirement.matchedFileIds,
+      confirmed: requirement.confirmed,
+      status: requirement.status,
+      waiver:
+        requirement.status === "waived"
+          ? {
+              reason: requirement.waiverReason ?? "",
+              actor: requirement.waiverActor ?? "",
+              waivedAt: requirement.waivedAt ?? "",
+            }
+          : null,
+    }));
+    // Triage decisions are engine inputs too: re-deciding a finding (or
+    // deciding a previously-undecided one) makes a recorded decision stale.
+    // Only decisions for findings in the latest settled run participate —
+    // the engine sees exactly the same set, so both fingerprints agree.
+    const settled = this.getLatestSettledRun(deliveryId);
+    let decisions: string[] = [];
+    if (settled) {
+      const effective = this.resolveFindingDecisions(deliveryId);
+      decisions = this.listFindingsByRun(settled.id)
+        .map((finding) => {
+          const fingerprint = findingFingerprint(
+            finding,
+            this.findingSha256(deliveryId, finding.fileId),
+          );
+          const record = effective.get(fingerprint);
+          return record
+            ? `${record.fingerprint}|${record.kind}|${record.decidedAt}`
+            : null;
+        })
+        .filter((entry): entry is string => entry !== null);
+    }
+    return { files, requirements, decisions };
+  }
+
+  /** Canonical fingerprint of the delivery content right now. */
+  getDeliveryContentFingerprint(deliveryId: string): string {
+    const { files, requirements, decisions } =
+      this.fingerprintInputOf(deliveryId);
+    return contentFingerprint(files, requirements, decisions);
+  }
+
+  /**
+   * Append a release decision record. History is append-only: there is no
+   * update or delete path, and every recorded evaluation is audited.
+   */
+  recordDecision(decision: ReleaseDecision): DecisionRecord {
+    const record: DecisionRecord = {
+      id: randomUUID(),
+      deliveryId: decision.deliveryId,
+      runId: decision.runId,
+      runNumber: decision.runNumber,
+      runStatus: decision.runStatus,
+      status: decision.status,
+      evaluatedAt: decision.evaluatedAt,
+      policyVersion: decision.policyVersion,
+      fingerprint: decision.fingerprint,
+      reasons: decision.reasons,
+      blockingConditions: decision.blockingConditions,
+      reviewItems: decision.reviewItems,
+      unverifiedAreas: decision.unverifiedAreas,
+      requirementCompletion: decision.requirementCompletion,
+      exceptions: decision.exceptions,
+    };
+    this.db.run(
+      `INSERT INTO decision_records (id, delivery_id, run_id, run_number, run_status,
+        status, evaluated_at, policy_version, fingerprint, reasons,
+        blocking_conditions, review_items, unverified_areas,
+        requirement_completion, exceptions)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        record.id,
+        record.deliveryId,
+        record.runId,
+        record.runNumber,
+        record.runStatus,
+        record.status,
+        record.evaluatedAt,
+        record.policyVersion,
+        record.fingerprint,
+        JSON.stringify(record.reasons),
+        JSON.stringify(record.blockingConditions),
+        JSON.stringify(record.reviewItems),
+        JSON.stringify(record.unverifiedAreas),
+        JSON.stringify(record.requirementCompletion),
+        JSON.stringify(record.exceptions),
+      ],
+    );
+    this.recordAudit(
+      record.deliveryId,
+      "release_decision_recorded",
+      `status=${record.status} policy=${record.policyVersion} run=${record.runId ?? "none"}`,
+      "system",
+    );
+    // Denormalized display cache for the workspace header. The historical
+    // record above is the source of truth; this column exists so the UI can
+    // show the release position without reading decision history, and any
+    // later content change clears it via invalidateReleaseDecision.
+    // NOT_EVALUATED leaves it null — no verdict was produced.
+    const displayState =
+      record.status === "ready"
+        ? ReleaseState.Ready
+        : record.status === "needs_review"
+          ? ReleaseState.NeedsReview
+          : record.status === "blocked"
+            ? ReleaseState.Blocked
+            : null;
+    this.db.run(
+      "UPDATE deliveries SET release_state = ?, updated_at = ? WHERE id = ?",
+      [displayState, nowIso(), record.deliveryId],
+    );
+    return record;
+  }
+
+  /** Chronological decision history (oldest first). Immutable by construction. */
+  listDecisionHistory(deliveryId: string): DecisionRecord[] {
+    const rows = this.db.all<DecisionRecordRow>(
+      "SELECT * FROM decision_records WHERE delivery_id = ? ORDER BY rowid",
+      [deliveryId],
+    );
+    return rows.map(rowToDecisionRecord);
+  }
+
+  /** The most recent decision record, or null when none was ever recorded. */
+  getLatestDecisionRecord(deliveryId: string): DecisionRecord | null {
+    const row = this.db.get<DecisionRecordRow>(
+      "SELECT * FROM decision_records WHERE delivery_id = ? ORDER BY rowid DESC LIMIT 1",
+      [deliveryId],
+    );
+    return row ? rowToDecisionRecord(row) : null;
+  }
+
+  /**
+   * Freshness of the latest decision against the delivery as it exists right
+   * now. A stored READY decision is current only while BOTH hold:
+   *   - the content fingerprint (files + requirements) still matches, and
+   *   - the latest settled inspection run is the run the decision used.
+   * A new settled scan invalidates the previous decision as current — fresh
+   * inspection evidence requires a fresh evaluation.
+   */
+  getDecisionFreshness(deliveryId: string): DecisionFreshness {
+    const currentFingerprint = this.getDeliveryContentFingerprint(deliveryId);
+    const latest = this.getLatestDecisionRecord(deliveryId);
+    const settled = this.getLatestSettledRun(deliveryId);
+    const evidenceMatches = settled
+      ? (latest?.runId ?? null) === settled.id
+      : (latest?.runId ?? null) === null;
+    return {
+      latest,
+      currentFingerprint,
+      current:
+        latest !== null &&
+        latest.fingerprint === currentFingerprint &&
+        evidenceMatches,
+    };
+  }
+
+  /** Latest settled (terminal) inspection run: COMPLETED, COMPLETED_WITH_ERRORS or FAILED. */
+  getLatestSettledRun(deliveryId: string): ScanRun | null {
+    const row = this.db.get<ScanRunRow>(
+      "SELECT * FROM scan_runs WHERE delivery_id = ? AND status IN ('COMPLETED','COMPLETED_WITH_ERRORS','FAILED') ORDER BY run_number DESC LIMIT 1",
+      [deliveryId],
+    );
+    return row ? this.getScanRun(row.id) : null;
+  }
+
+  /**
+   * Invalidate the delivery's release state when its content changes. The
+   * historical decision record is never touched — it remains the decision
+   * produced for the content that existed at evaluation time.
+   */
+  private invalidateReleaseDecision(deliveryId: string, reason: string): void {
+    const row = this.db.get<{ release_state: string | null }>(
+      "SELECT release_state FROM deliveries WHERE id = ?",
+      [deliveryId],
+    );
+    if (row?.release_state == null) return;
+    this.db.run(
+      "UPDATE deliveries SET release_state = NULL, updated_at = ? WHERE id = ?",
+      [nowIso(), deliveryId],
+    );
+    this.recordAudit(deliveryId, "release_decision_invalidated", reason, "system");
   }
 
   /* --------------------------- audit ---------------------------- */

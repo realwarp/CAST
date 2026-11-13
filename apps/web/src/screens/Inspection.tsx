@@ -1,6 +1,9 @@
-import type { CheckStatus, Finding, ScanRun, ScanRunSummary, ScannedFile, ScanLifecycle } from "@cast/shared";
+import type { CheckStatus, Finding, FindingDecisionRecord, ScanRun, ScanRunSummary, ScannedFile, ScanLifecycle } from "@cast/shared";
 import { Severity } from "@cast/shared";
-import { CheckStatusChip, EmptyState, ScanStateChip } from "../components/ui";
+import { useState } from "react";
+import { api } from "../api";
+import { useAsync } from "../hooks";
+import { CheckStatusChip, EmptyState, ErrorNote, ScanStateChip } from "../components/ui";
 import { formatTimestamp } from "../format";
 
 /**
@@ -288,16 +291,61 @@ function FileRow({ file }: { file: ScannedFile }) {
 
 /* ------------------------------ findings ------------------------------ */
 
-export function FindingsPanel({ findings }: { findings: Finding[] }) {
-  const open = findings.filter((f) => f.status === "open");
-  const decided = findings.filter((f) => f.status !== "open");
+const TRIAGE_META: Record<
+  FindingDecisionRecord["kind"],
+  { label: string; chip: string; confirm: string; cls: string }
+> = {
+  resolved: {
+    label: "Resolved",
+    chip: "chip chip-ready",
+    confirm: "Record resolution",
+    cls: "btn btn-primary",
+  },
+  dismissed: {
+    label: "Dismissed",
+    chip: "chip",
+    confirm: "Record dismissal",
+    cls: "btn btn-secondary",
+  },
+  accepted_risk: {
+    label: "Accepted risk",
+    chip: "chip chip-review",
+    confirm: "Record acceptance",
+    cls: "btn btn-danger",
+  },
+};
+
+export function FindingsPanel({
+  deliveryId,
+  findings,
+  onChanged,
+}: {
+  deliveryId: string;
+  findings: Finding[];
+  /** Called after a triage decision is recorded so the workspace refreshes. */
+  onChanged: () => void;
+}) {
+  const [tick, setTick] = useState(0);
+  const { data: decisions } = useAsync<FindingDecisionRecord[]>(
+    () => api.listFindingDecisions(deliveryId),
+    [deliveryId, tick],
+  );
+  const triaged = new Set((decisions ?? []).map((decision) => decision.findingId))
+    .size;
+
+  const recordDecision = async (decision: FindingDecisionRecord) => {
+    setTick((t) => t + 1);
+    onChanged();
+    return decision;
+  };
 
   return (
     <section className="panel">
       <header className="panel-header">
         <h2 className="panel-title">Findings</h2>
         <span className="mono text-ink-3">
-          {open.length} open · {decided.length} decided
+          {findings.length} {findings.length === 1 ? "finding" : "findings"} ·{" "}
+          {triaged} triaged
         </span>
       </header>
       <div className="panel-body">
@@ -309,52 +357,231 @@ export function FindingsPanel({ findings }: { findings: Finding[] }) {
             actually ran.
           </EmptyState>
         ) : (
-          <ul className="flex flex-col gap-4">
-            {[...open, ...decided].map((finding) => (
-              <li
-                key={finding.id}
-                className="flex flex-col gap-1 border-b border-line pb-4 last:border-b-0 last:pb-0"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={SEVERITY_CLS[finding.severity] ?? "chip"}>
-                    {finding.severity}
-                  </span>
-                  <span className="mono text-xs text-ink-3">{finding.ruleId}</span>
-                  {finding.status !== "open" ? (
-                    <span className="chip">{finding.status}</span>
-                  ) : null}
-                  {finding.reviewRequired ? (
-                    <span className="chip chip-info">needs review</span>
-                  ) : null}
-                  <span className="text-xs text-ink-3">{finding.fileName ?? "delivery"}</span>
-                </div>
-                <p className="text-sm font-560 text-ink">{finding.title}</p>
-                <p className="max-w-[85ch] text-sm leading-relaxed text-ink-2">
-                  {finding.explanation}
-                </p>
-                {finding.evidence.length > 0 ? (
-                  <ul className="mt-0.5 flex flex-col gap-0.5">
-                    {finding.evidence.map((evidence, index) => (
-                      <li key={`${evidence.locator ?? ""}-${index}`} className="text-xs text-ink-3">
-                        <span className="mono">{evidence.source}</span>
-                        {evidence.locator ? <> · {evidence.locator}</> : null}
-                        {evidence.excerpt ? (
-                          <>: <span className="mono text-ink-2">{evidence.excerpt}</span></>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                {finding.limitation ? (
-                  <p className="text-xs italic text-ink-3">
-                    limitation: {finding.limitation}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="hint mb-4">
+              Triage records your decision next to the finding — it never edits the
+              finding itself, which stays in its inspection run forever. Dismissing a
+              hard-blocking finding never clears its policy condition; the release
+              policy decides what may be waived.
+            </p>
+            <ul className="flex flex-col gap-4">
+              {findings.map((finding) => (
+                <FindingRow
+                  key={finding.id}
+                  deliveryId={deliveryId}
+                  finding={finding}
+                  decisions={(decisions ?? []).filter(
+                    (decision) => decision.findingId === finding.id,
+                  )}
+                  onRecorded={recordDecision}
+                />
+              ))}
+            </ul>
+          </>
         )}
       </div>
     </section>
+  );
+}
+
+function FindingRow({
+  deliveryId,
+  finding,
+  decisions,
+  onRecorded,
+}: {
+  deliveryId: string;
+  finding: Finding;
+  decisions: FindingDecisionRecord[];
+  onRecorded: (decision: FindingDecisionRecord) => Promise<unknown>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<FindingDecisionRecord["kind"] | null>(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  const start = (next: FindingDecisionRecord["kind"]) => {
+    setError(null);
+    setKind(next);
+    setReason("");
+  };
+
+  const submit = async () => {
+    if (!kind) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const decision = await api.recordFindingDecision(finding.id, {
+        deliveryId,
+        kind,
+        reason: reason.trim(),
+      });
+      await onRecorded(decision);
+      setKind(null);
+      setReason("");
+      // Keep the subpanel open: the operator sees the decision land in the log.
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error(String(err)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <li className="flex flex-col gap-1 border-b border-line pb-4 last:border-b-0 last:pb-0">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={SEVERITY_CLS[finding.severity] ?? "chip"}>
+          {finding.severity}
+        </span>
+        <span className="mono text-xs text-ink-3">{finding.ruleId}</span>
+        {finding.status !== "open" ? (
+          <span className="chip">{finding.status}</span>
+        ) : null}
+        {finding.reviewRequired ? (
+          <span className="chip chip-info">needs review</span>
+        ) : null}
+        <span className="text-xs text-ink-3">{finding.fileName ?? "delivery"}</span>
+        <button
+          type="button"
+          className="btn btn-ghost ml-auto"
+          onClick={() => {
+            setOpen((value) => !value);
+            setKind(null);
+            setError(null);
+          }}
+          aria-expanded={open}
+        >
+          {open ? "Close" : "Triage…"}
+        </button>
+      </div>
+      <p className="text-sm font-560 text-ink">{finding.title}</p>
+      <p className="max-w-[85ch] text-sm leading-relaxed text-ink-2">
+        {finding.explanation}
+      </p>
+      {finding.evidence.length > 0 ? (
+        <ul className="mt-0.5 flex flex-col gap-0.5">
+          {finding.evidence.map((evidence, index) => (
+            <li key={`${evidence.locator ?? ""}-${index}`} className="text-xs text-ink-3">
+              <span className="mono">{evidence.source}</span>
+              {evidence.locator ? <> · {evidence.locator}</> : null}
+              {evidence.excerpt ? (
+                <>: <span className="mono text-ink-2">{evidence.excerpt}</span></>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {finding.limitation ? (
+        <p className="text-xs italic text-ink-3">
+          limitation: {finding.limitation}
+        </p>
+      ) : null}
+
+      {open ? (
+        <div className="subpanel">
+          <ErrorNote error={error} />
+          {decisions.length > 0 ? (
+            <ol className="mb-3 flex flex-col gap-1.5">
+              {decisions.map((decision) => (
+                <li
+                  key={decision.id}
+                  className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-relaxed text-ink-2"
+                >
+                  <span className={TRIAGE_META[decision.kind]?.chip ?? "chip"}>
+                    {TRIAGE_META[decision.kind]?.label ?? decision.kind}
+                  </span>
+                  <span>“{decision.reason}”</span>
+                  <span className="text-ink-3">
+                    — {decision.actor} · {formatTimestamp(decision.decidedAt)} · policy
+                    v{decision.policyVersion}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={kind === "resolved" ? "btn btn-primary" : "btn btn-secondary"}
+              onClick={() => start("resolved")}
+              aria-pressed={kind === "resolved"}
+            >
+              Resolved
+            </button>
+            <button
+              type="button"
+              className={kind === "dismissed" ? "btn btn-primary" : "btn btn-secondary"}
+              onClick={() => start("dismissed")}
+              aria-pressed={kind === "dismissed"}
+            >
+              Dismiss
+            </button>
+            <button
+              type="button"
+              className={kind === "accepted_risk" ? "btn btn-danger" : "btn btn-secondary"}
+              onClick={() => start("accepted_risk")}
+              aria-pressed={kind === "accepted_risk"}
+            >
+              Accept risk
+            </button>
+          </div>
+
+          {kind ? (
+            <form
+              className="mt-3 flex flex-col gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (reason.trim().length === 0) return;
+                void submit();
+              }}
+            >
+              <label className="field-label" htmlFor={`reason-${finding.id}`}>
+                Reason for {TRIAGE_META[kind].label.toLowerCase()} (required)
+              </label>
+              <textarea
+                id={`reason-${finding.id}`}
+                className="field"
+                rows={2}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                required
+                minLength={1}
+                maxLength={4000}
+                placeholder="Why is this resolved / not an issue / an accepted risk?"
+              />
+              <p className="hint">
+                Recorded with your name, a timestamp and the policy version in effect.
+                The finding itself is never modified — this decision is appended to the
+                triage log and audit trail.
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  className={TRIAGE_META[kind].cls}
+                  disabled={busy || reason.trim().length === 0}
+                >
+                  {busy ? "Recording…" : TRIAGE_META[kind].confirm}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={busy}
+                  onClick={() => setKind(null)}
+                >
+                  Back
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="hint mt-2">
+              Resolved = fixed or addressed in the delivery · Dismissed = not a real
+              problem for this handoff · Accept risk = shipping anyway, knowingly.
+            </p>
+          )}
+        </div>
+      ) : null}
+    </li>
   );
 }

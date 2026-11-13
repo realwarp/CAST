@@ -726,3 +726,287 @@ describe("scan API", () => {
     expect(missing.status).toBe(404);
   });
 });
+
+/* --------------------- release decisions (Checkpoint G) ------------------ */
+
+describe("release decisions API", () => {
+  const SETTLED = ["COMPLETED", "COMPLETED_WITH_ERRORS", "FAILED"];
+
+  async function scanToSettled(id: string): Promise<string> {
+    const queued = await call("POST", `/api/deliveries/${id}/scans`);
+    expect(queued.status).toBe(202);
+    const runId = queued.json.run.id as string;
+    const deadline = Date.now() + 15_000;
+    for (;;) {
+      const { status, json } = await call(
+        "GET",
+        `/api/deliveries/${id}/scans/${runId}`,
+      );
+      expect(status).toBe(200);
+      if (SETTLED.includes(json.run.status)) return runId;
+      if (Date.now() > deadline)
+        throw new Error(`scan run did not settle (status ${json.run.status})`);
+      await new Promise((resolve) => setTimeout(resolve, 15));
+    }
+  }
+
+  test("404s the decision endpoints for unknown deliveries", async () => {
+    for (const path of ["decision", "decision-history", "findings/decisions"]) {
+      const { status } = await call("GET", `/api/deliveries/nope/${path}`);
+      expect(status).toBe(404);
+    }
+    expect((await call("POST", "/api/deliveries/nope/evaluate")).status).toBe(
+      404,
+    );
+  });
+
+  test("evaluation before any inspection persists NOT_EVALUATED", async () => {
+    const id = await createDelivery("Release No Scan");
+    const { status, json } = await call("POST", `/api/deliveries/${id}/evaluate`);
+    expect(status).toBe(201);
+    expect(json.decision.status).toBe("not_evaluated");
+    expect(json.decision.runId).toBeNull();
+    expect(json.freshness.current).toBe(true);
+
+    const fetched = await call("GET", `/api/deliveries/${id}/decision`);
+    expect(fetched.status).toBe(200);
+    expect(fetched.json.decision.status).toBe("not_evaluated");
+    expect(fetched.json.freshness.current).toBe(true);
+
+    const history = await call("GET", `/api/deliveries/${id}/decision-history`);
+    expect(history.json.history).toHaveLength(1);
+  });
+
+  test("a client cannot smuggle a verdict into evaluation", async () => {
+    const id = await createDelivery("Release Smuggle");
+    await upload(id, [
+      {
+        name: "f",
+        filename: "Notes.txt",
+        contentType: "text/plain",
+        data: new TextEncoder().encode("hello world"),
+      },
+    ]);
+    await scanToSettled(id);
+
+    const { status, json } = await call("POST", `/api/deliveries/${id}/evaluate`, {
+      json: { status: "ready", verdict: "ready", decision: "ready" },
+    });
+    expect(status).toBe(201);
+    // The verdict is derived exclusively from persisted evidence by the
+    // engine; client-sent fields are ignored.
+    expect(json.decision.deliveryId).toBe(id);
+    expect(json.decision.policyVersion).toBe("1.0.0");
+    expect(json.decision.runId).not.toBeNull();
+  });
+
+  test("evaluate, read decision, re-evaluate appends to the history", async () => {
+    const id = await createDelivery("Release Flow", {
+      restrictedTerms: ["bluefin"],
+    });
+    await upload(id, [
+      {
+        name: "f",
+        filename: "Notes.txt",
+        contentType: "text/plain",
+        data: new TextEncoder().encode("bluefin contingency notes"),
+      },
+    ]);
+    const runId = await scanToSettled(id);
+
+    const first = await call("POST", `/api/deliveries/${id}/evaluate`);
+    expect(first.status).toBe(201);
+    expect(first.json.decision.runId).toBe(runId);
+    expect(first.json.decision.policyVersion).toBe("1.0.0");
+    expect(first.json.freshness.current).toBe(true);
+
+    const decision = await call("GET", `/api/deliveries/${id}/decision`);
+    expect(decision.json.decision.id).toBe(first.json.decision.id);
+
+    const second = await call("POST", `/api/deliveries/${id}/evaluate`);
+    expect(second.status).toBe(201);
+
+    const history = await call("GET", `/api/deliveries/${id}/decision-history`);
+    expect(history.json.history).toHaveLength(2);
+    expect(history.json.history[0].id).toBe(first.json.decision.id);
+    expect(history.json.history[1].id).toBe(second.json.decision.id);
+  });
+
+  test("requirement verification endpoints record operator positions", async () => {
+    const id = await createDelivery("Release Req Verify");
+    const up = await upload(id, [
+      {
+        name: "f",
+        filename: "Proposal.pdf",
+        contentType: "application/pdf",
+        data: PDF_BYTES,
+      },
+    ]);
+    const fileId = up.json.files[0].file.id as string;
+    const created = await call("POST", `/api/deliveries/${id}/requirements`, {
+      json: { label: "Proposal documents" },
+    });
+    expect(created.status).toBe(201);
+    const reqId = created.json.requirements[0].id as string;
+
+    // Suggestions are deterministic and tied to the requirement.
+    const sugg = await call(
+      "GET",
+      `/api/deliveries/${id}/requirements/suggestions`,
+    );
+    expect(sugg.status).toBe(200);
+    expect(Array.isArray(sugg.json.suggestions)).toBe(true);
+    expect(sugg.json.suggestions[0].requirementId).toBe(reqId);
+
+    // A file id from outside the delivery is rejected.
+    const bogus = await call("PATCH", `/api/requirements/${reqId}/match`, {
+      json: { fileIds: ["not-a-file"] },
+    });
+    expect(bogus.status).toBe(400);
+
+    // The operator confirms the association.
+    const matched = await call("PATCH", `/api/requirements/${reqId}/match`, {
+      json: { fileIds: [fileId], method: "suggestion", actor: "tester" },
+    });
+    expect(matched.status).toBe(200);
+    expect(matched.json.requirement.status).toBe("matched");
+    expect(matched.json.requirement.confirmed).toBe(true);
+
+    // The generic PATCH refuses client-supplied verification verdicts.
+    const smuggled = await call("PATCH", `/api/requirements/${reqId}`, {
+      json: { status: "matched" },
+    });
+    expect(smuggled.status).toBe(400);
+    const smuggledWaiver = await call("PATCH", `/api/requirements/${reqId}`, {
+      json: { waiverReason: "trust me" },
+    });
+    expect(smuggledWaiver.status).toBe(400);
+
+    // Back to unverified.
+    const reset = await call("POST", `/api/requirements/${reqId}/reset`, {
+      json: { actor: "tester" },
+    });
+    expect(reset.status).toBe(200);
+    expect(reset.json.requirement.status).toBe("unverified");
+
+    // Confirmed missing.
+    const missing = await call("PATCH", `/api/requirements/${reqId}/missing`, {
+      json: { actor: "tester" },
+    });
+    expect(missing.status).toBe(200);
+    expect(missing.json.requirement.status).toBe("missing");
+
+    // Flagged for review.
+    const review = await call(
+      "PATCH",
+      `/api/requirements/${reqId}/needs-review`,
+      { json: { actor: "tester" } },
+    );
+    expect(review.status).toBe(200);
+    expect(review.json.requirement.status).toBe("needs_review");
+
+    // A waiver requires an explicit reason and records the policy version.
+    const noReason = await call("POST", `/api/requirements/${reqId}/waive`, {
+      json: {},
+    });
+    expect(noReason.status).toBe(400);
+    const blank = await call("POST", `/api/requirements/${reqId}/waive`, {
+      json: { reason: "   " },
+    });
+    expect(blank.status).toBe(400);
+    const waived = await call("POST", `/api/requirements/${reqId}/waive`, {
+      json: { reason: "Regulatory submission only", actor: "tester" },
+    });
+    expect(waived.status).toBe(200);
+    expect(waived.json.requirement.status).toBe("waived");
+    expect(waived.json.requirement.waiverReason).toBe("Regulatory submission only");
+    expect(waived.json.requirement.waiverActor).toBe("tester");
+    expect(waived.json.requirement.waiverPolicyVersion).toBe("1.0.0");
+
+    // Requirement operations are audited.
+    const audit = await call("GET", `/api/deliveries/${id}/audit`);
+    const actions = audit.json.audit.map((entry: { action: string }) => entry.action);
+    expect(actions).toContain("requirement_matched");
+    expect(actions).toContain("requirement_missing");
+    expect(actions).toContain("requirement_waived");
+  });
+
+  test("finding triage records decisions without mutating findings", async () => {
+    const id = await createDelivery("Release Triage", {
+      restrictedTerms: ["bluefin"],
+    });
+    await upload(id, [
+      {
+        name: "f",
+        filename: "Notes.txt",
+        contentType: "text/plain",
+        data: new TextEncoder().encode("bluefin contingency notes"),
+      },
+    ]);
+    await scanToSettled(id);
+
+    const bundle = await call("GET", `/api/deliveries/${id}`);
+    const finding = bundle.json.findings.find(
+      (entry: { ruleId: string }) => entry.ruleId === "restricted.term",
+    );
+    expect(finding).toBeTruthy();
+
+    // Invalid kind, empty reason and foreign deliveries are rejected.
+    const badKind = await call("PATCH", `/api/findings/${finding.id}/decision`, {
+      json: { deliveryId: id, kind: "lgtm", reason: "x" },
+    });
+    expect(badKind.status).toBe(400);
+    const noReason = await call("PATCH", `/api/findings/${finding.id}/decision`, {
+      json: { deliveryId: id, kind: "dismissed", reason: "" },
+    });
+    expect(noReason.status).toBe(400);
+    const other = await createDelivery("Release Triage Other");
+    const wrong = await call("PATCH", `/api/findings/${finding.id}/decision`, {
+      json: { deliveryId: other, kind: "dismissed", reason: "not ours" },
+    });
+    expect(wrong.status).toBe(404);
+
+    // Record the triage decision.
+    const dismissed = await call(
+      "PATCH",
+      `/api/findings/${finding.id}/decision`,
+      {
+        json: {
+          deliveryId: id,
+          kind: "dismissed",
+          reason: "Not sensitive for this recipient",
+          actor: "tester",
+        },
+      },
+    );
+    expect(dismissed.status).toBe(201);
+    expect(dismissed.json.decision.kind).toBe("dismissed");
+    expect(dismissed.json.decision.actor).toBe("tester");
+    expect(dismissed.json.decision.policyVersion).toBe("1.0.0");
+
+    // The append-only triage log exposes it.
+    const decisions = await call(
+      "GET",
+      `/api/deliveries/${id}/findings/decisions`,
+    );
+    expect(decisions.status).toBe(200);
+    expect(decisions.json.decisions).toHaveLength(1);
+    expect(decisions.json.decisions[0].fingerprint).toBe(
+      dismissed.json.decision.fingerprint,
+    );
+
+    // The original finding is untouched.
+    const after = await call("GET", `/api/deliveries/${id}`);
+    const findingAfter = after.json.findings.find(
+      (entry: { id: string }) => entry.id === finding.id,
+    );
+    expect(findingAfter.status).toBe("open");
+
+    // Triage is audited.
+    const audit = await call("GET", `/api/deliveries/${id}/audit`);
+    const actions = audit.json.audit.map(
+      (entry: { action: string }) => entry.action,
+    );
+    expect(actions).toContain("finding_decision_recorded");
+  });
+});

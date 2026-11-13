@@ -157,28 +157,31 @@ describe("findings", () => {
     limitation: null,
   });
 
-  test("replaceFindings then list", () => {
+  test("appendFindings then list (findings are append-only across runs)", () => {
     const d = repo.createDelivery({ name: "D", recipient: "r" });
-    const inserted = repo.replaceFindings(d.id, [
-      makeFinding("one"),
-      makeFinding("two"),
-    ]);
+    const inserted = repo.appendFindings(
+      d.id,
+      [makeFinding("one"), makeFinding("two")],
+      "run-1",
+    );
     expect(inserted).toHaveLength(2);
     expect(inserted[0]?.status).toBe("open");
-    expect(repo.listFindings(d.id)).toHaveLength(2);
+    expect(inserted[0]?.runId).toBe("run-1");
+    // A second run appends; nothing is deleted.
+    const second = repo.appendFindings(d.id, [makeFinding("three")], "run-2");
+    expect(second[0]?.runId).toBe("run-2");
+    expect(repo.listFindings(d.id)).toHaveLength(3);
+    expect(repo.listFindingsByRun("run-1")).toHaveLength(2);
+    expect(repo.listFindingsByRun("run-2")).toHaveLength(1);
   });
 
-  test("rescan clears open findings but preserves resolved ones", () => {
+  test("findings from multiple runs are all listed and never deleted", () => {
     const d = repo.createDelivery({ name: "D", recipient: "r" });
-    const [first] = repo.replaceFindings(d.id, [makeFinding("keep-me")]);
-    repo.setFindingStatus(first!.id, "resolved");
-    // Simulate a rescan producing a different finding.
-    repo.replaceFindings(d.id, [makeFinding("new_one")]);
+    repo.appendFindings(d.id, [makeFinding("keep-me")], "run-1");
+    repo.appendFindings(d.id, [makeFinding("new_one")], "run-2");
     const all = repo.listFindings(d.id);
     expect(all).toHaveLength(2);
-    const resolved = all.filter((f) => f.status === "resolved");
-    expect(resolved).toHaveLength(1);
-    expect(resolved[0]?.title).toBe("keep_me".replace("_", "_") === "keep_me" ? "keep-me" : "keep-me");
+    expect(all.map((f) => f.title).sort()).toEqual(["keep-me", "new_one"]);
   });
 });
 

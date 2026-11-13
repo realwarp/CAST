@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import type { Delivery, ReleaseState, StoredFile } from "@cast/shared";
 import {
   CheckStatus,
@@ -173,6 +174,66 @@ const CHECK_STATUS_CLS: Record<CheckStatus, string> = {
 export function CheckStatusChip({ status }: { status: CheckStatus }) {
   return (
     <span className={CHECK_STATUS_CLS[status]}>{CHECK_STATUS_LABEL[status]}</span>
+  );
+}
+
+/**
+ * Inline confirmation strip for consequential actions. Focus moves to the
+ * confirm control when it appears; cancel restores intent without acting.
+ * Used wherever the workspace asks before an irreversible or policy-bearing
+ * step — waivers, confirmed-missing, deletions.
+ */
+export function ConfirmStrip({
+  title,
+  detail,
+  confirmLabel,
+  busy,
+  busyLabel,
+  danger,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  detail?: ReactNode;
+  confirmLabel: string;
+  busy?: boolean;
+  busyLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    confirmRef.current?.focus();
+  }, []);
+  return (
+    <div className="confirm-strip" role="alert">
+      <div className="min-w-0">
+        <p className="text-sm font-560 text-ink">{title}</p>
+        {detail ? (
+          <div className="mt-0.5 text-xs leading-relaxed text-ink-2">{detail}</div>
+        ) : null}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          ref={confirmRef}
+          type="button"
+          className={danger ? "btn btn-danger" : "btn btn-primary"}
+          disabled={busy}
+          onClick={onConfirm}
+        >
+          {busy ? (busyLabel ?? "Working…") : confirmLabel}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy}
+          onClick={onCancel}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
   );
 }
 

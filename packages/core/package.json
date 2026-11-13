@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@cast/shared": "workspace:*",
+    "@cast/release-engine": "workspace:*",
     "zod": "^3.23.8"
   },
   "devDependencies": {

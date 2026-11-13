@@ -112,19 +112,35 @@ Principles enforced in code:
   (prompt-injection hardening).
 - Original files are never uploaded by default; privacy mode keeps everything local.
 
-## 6. Release decision (planned, not built)
+## 6. Release decision
 
-Derived from findings and requirement coverage by explicit, reviewable rules — not an
-LLM opinion. Today's engine produces `complete` / `unverifiedSecurityFiles`; the
-READY / NEEDS REVIEW / BLOCKED computation does not exist yet:
+Derived from persisted evidence by explicit, reviewable rules — never an LLM
+opinion. The engine is `packages/release-engine`, a pure, deterministic module
+(no HTTP, no database, no React): a snapshot of the settled run plus requirements,
+findings, triage decisions and policy version goes in, a decision comes out. The
+decision is recorded append-only in `decision_records`; triage lives in
+`finding_decisions`; both carry the policy version that produced them. See
+`RELEASE_POLICY.md` for the normative policy (v1.0.0) — precedence, reason codes,
+hard blocks, waivers, freshness/staleness, limitations.
 
-- **READY** — no blocking findings, all required deliverables accounted for, checks
-  completed.
-- **NEEDS REVIEW** — potential/uncertain findings or unresolved manual-review items.
-- **BLOCKED** — critical unresolved findings or missing required deliverables.
+Four states:
+
+- **READY** — every policy condition is settled: requirements satisfied (or waived
+  with policy permission), security coverage complete, no unresolved blocking
+  findings, every open finding has a decision, no unverified mandatory requirement,
+  and the decision is fresh against the live delivery.
+- **NEEDS REVIEW** — the inspection settled but something needs an explicit human
+  step; every review item is listed with code + message.
+- **BLOCKED** — a policy condition is not met; each blocking condition is listed.
+  Ambiguous evidence never produces BLOCKED; confirmed absence (an operator-marked
+  missing mandatory requirement, an unresolved hard block, an unresolved Critical
+  finding) does.
+- **NOT_EVALUATED** — no settled evidence to decide on. `release_state` is NULL.
 
 Critical findings cannot silently disappear; every user decision (resolve / dismiss /
-accept exception) is recorded in an audit trail.
+accept exception) is recorded in an audit trail, findings stay bound to their run
+forever, and a decision older than the current delivery is treated as stale — never
+silently reused.
 
 ## 7. Delivery manifest
 
@@ -149,7 +165,7 @@ Deterministic inspectors ─────────────►      │
                                    Release decision engine
                                              │
                                              ▼
-                              Manifest + Report + Audit trail
+                              Decision record + audit trail (Phase 3)
 ```
 
 ## 9. Trust & security boundaries (summary)
@@ -167,7 +183,8 @@ See `SECURITY.md` for the full statement. In short:
 ## 10. Current API surface (as built)
 
 Milestone 1 shipped the CREATE and IMPORT stages; Phase 2 added the scan
-lifecycle and the workspace bundle now carries the inspection results. The
+lifecycle and the workspace bundle now carries the inspection results; Phase 3
+added the release engine and its decision records (see `RELEASE_POLICY.md`). The
 server is a `node:http` server (see `apps/server/src/routes.ts`) with a
 Zod-validated JSON contract and a single error envelope
 `{ "error": { "code", "message" } }`:
@@ -191,17 +208,36 @@ Zod-validated JSON contract and a single error envelope
 | POST | `/api/deliveries/:id/scans` | Queue a deterministic scan run → `202` (`409` if one is in progress, `400` if there is nothing to inspect) |
 | GET | `/api/deliveries/:id/scans` | `{ scanStatus, runs }` — run history, newest first |
 | GET | `/api/deliveries/:id/scans/:runId` | `{ run }` — full run with per-file results and check statuses (`404` for missing/foreign ids) |
+| POST | `/api/deliveries/:id/evaluate` | Run the release engine over the latest settled evidence → `{ decision, freshness }` (`409` while a scan is queued/running; appends to decision history) |
+| GET | `/api/deliveries/:id/decision` | Latest decision + `freshness` (`current: false` ⇒ stale; change since evaluation) |
+| GET | `/api/deliveries/:id/decision-history` | `{ history }` — append-only decision records, oldest first, `not_evaluated` records included |
+| GET | `/api/deliveries/:id/requirements/suggestions` | Deterministic filename-token match candidates (score, matched tokens); never confirms anything |
+| PATCH | `/api/requirements/:id/match` | Operator confirms file association(s) (`method: "suggestion" \| "manual"`); audited |
+| POST | `/api/requirements/:id/waive` | Explicit waiver: reason required; actor, timestamp, policy version recorded; audited |
+| PATCH | `/api/requirements/:id/missing` | Operator confirms the deliverable is absent (mandatory ones block release); audited |
+| PATCH | `/api/requirements/:id/needs-review` | Flag requirement for human review; audited |
+| POST | `/api/requirements/:id/reset` | Reset requirement to `unverified`; audited |
+| GET | `/api/deliveries/:id/findings/decisions` | Append-only triage log for the delivery |
+| PATCH | `/api/findings/:id/decision` | Record triage decision (`resolved` / `dismissed` / `accepted_risk`; mandatory reason + actor + policy version). Finding itself is never mutated; audited |
 
 Non-`/api` GET requests fall through to the SPA's `index.html`. Every mutation writes
 an audit event (`delivery_created`, `delivery_updated`, `requirements_added`,
 `requirement_updated`, `requirement_removed`, `file_imported`, `file_removed`,
-`file_rejected_duplicate`) with a stable, human-readable detail.
+`file_rejected_duplicate`, `requirement_matched`, `requirement_missing`,
+`requirement_needs_review`, `requirement_waived`, `requirement_unverified`,
+`finding_decision_recorded`, `release_decision_recorded`,
+`release_decision_invalidated`) with a stable, human-readable detail.
 
 The scan lifecycle (`NOT_SCANNED` → `QUEUED` → `SCANNING` → `COMPLETED` |
 `COMPLETED_WITH_ERRORS` | `FAILED`) is persisted per delivery; runs are settled
 at server boot if the process crashed mid-run. `complete` is computed from the
 recorded per-file coverage, never supplied by a caller. See
 `INSPECTION_RULES.md` for the coverage model and the inspector rule set.
+
+**Freshness:** any mutation (files, requirements, triage) drops the delivery's
+`release_state` cache to NULL and writes `release_decision_invalidated`;
+`getDecisionFreshness` recomputes the snapshot fingerprint on read, so a stale
+decision can never be mistaken for a current one.
 
 ## 11. Inspection engine (Phase 2, as built)
 
@@ -219,29 +255,36 @@ AI-derived claims:
 - `packages/shared` — `coverage.ts` (check statuses, capability declarations,
   `CoverageSummary`) and `scan.ts` (lifecycle, `ScanRun`, `ScanRunSummary`,
   `isTerminalScanStatus`).
+- `packages/release-engine` — the pure release-decision engine: `DEFAULT_RELEASE_POLICY`
+  (v1.0.0), precedence evaluation, freshness fingerprinting. No I/O; the snapshot
+  contract lives in `types.ts`. `apps/server/src/evaluate.ts` assembles the snapshot
+  from persisted state and persists the decision.
 - `apps/server/src/scan.ts` — `ScanService`: queues a run, inspects files in
   upload order, persists incrementally, computes `complete` from recorded
   results, and leaves the UI to poll `reload` while QUEUED/SCANNING.
 - The workspace screen shows per-file check statuses, limitations and run
   history; findings carry locator + excerpt evidence. Empty findings state
   copy explicitly says zero findings ≠ fully inspected.
+- Persistence: `scan_runs` / `scan_file_results` (settled runs, append-only),
+  `decision_records` (append-only decisions incl. NOT_EVALUATED),
+  `finding_decisions` (append-only triage). Findings retain their `run_id`
+  forever; decisions carry over re-inspections by content fingerprint.
 
 Still absent: contextual intelligence (AI), package-level intelligence
-(brief/version/consistency rules), the release-decision engine, and the
-manifest/report generator. The web app renders nothing for those that pretends
-it exists.
+(brief/version/consistency rules), and the RELEASE stage (manifest/report export
+generator). The web app renders nothing for those that pretends it exists.
 
 ---
 
 What arrived where:
 
-| Stage | M1 | Phase 2 (current) |
+| Stage | M1 | Phase 2 | Phase 3 |
 |---|---|---|
-| CREATE / IMPORT | done | done |
-| INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` |
-| REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only |
-| VERIFY (release engine) | verdict on list screens from M1 state | not yet — verdicts are not computed from inspection coverage |
-| RELEASE (manifest/report) | not built | not built |
+| CREATE / IMPORT | done | done | done |
+| INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` | **built** — plus pipeline-level restricted-term scan |
+| REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only | **triage** — resolve / dismiss / accept risk; append-only, audited |
+| VERIFY (release engine) | verdict badge from M1 state only | not built | **built** — `packages/release-engine`, policy v1.0.0, decision history, freshness (`RELEASE_POLICY.md`) |
+| RELEASE (manifest/report) | not built | not built | not built |
 
 ---
 

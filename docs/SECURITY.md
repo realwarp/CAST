@@ -116,6 +116,37 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 - The API binds to `127.0.0.1` by default (localhost only).
 - No telemetry, no outbound calls unless the user explicitly configures an AI provider.
 
+### 12. Release decisions and triage integrity
+
+- The release verdict is computed only by the deterministic engine over persisted
+  evidence. No API endpoint accepts a verdict from the client; there is no way to
+  set READY externally.
+- Decisions are append-only. History is never edited; a decision whose fingerprint
+  no longer matches the live delivery is stale and is never presented as a basis to
+  ship — re-evaluation is mandatory.
+- Triage decisions (resolve / dismiss / accept risk) are append-only records bound
+  to immutable findings. Dismissing a hard-blocking finding never satisfies the
+  release policy; accepting risk on one requires a policy-listed exception (none
+  in policy v1).
+- Waivers of mandatory requirements require an explicit reason, are bound to actor
+  and policy version, and write an audit event. A waiver is a recorded acceptance,
+  not a compliance claim.
+- Every decision and triage action is attributed (actor + timestamp) and appears in
+  the audit trail.
+
+### 13. Restricted-term scanning
+
+- Delivers a deterministic, read-only comparison of genuinely extracted text against
+  the operator's restricted-term list (case-insensitive, Unicode NFKD with combining
+  marks stripped, whitespace collapsed).
+- Findings carry file, locator and an evidence excerpt from the normalized text —
+  never a guess, never fuzzy matching, never AI.
+- Content that cannot be scanned (unknown type, legacy binary, invalid UTF-8,
+  over-cap content) produces a limitation finding (`restricted.scan`) — an explicit
+  statement of uninspectable surface, never silence and never a clean claim.
+- A hit means the term occurs; it does not prove intent, and absence of a hit never
+  proves the content is free of restricted material.
+
 ## Limitations (stated honestly)
 
 - **Not a sandbox.** The upload directory and parsers run with the user's OS
@@ -131,6 +162,16 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
   ignored.
 - **A raw `.zip` delivered as a file has no inspector** and is reported NOT_SCANNED;
   ZIP boundaries are enforced when OOXML packages are read, not as a standalone audit.
-- **A passing scan is not a guarantee** of confidentiality or correctness.
+- **Restricted-term scanning sees only extracted text.** It cannot see text rendered
+  as pixels (no OCR), encrypted or password-protected containers, unsupported
+  formats, or over-cap content; those paths produce explicit limitation findings,
+  never assurance. A miss is not proof of absence; a hit is not proof of intent.
+- **Requirement verification is human at the step that matters.** Suggested matches
+  are filename-token candidates; match/missing/waiver facts are recorded as operator
+  statements with accountability, not as machine certainty about contents.
+- **A passing scan is not a guarantee** of confidentiality or correctness, and a
+  READY release decision is not a certification that the delivery is safe, correct
+  or compliant. It states only that this policy's conditions were met against this
+  run's evidence.
 
-See also: `ARCHITECTURE.md`, `INSPECTION_RULES.md`.
+See also: `ARCHITECTURE.md`, `INSPECTION_RULES.md`, `RELEASE_POLICY.md`.

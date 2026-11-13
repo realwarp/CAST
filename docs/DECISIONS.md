@@ -130,3 +130,59 @@ feature, not a footnote.
 
 **Reason:** Brief explicitly says no accounts/auth needed for v1. Documented as a known
 limitation in SECURITY.md (whoever can reach the port has full access).
+
+## D15. Release decisions are a pure engine, never AI
+
+**Decision:** Release verdicts (`READY` / `NEEDS REVIEW` / `BLOCKED` / `NOT_EVALUATED`)
+are computed by a pure deterministic module (`@cast/release-engine`) with no
+React, HTTP, SQLite or AI dependency. A snapshot in, a decision out, with the
+policy version recorded on every decision.
+
+**Reason:** The verdict is an auditable statement about evidence, not an opinion. A
+deterministic engine can be reasoned about, versioned and reproduced; an LLM
+verdict could not.
+
+## D16. Confirmed absence vs. insufficient evidence is the block/review boundary
+
+**Decision:** BLOCKED comes from *explicit operator facts* and *unresolved
+hard/Critical conditions* only — never from ambiguity. NEEDS REVIEW is the honest
+state for "we could not establish this" (incomplete security coverage,
+unverified mandatory requirements). A decision record is appended, never
+overwritten; any mutation invalidates it and re-evaluation is required.
+
+**Reason:** Confusing "not verified" with "not present" would either block good
+deliveries or, worse, certify deliveries that were never checked. The distinction
+keeps both errors honest.
+
+## D17. Restricted-term scanning is a content comparison, not a claim of clearance
+
+**Decision:** The restricted-term scan compares genuinely extracted text
+(NFKD-normalized, case-folded) against the operator's list, emits
+`restricted.term` findings with evidence excerpts, and emits an explicit
+`restricted.scan` limitation for anything it cannot scan. A hit is a fact; a
+miss is never presented as proof of absence.
+
+**Reason:** Security tooling that over-claims is worse than one that under-claims. Every
+surface the scan cannot see is reported, so the operator decides with full
+knowledge of the blind spots.
+
+## D18. Policy is versioned and explicit
+
+**Decision:** Blocking behavior lives in one versioned `ReleasePolicy` object
+(hard blocks by rule id, exception rules, waiver permission, coverage
+requirement). Every decision records the policy version that produced it.
+
+**Reason:** A historical decision must remain reproducible. When the policy
+changes, prior decisions are re-interpretations only under the old policy — never
+silently restated.
+
+## D19. Requirement verification is deterministic-suggestion plus human-confirm
+
+**Decision:** Filename-token matching proposes candidates (score ≥ 0.5, matched
+tokens); the operator confirms, manually associates, marks missing, waives or
+flags needs-review. Matched / missing / waived / needs-review are recorded as
+operator facts with attribution.
+
+**Reason:** Filenames hint at contents; they do not prove contents. A deterministic
+suggestion with an explicit human confirm is honest; auto-matching would fabricate
+evidence.
