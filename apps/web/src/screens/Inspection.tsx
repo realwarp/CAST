@@ -384,16 +384,27 @@ export function FindingsPanel({
   );
 }
 
-function FindingRow({
+/**
+ * One finding with its evidence and inline triage. Shared by the file findings
+ * panel and the package-intelligence section: a package finding is an ordinary
+ * finding (`fileId: null`), so it must be triaged the same way.
+ *
+ * `evidenceLayout="columns"` renders each evidence entry as its own card in a
+ * two-column grid, which is how package findings show what two (or more) files
+ * each said. The default keeps the compact list used for per-file findings.
+ */
+export function FindingRow({
   deliveryId,
   finding,
   decisions,
   onRecorded,
+  evidenceLayout = "list",
 }: {
   deliveryId: string;
   finding: Finding;
   decisions: FindingDecisionRecord[];
   onRecorded: (decision: FindingDecisionRecord) => Promise<unknown>;
+  evidenceLayout?: "list" | "columns";
 }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<FindingDecisionRecord["kind"] | null>(null);
@@ -459,7 +470,40 @@ function FindingRow({
       <p className="max-w-[85ch] text-sm leading-relaxed text-ink-2">
         {finding.explanation}
       </p>
-      {finding.evidence.length > 0 ? (
+      {finding.evidence.length > 0 && evidenceLayout === "columns" ? (
+        <div
+          className="mt-2 grid gap-2 sm:grid-cols-2"
+          data-testid="finding-evidence-grid"
+        >
+          {finding.evidence.map((evidence, index) => (
+            <div
+              key={`${evidence.locator ?? ""}-${index}`}
+              className="rounded border border-line px-3 py-2"
+              data-testid="finding-evidence-card"
+            >
+              <p className="mono text-xs text-ink-3" data-testid="evidence-source">
+                {evidence.source}
+              </p>
+              {evidence.locator ? (
+                <p className="mono text-xs text-ink-3" data-testid="evidence-locator">
+                  {evidence.locator}
+                </p>
+              ) : null}
+              {evidence.excerpt ? (
+                <p
+                  className="mono mt-1 text-xs leading-relaxed whitespace-pre-wrap text-ink-2"
+                  data-testid="evidence-excerpt"
+                >
+                  {evidence.excerpt}
+                </p>
+              ) : (
+                <p className="mt-1 text-xs italic text-ink-3">no excerpt recorded</p>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {finding.evidence.length > 0 && evidenceLayout === "list" ? (
         <ul className="mt-0.5 flex flex-col gap-0.5">
           {finding.evidence.map((evidence, index) => (
             <li key={`${evidence.locator ?? ""}-${index}`} className="text-xs text-ink-3">

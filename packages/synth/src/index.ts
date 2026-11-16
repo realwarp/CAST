@@ -40,6 +40,16 @@ export {
   type SimplePdfOptions,
 } from "./pdf.js";
 export {
+  SYNTH_SCENARIO_IDS,
+  buildAllScenarios,
+  buildScenario,
+  type SynthScenario,
+  type SynthScenarioDelivery,
+  type SynthScenarioFile,
+  type SynthScenarioId,
+  type SynthScenarioRequirement,
+} from "./scenarios.js";
+export {
   buildBmp,
   buildExifTiff,
   buildGif,

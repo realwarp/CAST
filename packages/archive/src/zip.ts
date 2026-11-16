@@ -1,6 +1,4 @@
-import { createInflateRaw } from "node:zlib";
-import { Readable, Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
+import { inflateRawSync } from "node:zlib";
 import { ArchiveError, type ArchiveErrorCode } from "./errors.js";
 import { DEFAULT_ZIP_LIMITS, STRUCTURAL_LIMITS, type ZipLimits } from "./limits.js";
 import { BufferReader, FileReader, type ByteReader } from "./reader.js";
@@ -200,37 +198,36 @@ function validateEntryType(
 
 /**
  * Inflate a raw-deflate buffer, refusing to produce more than `maxOutputBytes`.
- * The stream is destroyed the moment the cap is exceeded, so a bomb never
- * allocates more than cap + one chunk (16 KiB) of memory.
+ *
+ * Implemented with `inflateRawSync` + `maxOutputLength` rather than a
+ * streaming `pipeline(...)`: the streaming form (a Transform at the default
+ * 16 KB high-water mark) deadlocks under Bun 1.4.4 whenever the output
+ * exceeds one high-water-mark window, which meant any OOXML document whose
+ * `document.xml` exceeded 16 KB would hang the scan forever. The sync form is
+ * bounded by zlib itself (`maxOutputLength` — the same cap, enforced inside
+ * zlib, so a bomb never allocates more than cap + one chunk), runs on bytes
+ * that are already in memory, and cannot stall: worst case it throws
+ * `ERR_BUFFER_TOO_LARGE`, which surfaces as a normal malformed-entry error
+ * instead of a silent hang.
  */
-async function boundedInflate(compressed: Buffer, maxOutputBytes: number): Promise<Buffer> {
-  const chunks: Buffer[] = [];
-  let total = 0;
-  const limiter = new Transform({
-    transform(chunk: Buffer, _enc, callback) {
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      total += buf.length;
-      if (total > maxOutputBytes) {
-        callback(
-          err(
-            "size_mismatch",
-            `deflated entry expands beyond its declared size of ${maxOutputBytes} bytes`,
-          ),
-        );
-        return;
-      }
-      chunks.push(buf);
-      callback(null, buf);
-    },
-  });
+function boundedInflate(compressed: Buffer, maxOutputBytes: number): Buffer {
   try {
-    await pipeline(Readable.from([compressed]), createInflateRaw(), limiter);
+    return inflateRawSync(compressed, { maxOutputLength: maxOutputBytes });
   } catch (e) {
+    if (
+      e &&
+      typeof e === "object" &&
+      (e as NodeJS.ErrnoException).code === "ERR_BUFFER_TOO_LARGE"
+    ) {
+      throw err(
+        "size_mismatch",
+        `deflated entry expands beyond its declared size of ${maxOutputBytes} bytes`,
+      );
+    }
     if (e instanceof ArchiveError) throw e;
     const message = e instanceof Error ? e.message : String(e);
     throw err("malformed", `corrupt deflate stream: ${message}`);
   }
-  return Buffer.concat(chunks);
 }
 
 export class ZipArchive {

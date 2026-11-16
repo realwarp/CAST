@@ -59,6 +59,19 @@ export {
   type RestrictedScanResult,
 } from "./restricted.js";
 export {
+  PDF_TEXT_PAGE_CAP,
+  PLAIN_TEXT_MAX_BYTES,
+  TEXT_EXTRACTION_PARSER_SOURCE,
+  XML_PART_MAX_BYTES,
+  XML_TOTAL_MAX_BYTES,
+  extractText,
+  type TextExtractionLimits,
+  type TextExtractionMeta,
+  type TextExtractionResult,
+  type TextMetadata,
+  type TextSegment,
+} from "./text.js";
+export {
   attributeOf,
   decodeXmlBytes,
   findFirst,

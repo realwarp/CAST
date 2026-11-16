@@ -377,3 +377,35 @@ Given the same bytes and the same engine build, results are identical. Run
 history is append-only; runs are not edited after settle. Counters and
 `complete` are computed from persisted `scan_file_results`, never supplied by
 the client.
+
+---
+
+## 10. Package-level checks (Phase 4, pipeline-level)
+
+Not inspectors — a deterministic stage that runs inside every scan run after all
+per-file inspections have settled and before the run settles. See
+`packages/intelligence` and the normative catalogue in
+`PACKAGE_INTELLIGENCE_RULES.md`.
+
+**Coverage model.** The 16 declared checks use the same five statuses as §1
+(PASSED / FINDINGS / UNSUPPORTED / SKIPPED / FAILED), each with a human-readable
+detail and `filesConsidered` / `filesExcluded`. A check that could not run is
+never PASSED; an unimplemented declared check resolves to UNSUPPORTED. Package
+`complete` means every declared check ran — not that the package is consistent.
+
+**What the checks read.** Explicitly labeled fields, OOXML/PDF document
+properties, filenames and SHA-256, plus bounded extracted text from
+`packages/inspectors/src/text.ts`. Free prose is never attributed. Files that
+cannot be read are excluded and reported.
+
+**Persistence and ordering.** Exactly one `package_analysis` record per run,
+written after per-file results and before settle; re-scanning recomputes it.
+Package findings are ordinary run-bound findings with `fileId: null` and
+multi-file evidence, appended before the analysis record. A FAILED run has no
+package analysis; a partial individual run yields incomplete package coverage,
+never an apparently complete reading.
+
+**Release.** All package rules are `reviewRequired` and at most High severity.
+They are not in the hard-block catalogue and require no policy change: an open
+package finding yields NEEDS REVIEW, and triage uses the existing append-only
+decision log. See `RELEASE_POLICY.md`.

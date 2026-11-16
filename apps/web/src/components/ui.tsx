@@ -17,17 +17,25 @@ export function Panel({
   actions,
   children,
   bodyClassName,
+  testId,
 }: {
   title?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   bodyClassName?: string;
+  /** Stable hook for browser verification; never used for styling. */
+  testId?: string;
 }) {
   return (
-    <section className="panel">
+    <section className="panel" data-testid={testId}>
       {(title || actions) && (
         <header className="panel-header">
-          <h2 className="panel-title">{title}</h2>
+          <h2
+            className="panel-title"
+            data-testid={testId ? `${testId}-title` : undefined}
+          >
+            {title}
+          </h2>
           {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
         </header>
       )}

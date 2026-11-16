@@ -1,6 +1,7 @@
 import type {
   CheckResult,
   CoverageSummary,
+  Delivery,
   FindingInput,
   ScanLifecycle,
   ScanRun,
@@ -13,12 +14,18 @@ import type { DeliveryRepository, FileStore } from "@cast/core";
 import {
   BufferFile,
   computeCoverage,
+  extractText,
   inspectors as defaultInspectors,
   pickInspector,
   scanRestrictedTerms,
   type FileInspection,
   type Inspector,
 } from "@cast/inspectors";
+import {
+  DEFAULT_PACKAGE_LIMITS,
+  analyzePackage,
+  type PackageExtractedFile,
+} from "@cast/intelligence";
 
 /**
  * Deterministic delivery scan engine.
@@ -103,9 +110,18 @@ export class ScanService {
       .listFiles(deliveryId)
       .filter((file) => file.status === FileStatus.Rejected).length;
 
+    const delivery = this.repo.getDelivery(deliveryId);
+
     // Restricted terms are a delivery-level configuration: fetch once per run.
-    const restrictedTerms =
-      this.repo.getDelivery(deliveryId)?.restrictedTerms ?? [];
+    const restrictedTerms = delivery?.restrictedTerms ?? [];
+
+    /**
+     * Bounded extraction views for package analysis, collected while each
+     * file's bytes are already in memory. Nothing is re-read from disk, and
+     * the aggregate character budget is spent in upload order.
+     */
+    const extracted: PackageExtractedFile[] = [];
+    const textBudget = { remaining: DEFAULT_PACKAGE_LIMITS.maxTextCharsTotal };
 
     try {
       // Findings are run-scoped and never deleted: a rescan records a fresh
@@ -113,11 +129,14 @@ export class ScanService {
       // Triage decisions live in the append-only finding_decisions table and
       // carry forward across runs by content fingerprint.
       for (const [position, file] of files.entries()) {
+        const bytes = await this.store
+          .read(`${deliveryId}/${file.path}`)
+          .catch(() => null);
         const outcome = await this.inspectFile(
-          deliveryId,
           file,
           position,
           restrictedTerms,
+          bytes,
         );
         this.repo.recordScanFile(runId, outcome.scanned);
         if (outcome.findings.length > 0) {
@@ -127,6 +146,7 @@ export class ScanService {
             runId,
           );
         }
+        extracted.push(await this.extractForPackage(file, bytes, textBudget));
       }
 
       const run = this.repo.getScanRun(runId);
@@ -146,6 +166,18 @@ export class ScanService {
       if (run.filesTotal === 0) {
         extraLimitations.push("The delivery contained no files to inspect.");
       }
+
+      // Package analysis runs only after every individual inspection has
+      // settled, and before the run itself settles. A run-level failure never
+      // reaches this point, so a FAILED run never carries package analysis.
+      const packageFailure = this.runPackageAnalysis(
+        deliveryId,
+        runId,
+        delivery,
+        extracted,
+        complete,
+      );
+      if (packageFailure) extraLimitations.push(packageFailure);
 
       const finished = this.repo.finishScanRun(
         runId,
@@ -170,12 +202,11 @@ export class ScanService {
   /* ------------------------------------------------------------------ */
 
   private async inspectFile(
-    deliveryId: string,
     file: StoredFile,
     position: number,
     restrictedTerms: readonly string[],
+    bytes: Buffer | null,
   ): Promise<FileOutcome> {
-    const bytes = await this.store.read(`${deliveryId}/${file.path}`).catch(() => null);
     if (!bytes) {
       return {
         scanned: terminal(file, position, {
@@ -284,6 +315,167 @@ export class ScanService {
       },
       findings: inspection.findings,
     });
+  }
+
+  /**
+   * Bounded text extraction for package analysis, using bytes that were
+   * already read for inspection. The character budget is spent in upload
+   * order and every cap is recorded as a limitation on the file's view, so
+   * package rules can never mistake "not analyzed" for "nothing there".
+   */
+  private async extractForPackage(
+    file: StoredFile,
+    bytes: Buffer | null,
+    budget: { remaining: number },
+  ): Promise<PackageExtractedFile> {
+    if (!bytes) {
+      return {
+        fileId: file.id,
+        extractable: false,
+        segments: [],
+        metadata: null,
+        limitations: [
+          "stored content could not be read, so package checks could not read this file",
+        ],
+      };
+    }
+
+    const cap = Math.min(
+      DEFAULT_PACKAGE_LIMITS.maxTextCharsPerFile,
+      budget.remaining,
+    );
+    if (cap <= 0) {
+      return {
+        fileId: file.id,
+        extractable: false,
+        segments: [],
+        metadata: null,
+        limitations: [
+          "the aggregate package-analysis text budget was exhausted before this file was read",
+        ],
+      };
+    }
+
+    const extraction = await extractText(
+      new Uint8Array(bytes),
+      { extension: file.extension },
+      { maxTextChars: cap },
+    );
+    const used = extraction.segments.reduce(
+      (total, segment) => total + segment.text.length,
+      0,
+    );
+    budget.remaining = Math.max(0, budget.remaining - used);
+
+    return {
+      fileId: file.id,
+      extractable: extraction.extractable,
+      segments: extraction.segments,
+      metadata: extraction.metadata,
+      limitations: extraction.limitations,
+    };
+  }
+
+  /**
+   * Run package intelligence over the settled package and persist it against
+   * the run. Returns a human-readable failure message when the analysis could
+   * not run at all (never a silent skip); a rule-level failure is already
+   * carried inside the analysis as a FAILED check.
+   */
+  private runPackageAnalysis(
+    deliveryId: string,
+    runId: string,
+    delivery: Delivery | null,
+    extracted: readonly PackageExtractedFile[],
+    individualComplete: boolean,
+  ): string | null {
+    const files = this.repo.listFiles(deliveryId);
+    const requirements = this.repo.listRequirements(deliveryId);
+
+    try {
+      const analysis = analyzePackage({
+        runId,
+        delivery: {
+          id: deliveryId,
+          name: delivery?.name ?? "",
+          recipient: delivery?.recipient ?? "",
+          brief: delivery?.brief ?? "",
+        },
+        requirements: requirements.map((requirement) => ({
+          id: requirement.id,
+          label: requirement.label,
+          description: requirement.description,
+          required: requirement.required,
+          matchedFileIds: requirement.matchedFileIds,
+          confirmed: requirement.confirmed,
+          status: requirement.status,
+        })),
+        // Every file is included: rejected duplicates are real evidence for
+        // the duplicate rule even though they are never inspected.
+        files: files.map((file, position) => ({
+          id: file.id,
+          name: file.name,
+          path: file.path,
+          extension: file.extension,
+          format: file.format,
+          size: file.size,
+          sha256: file.sha256,
+          status: file.status,
+          position,
+        })),
+        extracted: [...extracted],
+      });
+
+      const limitations = [...analysis.limitations];
+      if (!individualComplete) {
+        limitations.push(
+          "Package analysis ran over a delivery where not every file could be fully inspected; a package-level check may be missing evidence it would otherwise have seen.",
+        );
+      }
+
+      // Package findings are ordinary run-bound findings with fileId null, so
+      // triage and release policy treat them exactly like file findings.
+      if (analysis.findings.length > 0) {
+        this.repo.appendFindings(
+          deliveryId,
+          analysis.findings.map((finding) => ({
+            ...finding,
+            limitation: finding.limitation ?? null,
+          })),
+          runId,
+        );
+      }
+
+      const stored = this.repo.recordPackageAnalysis(runId, {
+        checks: analysis.checks,
+        rulesApplied: analysis.rulesApplied,
+        limitations,
+        complete: analysis.complete,
+        findingsTotal: analysis.findings.length,
+      });
+
+      const gaps = stored.checks.filter(
+        (check) =>
+          check.status !== CheckStatus.Passed &&
+          check.status !== CheckStatus.Findings,
+      ).length;
+      this.repo.recordAudit(
+        deliveryId,
+        "package_analysis_recorded",
+        `${stored.findingsTotal} package finding(s), ${gaps} check(s) without a definite result, ${stored.complete ? "complete" : "incomplete"}`,
+        "engine",
+      );
+      return null;
+    } catch (err) {
+      const message = errorMessage(err);
+      this.repo.recordAudit(
+        deliveryId,
+        "package_analysis_failed",
+        message,
+        "engine",
+      );
+      return `Package analysis could not be completed (${message}); no package-level checks ran for this scan.`;
+    }
   }
 
   private requireRun(runId: string): ScanRun {

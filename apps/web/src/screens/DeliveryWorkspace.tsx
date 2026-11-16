@@ -18,6 +18,7 @@ import {
   VerdictBadge,
 } from "../components/ui";
 import { FindingsPanel, InspectionPanel } from "./Inspection";
+import { PackageIntelligencePanel } from "./PackageIntelligence";
 import { ReleaseDecisionPanel } from "./Decision";
 
 const AUDIT_LABELS: Record<string, string> = {
@@ -159,6 +160,20 @@ export function DeliveryWorkspace() {
     scanCurrent.status === "FAILED"
   );
 
+  // Package findings are ordinary findings with `fileId: null`. They are shown
+  // inside PACKAGE INTELLIGENCE, next to the package check of the run that
+  // produced them, and triaged there; the Findings panel keeps the per-file
+  // findings. Findings from older runs are deliberately not mixed in: the panel
+  // reads one run's package analysis, so it shows that run's findings.
+  const packageFindings = findings.filter(
+    (finding) =>
+      finding.ruleId.startsWith("package.") &&
+      (scanCurrent === null || finding.runId === scanCurrent.id),
+  );
+  const fileFindings = findings.filter(
+    (finding) => !finding.ruleId.startsWith("package."),
+  );
+
   return (
     <>
       <PageHeader
@@ -239,6 +254,16 @@ export function DeliveryWorkspace() {
           />
         )}
 
+        <PackageIntelligencePanel
+          deliveryId={delivery.id}
+          analysis={scanCurrent?.packageAnalysis ?? null}
+          findings={packageFindings}
+          scanActive={scanStatus === "QUEUED" || scanStatus === "SCANNING"}
+          scanStatus={scanStatus}
+          hasRun={scanCurrent !== null}
+          onChanged={refreshAll}
+        />
+
         <Panel
           title="Audit trail"
           bodyClassName="p-0"
@@ -272,20 +297,20 @@ export function DeliveryWorkspace() {
           )}
         </Panel>
 
-        {findings.length > 0 ? (
+        {fileFindings.length > 0 ? (
           <FindingsPanel
             deliveryId={delivery.id}
-            findings={findings}
+            findings={fileFindings}
             onChanged={refreshAll}
           />
-        ) : (
+        ) : packageFindings.length === 0 ? (
           <EmptyState title="No findings recorded">
             Findings appear here when a deterministic inspection of a delivered
             file produces one — each with its evidence read from the file itself.
             Zero findings only ever means nothing was found by the checks that
             actually ran.
           </EmptyState>
-        )}
+        ) : null}
 
         <ReleaseDecisionPanel
           deliveryId={delivery.id}

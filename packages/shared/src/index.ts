@@ -297,3 +297,4 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 export * from "./coverage.js";
 export * from "./scan.js";
 export * from "./decision.js";
+export * from "./package.js";

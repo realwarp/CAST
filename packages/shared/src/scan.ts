@@ -27,6 +27,7 @@ import {
   CheckResultSchema,
   CoverageSummarySchema,
 } from "./coverage.js";
+import { PackageAnalysisSchema } from "./package.js";
 
 export const ScanLifecycle = {
   NotScanned: "NOT_SCANNED",
@@ -118,5 +119,11 @@ export type ScanRunSummary = z.infer<typeof ScanRunSummarySchema>;
 export const ScanRunSchema = z.object({
   ...ScanRunFields,
   files: z.array(ScannedFileSchema).default([]),
+  /**
+   * Package-level analysis for this run, or null when none was recorded
+   * (a FAILED run, or a run recorded before Phase 4). Null is never
+   * "the package is consistent".
+   */
+  packageAnalysis: PackageAnalysisSchema.nullable().default(null),
 });
 export type ScanRun = z.infer<typeof ScanRunSchema>;

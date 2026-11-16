@@ -24,6 +24,7 @@ CAST/
 │   ├── inspectors/     # Deterministic inspectors: PDF (pdfjs-dist + lexical scan), OOXML, images
 │   ├── archive/        # Strict ZIP handling with hard limits (traversal, bombs, encrypted entries)
 │   ├── release-engine/ # Pure deterministic release-decision engine (policy v1.0.0, no I/O)
+│   ├── intelligence/   # Pure deterministic package-level analysis (16 checks, no I/O, no AI)
 │   └── synth/          # Programmatic synthetic test documents (PDF/OOXML/image/ZIP), built in code
 ├── docs/               # Architecture, decisions, development, security, inspection rules, review records
 └── README.md
@@ -31,9 +32,9 @@ CAST/
 
 Packages communicate through explicit typed interfaces — there is no hidden global
 state, and no inspector reaches into another inspector. Packages not yet present
-(`intelligence`, `ai`, `reports`) are intentionally absent; see `ARCHITECTURE.md`.
-The release engine depends only on `@cast/shared` and never on React, HTTP,
-SQLite or AI.
+(`ai`, `reports`) are intentionally absent; see `ARCHITECTURE.md`.
+The release engine and the package intelligence layer depend only on
+`@cast/shared` and never on React, HTTP, SQLite or AI.
 
 ## Commands
 
@@ -92,19 +93,24 @@ All optional; CAST works fully offline without them.
 
 ## Tests
 
-- The suite runs with `bun test` from the repo root (437 tests / 1458 expect
-  calls across 24 files as of 2026-11-12). Unit tests live next to the code
+- The suite runs with `bun test` from the repo root (573 tests / 1971 expect
+  calls across 34 files as of 2026-11-16). Unit tests live next to the code
   (`packages/**/*.test.ts`, `apps/server/src/*.test.ts`, `apps/web/src/*.test.ts`).
 - `packages/synth` builds the synthetic PDF/OOXML/image/ZIP fixtures used by the
-  tests programmatically — fixtures are code, never hand-edited binary blobs.
+  tests programmatically — fixtures are code, never hand-edited binary blobs. The
+  Phase 4 package scenarios (`packages/synth/src/scenarios.ts`) are also built in
+  code: consistent, client mismatch, conflicting deadlines, competing finals,
+  duplicate content, unexpected/unmapped file, encrypted gap, false-positive traps
+  and a large package.
 - There is no `tests/` directory yet; the server's HTTP integration tests
   (`apps/server/src/http.test.ts`) exercise the API in-process via `node:http`.
 - Web tests cover pure display functions (`apps/web/src/format.test.ts`); the
   UI is verified with `bun run --filter 'cast-web' typecheck` and `bun run build`,
   plus an end-to-end browser pass with Playwright/system Chrome (see
-  `docs/PHASE3-VERIFICATION.md` for the record and its limits).
+  `docs/PHASE3-VERIFICATION.md` and `docs/PHASE4-VERIFICATION.md` for the records
+  and their limits).
 - Run `bun run typecheck` before committing anything: it typechecks all
-  eight workspaces (strict, `noUncheckedIndexedAccess`).
+  nine workspaces (strict, `noUncheckedIndexedAccess`).
 - AI (when it lands) will use a fake provider in tests; there must be no network
   access in tests.
 
@@ -114,6 +120,10 @@ All optional; CAST works fully offline without them.
 - Every external input (HTTP body, uploaded file, AI response) is validated with Zod.
 - Findings are never invented to make a dashboard look busy; if a check cannot run, the
   limitation is recorded explicitly.
+- Package-level checks are declared in `PACKAGE_CHECKS` and registered in
+  `PACKAGE_RULE_LIST`. Adding, removing or re-scoping one requires tests and an
+  update to `docs/PACKAGE_INTELLIGENCE_RULES.md` in the same commit; no package rule
+  may acquire blocking power without a documented security decision.
 - A release decision is never silently reused: any mutation of the delivery
   invalidates it and the operator must re-evaluate. See `RELEASE_POLICY.md`.
 - Prefer small modules with explicit error handling over deep abstractions.

@@ -14,6 +14,7 @@
       "dependencies": {
         "@cast/core": "workspace:*",
         "@cast/inspectors": "workspace:*",
+        "@cast/intelligence": "workspace:*",
         "@cast/release-engine": "workspace:*",
         "@cast/shared": "workspace:*",
         "@fastify/busboy": "^3.2.5",
@@ -75,6 +76,20 @@
         "@cast/archive": "workspace:*",
         "@cast/shared": "workspace:*",
         "pdfjs-dist": "6.5.438",
+      },
+      "devDependencies": {
+        "@cast/synth": "workspace:*",
+        "@types/bun": "^1.4.4",
+        "typescript": "^5.9.3",
+      },
+    },
+    "packages/intelligence": {
+      "name": "@cast/intelligence",
+      "version": "0.1.0",
+      "dependencies": {
+        "@cast/inspectors": "workspace:*",
+        "@cast/shared": "workspace:*",
+        "zod": "^3.23.8",
       },
       "devDependencies": {
         "@cast/synth": "workspace:*",
@@ -157,6 +172,8 @@
     "@cast/core": ["@cast/core@workspace:packages/core"],
 
     "@cast/inspectors": ["@cast/inspectors@workspace:packages/inspectors"],
+
+    "@cast/intelligence": ["@cast/intelligence@workspace:packages/intelligence"],
 
     "@cast/release-engine": ["@cast/release-engine@workspace:packages/release-engine"],
 

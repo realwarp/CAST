@@ -147,6 +147,23 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 - A hit means the term occurs; it does not prove intent, and absence of a hit never
   proves the content is free of restricted material.
 
+### 14. Package-level analysis
+
+- Runs in-process after per-file inspection, over data already produced for this
+  run: file names, SHA-256, readable document properties, and the same bounded text
+  extraction used by the restricted-term scan. It opens no file itself, starts no
+  parser, makes no network call and consults no AI.
+- Extraction budgets are hard caps (PDF page cap, per-part and aggregate XML byte
+  caps, plain-text byte cap, per-file and total text-character budgets). Reaching a
+  cap produces a recorded limitation; unreadable, encrypted, unsupported or
+  over-budget content is excluded and reported, never silently treated as clean.
+- Package findings are ordinary findings: evidence-bound, at most High severity,
+  always `reviewRequired`. None can hard-block; none can set READY.
+- Package analysis cannot execute, decrypt, extract archives, follow links or write
+  files. Duplicate detection compares hashes and token sets in memory.
+- Package analysis never changes requirement state, never selects a final version
+  and never modifies a document.
+
 ## Limitations (stated honestly)
 
 - **Not a sandbox.** The upload directory and parsers run with the user's OS
@@ -169,9 +186,19 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 - **Requirement verification is human at the step that matters.** Suggested matches
   are filename-token candidates; match/missing/waiver facts are recorded as operator
   statements with accountability, not as machine certainty about contents.
+- **Package-level analysis sees labels, not meaning.** It compares explicitly labeled
+  fields, document properties, filenames and hashes. A client, deadline, contact or
+  total stated only in prose is invisible; an organization abbreviation, trading name
+  or transliteration is not matched. Encrypted, image-only and legacy binary content
+  is excluded with a recorded limitation (no OCR, no decryption).
+- **Package consistency is not correctness.** "No cross-file conflict" means the
+  checks that ran found no contradiction among the labeled data they could read. A
+  coherent package can still be the wrong package, and package findings at most High
+  severity produce NEEDS REVIEW, never a veto.
 - **A passing scan is not a guarantee** of confidentiality or correctness, and a
   READY release decision is not a certification that the delivery is safe, correct
   or compliant. It states only that this policy's conditions were met against this
   run's evidence.
 
-See also: `ARCHITECTURE.md`, `INSPECTION_RULES.md`, `RELEASE_POLICY.md`.
+See also: `ARCHITECTURE.md`, `INSPECTION_RULES.md`, `PACKAGE_INTELLIGENCE_RULES.md`,
+`RELEASE_POLICY.md`.

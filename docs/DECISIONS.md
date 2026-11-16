@@ -186,3 +186,93 @@ operator facts with attribution.
 **Reason:** Filenames hint at contents; they do not prove contents. A deterministic
 suggestion with an explicit human confirm is honest; auto-matching would fabricate
 evidence.
+
+## D20. Package intelligence is a pure, deterministic package — not an AI feature
+
+**Decision:** Package-level analysis lives in `packages/intelligence` with no HTTP,
+React, SQLite, filesystem or AI access. The server normalizes the delivery and
+bounded per-file extraction into a validated input; the package returns findings,
+per-check coverage and limitations. Deterministic rules only — no LLM, no semantic
+similarity, no summarization.
+
+**Reason:** Package intelligence is evidence about evidence. Making it a pure
+function keeps it testable, replayable and honest, and keeps the future AI layer a
+consumer of deterministic output rather than a substitute for it.
+
+## D21. Package findings reuse the existing finding model, with a null file
+
+**Decision:** A package finding is an ordinary `Finding` with `fileId: null`,
+`runId` set, `kind: verified`, and an evidence array in which every entry cites its
+own file, locator and excerpt. No second finding system, no separate table, no
+package-only triage path.
+
+**Reason:** Cross-file claims must be as auditable as per-file claims. Reusing the
+model gives package findings the same triage, fingerprinting, release flow and audit
+trail — and forces each finding to prove which files it is about.
+
+## D22. Only explicitly labeled fields are compared
+
+**Decision:** Cross-file rules read a fixed set of labeled fields ("Client:",
+"Deadline:", "Total:", contact labels), document properties, filenames and hashes.
+Free prose is never attributed to a client, project, date, contact or amount.
+Placeholders, generic words and ambiguous dates are dropped and, where relevant,
+reported as limitations.
+
+**Reason:** Prose mining produces confident nonsense: a disclaimed client name in a
+footer becomes a "conflict". Labeled extraction is narrow by design, and the cost of
+missing an unlabeled statement is stated rather than hidden.
+
+## D23. Version intelligence never chooses the deliverable
+
+**Decision:** Filename parsing groups files by base and marks finals, drafts,
+revisions and copies. Two or more finals produce "Multiple potential final versions
+detected"; the finding states CAST has not chosen between them. Content is never
+compared to rank versions.
+
+**Reason:** A tool that silently picks the newest-looking file can deliver the wrong
+one with confidence. Naming the ambiguity is the honest act; the operator owns the
+choice.
+
+## D24. Package analysis never changes requirement state
+
+**Decision:** Brief rules may flag a potentially unrelated file or a draft delivered
+where a final was stated, but they never confirm a match, mark a requirement missing,
+waive it or reset it. The requirement workflow remains the only authority.
+
+**Reason:** Requirement state is an operator fact with accountability. Letting a
+heuristic mutate it would launder a guess into a recorded fact.
+
+## D25. Package coverage is its own record; silence is never success
+
+**Decision:** Every run records exactly one `package_analysis` with one result for
+each of the 16 declared checks (PASSED / FINDINGS / UNSUPPORTED / SKIPPED / FAILED),
+plus limitations, `rulesApplied` and `complete`. A check that could not run is never
+PASSED; zero findings is not presented as "consistent"; resource caps and unreadable
+content are recorded, never silently dropped.
+
+**Reason:** Individual inspection already refuses to treat silence as success.
+Package-level analysis makes broader claims, so it must be at least as explicit about
+what it could not see.
+
+## D26. No release-policy change; package findings are review-required
+
+**Decision:** Every package rule is `reviewRequired` and at most High severity; none
+is Critical and none is added to the hard-block catalog. An open package finding
+therefore yields NEEDS REVIEW through the existing engine, and triage decisions carry
+over by the existing fingerprint (`ruleId + null file + null hash + sorted evidence`).
+Policy v1.0.0 is unchanged and there is no new READY endpoint.
+
+**Reason:** A new class of analysis must not silently acquire blocking power. If a
+package rule ever deserves a hard block, that is a security decision requiring
+documented justification and its own tests — not a side effect of adding a rule.
+
+## D27. Package analysis runs inside the run, only after per-file inspection settles
+
+**Decision:** The scan service runs package analysis after every file inspection has
+settled and before the run settles, persisting it with the run. A FAILED run runs no
+package analysis; a partial individual run is reflected as incomplete package
+coverage, never as an apparently complete package reading. Re-scanning recomputes the
+analysis; it is never merged across runs.
+
+**Reason:** A package claim built on half-inspected files would be exactly the kind
+of confident-but-unfounded conclusion CAST exists to prevent.

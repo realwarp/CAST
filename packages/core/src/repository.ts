@@ -5,6 +5,8 @@ import type {
   DecisionRecord,
   Finding,
   FindingStatus,
+  PackageAnalysis,
+  PackageCheckResult,
   Requirement,
   RequirementInput,
   ScanRun,
@@ -151,6 +153,17 @@ interface ScanFileRow {
   finding_count: number;
   limitations: string;
   error: string | null;
+}
+
+interface PackageAnalysisRow {
+  run_id: string;
+  delivery_id: string;
+  checks: string;
+  rules_applied: string;
+  limitations: string;
+  complete: number;
+  findings_total: number;
+  recorded_at: string;
 }
 
 interface DecisionRecordRow {
@@ -337,6 +350,17 @@ CREATE TABLE IF NOT EXISTS scan_file_results (
   PRIMARY KEY (run_id, file_id)
 );
 CREATE INDEX IF NOT EXISTS idx_scan_file_results_run ON scan_file_results(run_id);
+
+CREATE TABLE IF NOT EXISTS package_analysis (
+  run_id TEXT PRIMARY KEY REFERENCES scan_runs(id) ON DELETE CASCADE,
+  delivery_id TEXT NOT NULL REFERENCES deliveries(id) ON DELETE CASCADE,
+  checks TEXT NOT NULL DEFAULT '[]',
+  rules_applied TEXT NOT NULL DEFAULT '[]',
+  limitations TEXT NOT NULL DEFAULT '[]',
+  complete INTEGER NOT NULL DEFAULT 0,
+  findings_total INTEGER NOT NULL DEFAULT 0,
+  recorded_at TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS decision_records (
   id TEXT PRIMARY KEY,
@@ -619,8 +643,21 @@ function rowToScannedFile(row: ScanFileRow): ScannedFile {
   };
 }
 
+function rowToPackageAnalysis(row: PackageAnalysisRow): PackageAnalysis {
+  return {
+    runId: row.run_id,
+    deliveryId: row.delivery_id,
+    checks: JSON.parse(row.checks) as PackageCheckResult[],
+    rulesApplied: JSON.parse(row.rules_applied) as string[],
+    limitations: JSON.parse(row.limitations) as string[],
+    complete: row.complete === 1,
+    findingsTotal: row.findings_total,
+    recordedAt: row.recorded_at,
+  };
+}
+
 function toSummary(run: ScanRun): ScanRunSummary {
-  const { files: _files, ...summary } = run;
+  const { files: _files, packageAnalysis: _package, ...summary } = run;
   return summary;
 }
 
@@ -1591,6 +1628,64 @@ export class DeliveryRepository {
     return toSummary(finished);
   }
 
+  /**
+   * Persist one run's package analysis and fold its limitations/rules into the
+   * run record. Idempotent per run: a second call replaces the record (a
+   * rescan uses a new run id, so history is never rewritten).
+   */
+  recordPackageAnalysis(
+    runId: string,
+    analysis: {
+      checks: readonly PackageCheckResult[];
+      rulesApplied: readonly string[];
+      limitations: readonly string[];
+      complete: boolean;
+      findingsTotal: number;
+    },
+  ): PackageAnalysis {
+    const run = this.db.get<ScanRunRow>("SELECT * FROM scan_runs WHERE id = ?", [
+      runId,
+    ]);
+    if (!run) throw new Error(`scan run ${runId} not found`);
+
+    this.db.run(
+      `INSERT INTO package_analysis (run_id, delivery_id, checks, rules_applied,
+        limitations, complete, findings_total, recorded_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(run_id) DO UPDATE SET
+         checks=excluded.checks, rules_applied=excluded.rules_applied,
+         limitations=excluded.limitations, complete=excluded.complete,
+         findings_total=excluded.findings_total, recorded_at=excluded.recorded_at`,
+      [
+        runId,
+        run.delivery_id,
+        JSON.stringify(analysis.checks),
+        JSON.stringify(analysis.rulesApplied),
+        JSON.stringify(analysis.limitations),
+        analysis.complete ? 1 : 0,
+        analysis.findingsTotal,
+        nowIso(),
+      ],
+    );
+
+    // Recompute so package limitations and rules become part of the run record
+    // immediately, using the same merge path every later recompute uses.
+    this.recomputeScanRun(runId);
+
+    const stored = this.getPackageAnalysis(runId);
+    if (!stored) throw new Error("package analysis did not persist");
+    return stored;
+  }
+
+  /** The run's package analysis, or null when none was recorded. */
+  getPackageAnalysis(runId: string): PackageAnalysis | null {
+    const row = this.db.get<PackageAnalysisRow>(
+      "SELECT * FROM package_analysis WHERE run_id = ?",
+      [runId],
+    );
+    return row ? rowToPackageAnalysis(row) : null;
+  }
+
   /** Recompute the run counters and limitation set from its recorded files. */
   private recomputeScanRun(runId: string): void {
     const run = this.db.get<ScanRunRow>("SELECT * FROM scan_runs WHERE id = ?", [
@@ -1627,6 +1722,14 @@ export class DeliveryRepository {
     const complete =
       run.files_total > 0 && verified === run.files_total && inspected === run.files_total;
 
+    // Package analysis contributes run-level limitations and rules. Merge it
+    // here (not only at record time) so a later recompute never wipes it.
+    const packageAnalysis = this.getPackageAnalysis(runId);
+    if (packageAnalysis) {
+      limitations.push(...packageAnalysis.limitations);
+      for (const rule of packageAnalysis.rulesApplied) rules.add(rule);
+    }
+
     this.db.run(
       `UPDATE scan_runs SET files_inspected = ?, findings_total = ?, files_verified = ?,
         files_partial = ?, files_unsupported = ?, files_failed = ?, complete = ?,
@@ -1655,7 +1758,7 @@ export class DeliveryRepository {
       "SELECT * FROM scan_file_results WHERE run_id = ? ORDER BY position, rowid",
       [runId],
     );
-    return { ...rowToScanSummary(row), files: files.map(rowToScannedFile) };
+    return { ...rowToScanSummary(row), files: files.map(rowToScannedFile), packageAnalysis: this.getPackageAnalysis(row.id) };
   }
 
   getLatestScanRun(deliveryId: string): ScanRun | null {

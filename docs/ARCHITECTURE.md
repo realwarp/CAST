@@ -84,17 +84,41 @@ clean.
 
 ## 4. Package intelligence
 
-Runs after per-file inspection, across the whole package:
+Implemented as `packages/intelligence` (Phase 4): a pure, deterministic reading of
+the delivery as a whole. It runs inside the same scan run, after every per-file
+inspection has settled and before the run settles. No HTTP, no React, no SQLite, no
+filesystem, no AI; the caller hands in a validated, normalized view (files,
+requirements, brief, bounded per-file text extraction, hashes, metadata) and gets
+back findings, per-check coverage and limitations.
 
-- **Brief validation** — compare actual files to expected deliverables (missing /
-  unexpected), with one file allowed to satisfy multiple requirements.
-- **Version intelligence** — duplicate deliverables, conflicting finals, draft/final
-  inconsistencies, ambiguous naming — as *potential* issues, never auto-resolving which
-  file is "correct".
-- **Cross-file consistency** — client names, project titles, dates, contacts that differ
-  across documents, grounded in the brief and user-supplied restricted terms.
-- **Anomaly detection** — unexpected/executable file types, duplicate content,
-  corrupted documents, scope violations. Every rule is explainable.
+Sixteen declared checks across four reading surfaces:
+
+- **Brief consistency** (`package.brief.*`) — a file sharing no meaningful term
+  with the brief/recipient/requirements is *potentially* unrelated; a draft-named
+  file is flagged when the brief states a final deliverable and no final sibling
+  exists. Requirements are never marked missing or matched.
+- **Version intelligence** (`package.version.*`, `package.duplicate.near_content`) —
+  competing finals ("Multiple potential final versions detected"), draft alongside
+  final, and duplicate content. Filename parsing only for versions; duplicates by
+  SHA-256 or ≥ 0.9 token-set Jaccard overlap of extracted text. CAST never picks a
+  winner.
+- **Cross-file consistency** (`package.identity.*`, `package.dates.*`,
+  `package.contacts.*`, `package.financial.*`) — labeled client/project names,
+  deadlines, contact email domains/phone numbers and money totals that differ
+  across files. Labeled fields only; free prose is never attributed.
+- **Package anomalies** (`package.anomaly.*`) — an unmapped file when requirements
+  exist, and formats outside the expected document set. Informational and low
+  severity; the per-file inspectors remain the security authority and the hard-block
+  catalog is unchanged.
+
+Every check resolves to one shared status (PASSED / FINDINGS / UNSUPPORTED /
+SKIPPED / FAILED) with a human-readable reason. A check that could not run is never
+a pass, and zero findings is never presented as "consistent". Package findings are
+ordinary run-bound findings with `fileId: null` and one evidence entry per
+participating file; all are `reviewRequired` and at most High severity, so they can
+only ever produce NEEDS REVIEW through the existing release policy. The normative
+rule catalogue, thresholds, caps and limitations are in
+`PACKAGE_INTELLIGENCE_RULES.md`.
 
 ## 5. AI architecture
 
@@ -155,18 +179,30 @@ scan is not a guarantee.
 Delivery brief ─┐
                 ├─► Requirements ──┐
 Imported files ─┘                  │
-      │                            ▼
-      ▼                    Package intelligence ◄── AI (optional, evidence-grounded)
-Archive safety + format detection           │
-      │                                     ▼
-      ▼                             Normalized findings
-Deterministic inspectors ─────────────►      │
-                                             ▼
-                                   Release decision engine
-                                             │
-                                             ▼
-                              Decision record + audit trail (Phase 3)
+      │                            │
+      ▼                            │
+Archive safety + format detection  │
+      │                            │
+      ▼                            │
+Deterministic inspectors ──► per-file findings + coverage
+      │                            │
+      ▼                            ▼
+Bounded text/metadata extraction ─► Package intelligence (pure, no AI)
+                                   │  16 checks · package findings · coverage
+                                   ▼
+                           Normalized findings (shared model, run-bound)
+                                   │
+                                   ▼
+                         Release decision engine (policy v1.0.0)
+                                   │
+                                   ▼
+                  Decision record + audit trail (Phase 3)
 ```
+
+Package analysis runs only after individual inspections have settled; a partial or
+failed individual run is reported as incomplete package coverage, never as a
+complete package reading. The AI layer (dashed out above, not built) would consume
+the same deterministic output; it never establishes coverage.
 
 ## 9. Trust & security boundaries (summary)
 
@@ -184,17 +220,18 @@ See `SECURITY.md` for the full statement. In short:
 
 Milestone 1 shipped the CREATE and IMPORT stages; Phase 2 added the scan
 lifecycle and the workspace bundle now carries the inspection results; Phase 3
-added the release engine and its decision records (see `RELEASE_POLICY.md`). The
-server is a `node:http` server (see `apps/server/src/routes.ts`) with a
-Zod-validated JSON contract and a single error envelope
-`{ "error": { "code", "message" } }`:
+added the release engine and its decision records (see `RELEASE_POLICY.md`);
+Phase 4 added deterministic package-level analysis inside the same run (see
+`PACKAGE_INTELLIGENCE_RULES.md`). The server is a `node:http` server (see
+`apps/server/src/routes.ts`) with a Zod-validated JSON contract and a single error
+envelope `{ "error": { "code", "message" } }`:
 
 | Method | Path | Purpose |
 |--------|------|---------|
 | GET | `/api/health` | Liveness probe |
 | GET | `/api/deliveries` | List deliveries (with state + release verdict) |
 | POST | `/api/deliveries` | Create a delivery (name, recipient, brief, restricted terms, notes) |
-| GET | `/api/deliveries/:id` | Full workspace bundle: delivery + requirements + files + audit + `scanStatus` + `scanCurrent` (latest full run) + `scanHistory` |
+| GET | `/api/deliveries/:id` | Full workspace bundle: delivery + requirements + files + audit + `scanStatus` + `scanCurrent` (latest full run incl. `packageAnalysis`) + `scanHistory` |
 | PATCH | `/api/deliveries/:id` | Edit delivery fields (partial patch) |
 | DELETE | `/api/deliveries/:id` | Delete delivery, its files and history |
 | GET | `/api/deliveries/:id/files` | List stored files |
@@ -226,20 +263,25 @@ an audit event (`delivery_created`, `delivery_updated`, `requirements_added`,
 `file_rejected_duplicate`, `requirement_matched`, `requirement_missing`,
 `requirement_needs_review`, `requirement_waived`, `requirement_unverified`,
 `finding_decision_recorded`, `release_decision_recorded`,
-`release_decision_invalidated`) with a stable, human-readable detail.
+`release_decision_invalidated`, `package_analysis_recorded`,
+`package_analysis_failed`) with a stable, human-readable detail.
 
 The scan lifecycle (`NOT_SCANNED` → `QUEUED` → `SCANNING` → `COMPLETED` |
 `COMPLETED_WITH_ERRORS` | `FAILED`) is persisted per delivery; runs are settled
-at server boot if the process crashed mid-run. `complete` is computed from the
-recorded per-file coverage, never supplied by a caller. See
-`INSPECTION_RULES.md` for the coverage model and the inspector rule set.
+at server boot if the process crashed mid-run. After every file inspection has
+settled and before the run settles, the same run records exactly one
+`package_analysis` (all 16 checks, package findings, limitations). `complete` is
+computed from the recorded per-file coverage, never supplied by a caller; package
+completeness is carried by the package record and its limitations. See
+`INSPECTION_RULES.md` for the per-file coverage model and
+`PACKAGE_INTELLIGENCE_RULES.md` for the package rule set.
 
 **Freshness:** any mutation (files, requirements, triage) drops the delivery's
 `release_state` cache to NULL and writes `release_decision_invalidated`;
 `getDecisionFreshness` recomputes the snapshot fingerprint on read, so a stale
 decision can never be mistaken for a current one.
 
-## 11. Inspection engine (Phase 2, as built)
+## 11. Inspection and package engines (as built)
 
 Deterministic inspection is implemented and wired end-to-end; it is local,
 synchronous in effect (background run, polled by the UI), and produces no
@@ -259,32 +301,44 @@ AI-derived claims:
   (v1.0.0), precedence evaluation, freshness fingerprinting. No I/O; the snapshot
   contract lives in `types.ts`. `apps/server/src/evaluate.ts` assembles the snapshot
   from persisted state and persists the decision.
+- `packages/intelligence` — pure package-level analysis: `engine.ts` (Zod boundary,
+  deterministic ordering, per-check coverage, budgets), `labels.ts` (labeled-field
+  extraction), `names.ts` (filename bases/markers), `rules/` (the 16 checks),
+  `types.ts` (`PACKAGE_CHECKS`, `makePackageFinding` invariants, limits). No I/O,
+  no AI, no clocks.
+- `packages/inspectors/src/text.ts` — shared bounded text + metadata extraction
+  (PDF, OOXML, SVG, plain text) used by the restricted-term scan and by package
+  analysis. Never throws; truncation and unreadable content are recorded.
 - `apps/server/src/scan.ts` — `ScanService`: queues a run, inspects files in
-  upload order, persists incrementally, computes `complete` from recorded
-  results, and leaves the UI to poll `reload` while QUEUED/SCANNING.
-- The workspace screen shows per-file check statuses, limitations and run
-  history; findings carry locator + excerpt evidence. Empty findings state
-  copy explicitly says zero findings ≠ fully inspected.
+  upload order, persists incrementally, reads each file's bytes once for both
+  inspection and bounded package extraction, runs package analysis after the
+  per-file work settles, computes `complete` from recorded results, and leaves the
+  UI to poll `reload` while QUEUED/SCANNING.
+- The workspace screen shows per-file check statuses, limitations, run history and
+  the PACKAGE INTELLIGENCE panel (four subsections, every declared check including
+  the ones that could not run, expandable evidence). Findings carry locator +
+  excerpt evidence. Empty findings state copy explicitly says zero findings ≠
+  fully inspected.
 - Persistence: `scan_runs` / `scan_file_results` (settled runs, append-only),
-  `decision_records` (append-only decisions incl. NOT_EVALUATED),
-  `finding_decisions` (append-only triage). Findings retain their `run_id`
-  forever; decisions carry over re-inspections by content fingerprint.
+  `package_analysis` (one row per run), `decision_records` (append-only decisions
+  incl. NOT_EVALUATED), `finding_decisions` (append-only triage). Findings retain
+  their `run_id` forever; decisions carry over re-inspections by content
+  fingerprint, including package findings (null file, null hash, sorted evidence).
 
-Still absent: contextual intelligence (AI), package-level intelligence
-(brief/version/consistency rules), and the RELEASE stage (manifest/report export
-generator). The web app renders nothing for those that pretends it exists.
+Still absent: contextual intelligence (AI) and the RELEASE stage (manifest/report
+export generator). The web app renders nothing for those that pretends it exists.
 
 ---
 
 What arrived where:
 
-| Stage | M1 | Phase 2 | Phase 3 |
-|---|---|---|
-| CREATE / IMPORT | done | done | done |
-| INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` | **built** — plus pipeline-level restricted-term scan |
-| REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only | **triage** — resolve / dismiss / accept risk; append-only, audited |
-| VERIFY (release engine) | verdict badge from M1 state only | not built | **built** — `packages/release-engine`, policy v1.0.0, decision history, freshness (`RELEASE_POLICY.md`) |
-| RELEASE (manifest/report) | not built | not built | not built |
+| Stage | M1 | Phase 2 | Phase 3 | Phase 4 |
+|---|---|---|---|---|
+| CREATE / IMPORT | done | done | done | done |
+| INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` | **built** — plus pipeline-level restricted-term scan | **built** — plus deterministic package-level analysis (`PACKAGE_INTELLIGENCE_RULES.md`) |
+| REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only | **triage** — resolve / dismiss / accept risk; append-only, audited | **package findings** triaged inline, side-by-side multi-file evidence |
+| VERIFY (release engine) | verdict badge from M1 state only | not built | **built** — `packages/release-engine`, policy v1.0.0, decision history, freshness (`RELEASE_POLICY.md`) | unchanged policy; package findings flow through as NEEDS REVIEW |
+| RELEASE (manifest/report) | not built | not built | not built | not built |
 
 ---
 

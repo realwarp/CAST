@@ -13,6 +13,7 @@
   "dependencies": {
     "@cast/core": "workspace:*",
     "@cast/inspectors": "workspace:*",
+    "@cast/intelligence": "workspace:*",
     "@cast/release-engine": "workspace:*",
     "@cast/shared": "workspace:*",
     "@fastify/busboy": "^3.2.5",
