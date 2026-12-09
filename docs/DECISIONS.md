@@ -358,3 +358,19 @@ delete audit event is written (ruling R3). `release_exports` is never deleted.
 
 **Reason:** Without this, evidence excerpts stayed in the database after a delete. Enabling
 the pragma would change behaviour for every existing database; explicit deletes do not.
+
+## D36. Audit events are append-only by trigger; delivery delete passes through a guard table
+
+**Decision:** `audit_events` has `BEFORE UPDATE` (always aborts) and `BEFORE DELETE` triggers.
+The delete trigger aborts unless a row for the event's `delivery_id` exists in
+`audit_delete_guard`. `deleteDelivery` inserts that row at the start of its transaction and
+removes it before COMMIT, so the guard never persists and a rollback discards it. The database
+also gets an `integrity_check` on every open (refuse to run on failure) and
+`PRAGMA user_version` = 1 (older DBs are upgraded in place by the existing idempotent steps;
+a newer version is refused).
+
+**Reason:** SQLite triggers cannot read temp tables or connection state, so a guard table is
+the smallest way to allow the D35 delete and nothing else. Alternatives rejected: dropping and
+re-creating the trigger inside the delete (schema change per call, risky on failure) and
+removing audit deletion (breaks D35). Limit: anyone with raw database access can drop the
+triggers; this guards against bugs and accidents, not a hostile editor.

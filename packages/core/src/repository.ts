@@ -246,6 +246,24 @@ export function findingFingerprint(
     .digest("hex");
 }
 
+/** PRAGMA user_version of this build. 0 = database from before versioning. */
+export const SCHEMA_VERSION = 1;
+
+/** Refuse to run on a damaged database. `PRAGMA integrity_check` returns one row "ok" when sound. */
+function checkIntegrity(db: SqlDb, path: string): void {
+  let rows: { integrity_check: string }[];
+  try {
+    rows = db.all<{ integrity_check: string }>("PRAGMA integrity_check");
+  } catch (e) {
+    rows = [{ integrity_check: e instanceof Error ? e.message : String(e) }];
+  }
+  if (rows.length === 1 && rows[0]?.integrity_check === "ok") return;
+  const detail = rows.slice(0, 5).map((r) => r.integrity_check).join("; ");
+  throw new Error(
+    `Database ${path} failed its integrity check (${detail}). CAST will not run on it. Restore a backup (docs/BACKUP-RECOVERY.md); do not delete the file.`,
+  );
+}
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS deliveries (
   id TEXT PRIMARY KEY,
@@ -408,6 +426,18 @@ CREATE TABLE IF NOT EXISTS audit_events (
   detail TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_audit_delivery ON audit_events(delivery_id);
+
+-- Audit rows are append-only (G7, DECISIONS D36). UPDATE is always blocked. DELETE is
+-- blocked unless deleteDelivery has put the delivery id in audit_delete_guard, inside its
+-- own transaction. The guard row is removed before COMMIT, so it never persists.
+CREATE TABLE IF NOT EXISTS audit_delete_guard (delivery_id TEXT PRIMARY KEY);
+CREATE TRIGGER IF NOT EXISTS audit_events_no_update
+  BEFORE UPDATE ON audit_events
+  BEGIN SELECT RAISE(ABORT, 'audit events cannot be updated'); END;
+CREATE TRIGGER IF NOT EXISTS audit_events_no_delete
+  BEFORE DELETE ON audit_events
+  WHEN NOT EXISTS (SELECT 1 FROM audit_delete_guard WHERE delivery_id = OLD.delivery_id)
+  BEGIN SELECT RAISE(ABORT, 'audit events cannot be deleted'); END;
 ${RELEASE_EXPORTS_SCHEMA}
 `;
 
@@ -726,10 +756,24 @@ export class DeliveryRepository {
 
   static async open(path: string): Promise<DeliveryRepository> {
     const db = await openSql(path);
-    db.exec(SCHEMA);
-    migrateLegacyScans(db);
-    migrateFindingRunIds(db);
-    migrateRequirementVerification(db);
+    try {
+      checkIntegrity(db, path);
+      const found = db.get<{ user_version: number }>("PRAGMA user_version")?.user_version ?? 0;
+      if (found > SCHEMA_VERSION) {
+        throw new Error(
+          `Database ${path} has schema version ${found}, but this CAST build supports up to ${SCHEMA_VERSION}. Refusing to open it. Use a newer CAST build, or restore a backup (docs/BACKUP-RECOVERY.md).`,
+        );
+      }
+      // Every step is idempotent, so a version-0 (pre-versioning) database upgrades in place.
+      db.exec(SCHEMA);
+      migrateLegacyScans(db);
+      migrateFindingRunIds(db);
+      migrateRequirementVerification(db);
+      if (found < SCHEMA_VERSION) db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+    } catch (e) {
+      db.close();
+      throw e;
+    }
     return new DeliveryRepository(db);
   }
 
@@ -860,6 +904,8 @@ export class DeliveryRepository {
     // deliberately NOT deleted: it has no FK and records are immutable.
     this.db.exec("BEGIN");
     try {
+      // Lets the audit DELETE trigger pass for this delivery only, inside this transaction.
+      this.db.run("INSERT OR IGNORE INTO audit_delete_guard (delivery_id) VALUES (?)", [id]);
       this.db.run(
         "DELETE FROM scan_file_results WHERE run_id IN (SELECT id FROM scan_runs WHERE delivery_id = ?)",
         [id],
@@ -877,6 +923,7 @@ export class DeliveryRepository {
         this.db.run(`DELETE FROM ${table} WHERE delivery_id = ?`, [id]);
       }
       this.db.run("DELETE FROM deliveries WHERE id = ?", [id]);
+      this.db.run("DELETE FROM audit_delete_guard WHERE delivery_id = ?", [id]);
       this.db.exec("COMMIT");
     } catch (e) {
       this.db.exec("ROLLBACK");
