@@ -12,6 +12,7 @@
     "dev": "bun run --filter '*' dev",
     "dev:server": "bun run --filter 'cast-server' dev",
     "dev:web": "bun run --filter 'cast-web' dev",
+    "start": "bun scripts/start.mjs",
     "build": "bun run typecheck && bun run --filter '*' build",
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun test",

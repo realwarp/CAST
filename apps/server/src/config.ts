@@ -10,10 +10,18 @@ const EnvSchema = z.object({
   CAST_DATA_DIR: z.string().optional(),
   CAST_PORT: z.coerce.number().int().min(1).max(65535).optional(),
   CAST_HOST: z.string().optional(),
+  CAST_WEB_DIR: z.string().optional(),
   CAST_MAX_FILE_MB: z.coerce.number().positive().max(2048).optional(),
   CAST_MAX_FILES_PER_DELIVERY: z.coerce.number().int().positive().optional(),
   CAST_MAX_PACKAGE_MB: z.coerce.number().positive().optional(),
 });
+
+/**
+ * Measured (docs/GAP-ANALYSIS.md G5): scanning uses about 25x the file size in
+ * RAM (57 MB file: 1.78 GB peak; 107 MB: 2.75 GB). 64 MB keeps one scan near
+ * 1.6 GB. Raise with CAST_MAX_FILE_MB only on a machine with the memory.
+ */
+export const DEFAULT_MAX_FILE_MB = 64;
 
 export interface ServerConfig {
   /** Root data directory (SQLite db + stored files). */
@@ -24,6 +32,8 @@ export interface ServerConfig {
   filesDir: string;
   host: string;
   port: number;
+  /** Built web app to serve next to the API (`bun run start`). Unset: API only. */
+  webDir?: string;
   /** Max bytes for a single uploaded file. */
   maxFileBytes: number;
   /** Max number of files accepted per delivery. */
@@ -39,7 +49,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const repoRoot = resolveRepoRoot();
   const dataDir =
     envVals.CAST_DATA_DIR ?? process.env.CAST_DATA_DIR ?? `${repoRoot}/.cast-data`;
-  const maxFileMb = envVals.CAST_MAX_FILE_MB ?? 256;
+  const maxFileMb = envVals.CAST_MAX_FILE_MB ?? DEFAULT_MAX_FILE_MB;
 
   return {
     dataDir,
@@ -47,6 +57,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     filesDir: `${dataDir}/files`,
     host: envVals.CAST_HOST ?? "127.0.0.1",
     port: envVals.CAST_PORT ?? 4318,
+    ...(envVals.CAST_WEB_DIR ? { webDir: envVals.CAST_WEB_DIR } : {}),
     maxFileBytes: Math.round(maxFileMb * 1024 * 1024),
     maxFilesPerDelivery: envVals.CAST_MAX_FILES_PER_DELIVERY ?? 500,
     maxPackageBytes: Math.round((envVals.CAST_MAX_PACKAGE_MB ?? 2048) * 1024 * 1024),

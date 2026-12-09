@@ -63,8 +63,9 @@ through Vite (HMR included).
 
 - API only: `bun run dev:server` (default port 4318, binds `127.0.0.1`)
 - Web only: `bun run dev:web` (Vite, port 5183; expects the API on 4318)
+- One-port run of the built product: `bun run build` then `bun run start` (web and API on `http://127.0.0.1:4318`)
 - Production bundle: `bun run build` → static files in `apps/web/dist/`
-  (fonts bundled; serve with any static server next to the API)
+  (fonts bundled; `bun run start` serves it)
 
 Notes:
 
@@ -80,21 +81,23 @@ Notes:
 
 All optional; CAST works fully offline without them.
 
-| Variable | Purpose |
-|---|---|
-| `CAST_DATA_DIR` | Override local data directory (default: `<repo>/.cast-data`) |
-| `CAST_PORT` | API port (default: `4318`) |
-| `CAST_AI_BASE_URL` | OpenAI-compatible endpoint, e.g. `http://localhost:11434/v1` |
-| `CAST_AI_MODEL` | Model id, e.g. `qwen2.5:7b` |
-| `CAST_AI_API_KEY` | Key value (or the name of an env var holding it — see `ai` package) |
-| `CAST_AI_ENABLED` | `true` to enable AI features explicitly |
+| Variable | Default | Purpose |
+|---|---|---|
+| `CAST_DATA_DIR` | `<repo>/.cast-data` | Data directory (SQLite database and stored files) |
+| `CAST_PORT` | `4318` | Port of the API (and of the web app under `bun run start`) |
+| `CAST_HOST` | `127.0.0.1` | Address to listen on. `bun run start` refuses anything but loopback |
+| `CAST_MAX_FILE_MB` | `64` | Largest single upload, in MB. Scan memory is about 25x the file size (see `GAP-ANALYSIS.md` G5), so raise it only with the RAM to match |
+| `CAST_MAX_FILES_PER_DELIVERY` | `500` | Most files in one delivery |
+| `CAST_MAX_PACKAGE_MB` | `2048` | Most stored bytes in one delivery |
+| `CAST_WEB_DIR` | unset | Folder with the built web app to serve next to the API. `bun run start` sets it to `apps/web/dist` |
+| `CAST_API_URL` | `http://127.0.0.1:4318` | Dev only: where the Vite dev server proxies `/api` |
 
-**Never** commit real API keys. CAST stores environment variable *names*, not values.
+There is no AI feature and no `ai` package; no network access is used.
 
 ## Tests
 
-- The suite runs with `bun test` from the repo root (573 tests / 1971 expect
-  calls across 34 files as of 2026-11-16). Unit tests live next to the code
+- The suite runs with `bun test` from the repo root (712 tests / 10093 expect
+  calls across 47 files as of 2026-12-09). Unit tests live next to the code
   (`packages/**/*.test.ts`, `apps/server/src/*.test.ts`, `apps/web/src/*.test.ts`).
 - `packages/synth` builds the synthetic PDF/OOXML/image/ZIP fixtures used by the
   tests programmatically — fixtures are code, never hand-edited binary blobs. The
@@ -111,8 +114,6 @@ All optional; CAST works fully offline without them.
   and their limits).
 - Run `bun run typecheck` before committing anything: it typechecks all
   nine workspaces (strict, `noUncheckedIndexedAccess`).
-- AI (when it lands) will use a fake provider in tests; there must be no network
-  access in tests.
 
 ## Conventions
 

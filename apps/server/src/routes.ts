@@ -19,6 +19,7 @@ import { registerExportRoutes } from "./export-routes";
 import { RawResponse, Router, readJsonBody, sendBytes, sendJson } from "./router";
 import { streamMultipart } from "./multipart";
 import type { ScanService } from "./scan";
+import { serveStatic } from "./static";
 import { evaluateDelivery } from "./evaluate";
 
 /**
@@ -621,6 +622,9 @@ export function createRequestHandler(app: AppContext) {
       assertLocalRequest(req, app.config.host);
       const url = new URL(req.url ?? "/", "http://cast.local");
       if (!url.pathname.startsWith("/api/")) {
+        if (app.config.webDir && (await serveStatic(app.config.webDir, req, res, url.pathname))) {
+          return;
+        }
         throw notFound("Unknown resource");
       }
 
