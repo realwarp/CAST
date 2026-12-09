@@ -1224,7 +1224,7 @@ function FilesPanel({
                       type="button"
                       className="mono text-ink-3 hover:text-accent"
                       title={`Click to copy the full SHA-256: ${file.sha256}`}
-                      aria-label={`Copy SHA-256 for ${file.name}`}
+                      aria-label={`${copiedId === file.id ? "copied" : shortHash(file.sha256)} - Copy SHA-256 for ${file.name}`}
                       onClick={() => void copyHash(file)}
                     >
                       {copiedId === file.id ? "copied" : shortHash(file.sha256)}

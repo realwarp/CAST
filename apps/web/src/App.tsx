@@ -24,7 +24,7 @@ export default function App() {
           element={
             <div className="panel">
               <div className="panel-body">
-                <p className="text-base font-640 text-ink">Page not found</p>
+                <h1 tabIndex={-1} className="text-base font-640 text-ink outline-none">Page not found</h1>
                 <p className="mt-2 max-w-[52ch] text-sm text-ink-2">
                   The address does not point to anything in CAST.
                 </p>

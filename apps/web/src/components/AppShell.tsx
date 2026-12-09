@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
 /**
@@ -16,6 +16,22 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  const prev = useRef(pathname);
+  const [announcement, setAnnouncement] = useState("");
+  // Route change: the shell stays mounted, so move focus to the page heading
+  // (or main) and announce the new page through a polite live region.
+  useEffect(() => {
+    // Initial load (and StrictMode re-run) keeps focus at the document start so the skip link stays first.
+    if (prev.current === pathname) return;
+    prev.current = pathname;
+    const heading = mainRef.current?.querySelector<HTMLElement>("h1");
+    const target = heading ?? mainRef.current;
+    const name = heading?.textContent?.trim() || "Page";
+    document.title = `${name} - CAST`;
+    target?.focus({ preventScroll: false });
+    setAnnouncement(`${name} page loaded`);
+  }, [pathname]);
   return (
     <div className="flex min-h-screen">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:text-accent-ink focus:px-3 focus:py-2 focus:text-sm">
@@ -66,11 +82,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
       <main
         id="content"
-        key={pathname}
-        className="ml-[13.5rem] min-h-screen w-[calc(100%-13.5rem)] px-10 py-8 max-[900px]:ml-0 max-[900px]:w-full max-[900px]:px-4 max-[900px]:pt-24"
+        ref={mainRef}
+        tabIndex={-1}
+        className="ml-[13.5rem] min-h-screen outline-none w-[calc(100%-13.5rem)] px-10 py-8 max-[900px]:ml-0 max-[900px]:w-full max-[900px]:px-4 max-[900px]:pt-24"
       >
         {children}
       </main>
+      <div className="sr-only" role="status" aria-live="polite" data-testid="route-announcer">
+        {announcement}
+      </div>
     </div>
   );
 }
