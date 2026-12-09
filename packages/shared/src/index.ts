@@ -298,3 +298,4 @@ export * from "./coverage.js";
 export * from "./scan.js";
 export * from "./decision.js";
 export * from "./package.js";
+export * from "./release-record.js";

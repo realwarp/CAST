@@ -109,6 +109,19 @@
         "typescript": "^5.9.3",
       },
     },
+    "packages/release-record": {
+      "name": "@cast/release-record",
+      "version": "0.1.0",
+      "dependencies": {
+        "@cast/shared": "workspace:*",
+        "zod": "^3.23.8",
+      },
+      "devDependencies": {
+        "@cast/release-engine": "workspace:*",
+        "@types/bun": "^1.4.4",
+        "typescript": "^5.9.3",
+      },
+    },
     "packages/shared": {
       "name": "@cast/shared",
       "version": "0.1.0",
@@ -176,6 +189,8 @@
     "@cast/intelligence": ["@cast/intelligence@workspace:packages/intelligence"],
 
     "@cast/release-engine": ["@cast/release-engine@workspace:packages/release-engine"],
+
+    "@cast/release-record": ["@cast/release-record@workspace:packages/release-record"],
 
     "@cast/shared": ["@cast/shared@workspace:packages/shared"],
 

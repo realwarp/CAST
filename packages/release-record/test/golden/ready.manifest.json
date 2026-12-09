@@ -1,0 +1,312 @@
+{
+  "banner": {
+    "code": "INSPECTION_READY",
+    "flags": [
+      "waivers_present"
+    ],
+    "text": "CAST found no blocking condition and no open review item under policy 1.0.0 against inspection run #3. Operator waivers and accepted risks are listed below.",
+    "title": "Inspection record - READY"
+  },
+  "coverage": {
+    "fileCheckStatusCounts": {
+      "PASSED": 4
+    },
+    "filesFailed": 0,
+    "filesPartial": 0,
+    "filesTotal": 2,
+    "filesUnsupported": 0,
+    "filesVerified": 2,
+    "packageCheckStatusCounts": {
+      "PASSED": 1
+    },
+    "runComplete": true,
+    "unverifiedSecurityFiles": 0
+  },
+  "createdAt": "2026-12-01T10:00:00.000Z",
+  "decision": {
+    "blockingConditions": [],
+    "evaluatedAt": "2026-12-01T09:10:00.000Z",
+    "exceptions": [],
+    "fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "id": "dec-1",
+    "policyVersion": "1.0.0",
+    "reasons": [],
+    "requirementCompletion": {
+      "optional": {
+        "matched": 0,
+        "missing": 0,
+        "needsReview": 0,
+        "satisfied": 0,
+        "total": 0,
+        "unverified": 0,
+        "waived": 0
+      },
+      "required": {
+        "matched": 1,
+        "missing": 0,
+        "needsReview": 0,
+        "satisfied": 1,
+        "total": 1,
+        "unverified": 0,
+        "waived": 0
+      },
+      "total": 1
+    },
+    "reviewItems": [],
+    "runId": "run-1",
+    "runNumber": 3,
+    "runStatus": "COMPLETED",
+    "status": "ready",
+    "unverifiedAreas": []
+  },
+  "delivery": {
+    "brief": "SECRET-brief",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "demo": false,
+    "description": "SECRET-description",
+    "id": "del-1",
+    "name": "Aurora website launch",
+    "notes": "SECRET-notes",
+    "purpose": "SECRET-purpose",
+    "recipient": "Northwind Ltd",
+    "restrictedTerms": [
+      "SECRET-term-1",
+      "SECRET-term-2"
+    ],
+    "restrictedTermsCount": 2
+  },
+  "files": [
+    {
+      "error": null,
+      "extension": "pdf",
+      "format": "application/pdf",
+      "id": "f1",
+      "importedAt": "2026-12-01T09:00:00.000Z",
+      "name": "brief.pdf",
+      "path": "docs/brief.pdf",
+      "scan": {
+        "checks": [
+          {
+            "capability": "meta",
+            "detail": "SECRET-check-detail",
+            "findingRules": [],
+            "status": "PASSED"
+          },
+          {
+            "capability": "text",
+            "detail": null,
+            "findingRules": [],
+            "status": "PASSED"
+          }
+        ],
+        "coverage": {
+          "complete": true,
+          "counts": {
+            "PASSED": 2
+          },
+          "declared": 2,
+          "unverified": []
+        },
+        "error": null,
+        "findingCount": 0,
+        "inspectorId": "pdf",
+        "limitationCount": 0,
+        "limitations": [],
+        "status": "COMPLETED",
+        "verifiedFormat": "application/pdf"
+      },
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 1234,
+      "status": "inspected"
+    },
+    {
+      "error": null,
+      "extension": "png",
+      "format": "image/png",
+      "id": "f2",
+      "importedAt": "2026-12-01T09:00:00.000Z",
+      "name": "logo.png",
+      "path": "logo.png",
+      "scan": {
+        "checks": [
+          {
+            "capability": "meta",
+            "detail": "SECRET-check-detail",
+            "findingRules": [],
+            "status": "PASSED"
+          },
+          {
+            "capability": "text",
+            "detail": null,
+            "findingRules": [],
+            "status": "PASSED"
+          }
+        ],
+        "coverage": {
+          "complete": true,
+          "counts": {
+            "PASSED": 2
+          },
+          "declared": 2,
+          "unverified": []
+        },
+        "error": null,
+        "findingCount": 0,
+        "inspectorId": "image",
+        "limitationCount": 0,
+        "limitations": [],
+        "status": "COMPLETED",
+        "verifiedFormat": "image/png"
+      },
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 1234,
+      "status": "inspected"
+    }
+  ],
+  "findings": [
+    {
+      "category": "metadata",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "excerpt": "SECRET-excerpt",
+          "fileId": "f1",
+          "locator": "/Info/Author",
+          "source": "pdf.metadata"
+        }
+      ],
+      "explanation": "SECRET-explanation",
+      "fileId": "f1",
+      "fileName": "brief.pdf",
+      "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0001",
+      "id": "1",
+      "kind": "verified",
+      "limitation": null,
+      "limitationRecorded": false,
+      "recommendedAction": "SECRET-action",
+      "reviewRequired": true,
+      "ruleId": "pdf.metadata.author",
+      "runId": "run-1",
+      "severity": "low",
+      "title": "SECRET-title"
+    }
+  ],
+  "generator": {
+    "name": "cast",
+    "version": "0.1.0"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "cast-c14n-1",
+    "covers": "Canonical JSON (cast-c14n-1) of this manifest without the integrity member. It is not the SHA-256 of the file.",
+    "digest": "595eb28a8beae21abb69fee798e76a56d20617baed912d0a4c95a98b7f0e38cf",
+    "statement": "This digest detects accidental change to this manifest. It does not prove who made the manifest or that it is unmodified: anyone who edits it can recompute the digest. CAST does not sign records. The digest is over canonical JSON, so sha256sum of the file will not equal it."
+  },
+  "masking": null,
+  "operator": {
+    "requirements": [
+      {
+        "confirmed": true,
+        "description": "SECRET-req-description",
+        "id": "r1",
+        "label": "Brand guidelines",
+        "matchedFileIds": [
+          "f1"
+        ],
+        "method": "manual",
+        "notes": "SECRET-req-notes",
+        "required": true,
+        "status": "matched",
+        "waivedAt": null,
+        "waiverActor": null,
+        "waiverPolicyVersion": null,
+        "waiverReason": null
+      },
+      {
+        "confirmed": true,
+        "description": "SECRET-req-description",
+        "id": "r2",
+        "label": "Legal sign-off",
+        "matchedFileIds": [],
+        "method": "waiver",
+        "notes": "SECRET-req-notes",
+        "required": true,
+        "status": "waived",
+        "waivedAt": "2026-12-01T09:05:00.000Z",
+        "waiverActor": "alex",
+        "waiverPolicyVersion": "1.0.0",
+        "waiverReason": "KEPT-waiver-reason"
+      }
+    ],
+    "triage": [
+      {
+        "actor": "alex",
+        "decidedAt": "2026-12-01T09:05:00.000Z",
+        "findingId": "1",
+        "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0001",
+        "kind": "resolved",
+        "policyVersion": "1.0.0",
+        "reason": "KEPT-operator-reason",
+        "recordId": "t1",
+        "ruleId": "pdf.metadata.author"
+      }
+    ]
+  },
+  "options": {
+    "createdBy": "alex",
+    "evidenceDetail": "full"
+  },
+  "packageAnalysis": {
+    "checks": [
+      {
+        "checkId": "package.identity.client_conflict",
+        "detail": "SECRET-package-detail",
+        "filesConsidered": 2,
+        "filesExcluded": 0,
+        "findingRules": [],
+        "group": "consistency",
+        "label": "Client names agree",
+        "status": "PASSED"
+      }
+    ],
+    "complete": true,
+    "findingsTotal": 0,
+    "limitationCount": 0,
+    "limitations": [],
+    "recordedAt": "2026-12-01T09:05:00.000Z",
+    "rulesApplied": [
+      "package.identity.client_conflict"
+    ],
+    "runId": "run-1"
+  },
+  "provenance": {
+    "decisionEvaluatedAt": "2026-12-01T09:10:00.000Z",
+    "decisionId": "dec-1",
+    "deliveryFingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "deliveryId": "del-1",
+    "freshAtCreation": true,
+    "policyVersion": "1.0.0",
+    "runId": "run-1",
+    "runNumber": 3
+  },
+  "recordId": "11111111-1111-4111-8111-111111111111",
+  "run": {
+    "completedAt": "2026-12-01T09:05:00.000Z",
+    "error": null,
+    "filesInspected": 2,
+    "findingsTotal": 0,
+    "id": "run-1",
+    "limitationCount": 0,
+    "limitations": [],
+    "number": 3,
+    "queuedAt": "2026-12-01T09:00:00.000Z",
+    "rulesApplied": [
+      "pdf.metadata.author"
+    ],
+    "startedAt": "2026-12-01T09:00:00.000Z",
+    "status": "COMPLETED"
+  },
+  "schemaVersion": "1.0.0",
+  "sequence": 1,
+  "statement": "CAST record of inspection evidence and operator decisions at one moment. It is not a certification, guarantee, audit or compliance statement. A READY result means only that the stated policy's conditions were met against the stated run. CAST cannot see unrendered pixels, encrypted content, or intent, and anything listed under \"What could not be checked\" was not verified."
+}
