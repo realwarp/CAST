@@ -47,7 +47,11 @@ findings** backed by concrete evidence (byte offsets, XML parts, metadata keys, 
 - When a parser cannot inspect something, it explicitly reports the limitation rather
   than guessing.
 
-### Layer 2 — Contextual intelligence
+### Layer 2 — Contextual intelligence (not built)
+
+No AI exists in the product today: there is no `ai` package, no provider code and no
+network call. This layer and section 5 describe a design that was never built.
+The rules below are the constraints any future AI layer must meet.
 
 AI used for semantic work only:
 
@@ -120,12 +124,13 @@ only ever produce NEEDS REVIEW through the existing release policy. The normativ
 rule catalogue, thresholds, caps and limitations are in
 `PACKAGE_INTELLIGENCE_RULES.md`.
 
-## 5. AI architecture
+## 5. AI architecture (design only, not built)
 
-Provider abstraction over OpenAI-compatible endpoints (base URL + model + API key via
+This section is a design for a future layer. Nothing here is implemented. If it is
+built, it must follow these principles. The planned shape is a provider abstraction over OpenAI-compatible endpoints (base URL + model + API key via
 environment variable). Works with local inference (e.g. Ollama) or hosted endpoints.
 
-Principles enforced in code:
+Principles it would have to enforce:
 
 - Deterministic inspection remains fully functional with **no AI configured**.
 - AI receives only explicit, bounded context (file ids + short excerpts + structured
@@ -173,7 +178,7 @@ file list with SHA-256 hashes, applied rules, finding summaries, unresolved limi
 user decisions, and final release state — including an explicit statement that a passing
 scan is not a guarantee.
 
-**As built (Phase 5):** an *inspection record*, not a release approval. packages/release-record (pure) builds a canonical JSON manifest with a SHA-256 digest and a static HTML report; packages/release-record/verify.mjs lets a recipient check it with Node alone. The server stores each record in the append-only elease_exports table (packages/core/src/release-exports.ts, pps/server/src/release-export.ts, xport-routes.ts). The default detail level is masked. Records are unsigned and detect accidental change only. Format: RELEASE_RECORD.md; security notes: SECURITY.md section 15; evidence: PHASE5-VERIFICATION.md.
+**As built (Phase 5):** an *inspection record*, not a release approval. packages/release-record (pure) builds a canonical JSON manifest with a SHA-256 digest and a static HTML report; packages/release-record/verify.mjs lets a recipient check it with Node alone. The server stores each record in the append-only release_exports table (packages/core/src/release-exports.ts, apps/server/src/release-export.ts, export-routes.ts). The default detail level is masked. Records are unsigned and detect accidental change only. Format: RELEASE_RECORD.md; security notes: SECURITY.md section 15; evidence: PHASE5-VERIFICATION.md.
 
 ## 8. Data flow
 
@@ -211,8 +216,8 @@ the same deterministic output; it never establishes coverage.
 See `SECURITY.md` for the full statement. In short:
 
 - Imported files are untrusted input; never executed.
-- All inspection happens locally by default; no original file leaves the machine unless
-  the user explicitly configures an external AI provider and accepts the disclosure.
+- All inspection happens locally; no original file leaves the machine. There is no AI
+  provider and no network call in the product today.
 - Archive extraction is guarded against ZIP bombs, path traversal, malicious names,
   depth/count/size limits.
 - No filesystem paths are exposed to users; no raw document text or secrets are logged.
@@ -235,7 +240,7 @@ envelope `{ "error": { "code", "message" } }`:
 | POST | `/api/deliveries` | Create a delivery (name, recipient, brief, restricted terms, notes) |
 | GET | `/api/deliveries/:id` | Full workspace bundle: delivery + requirements + files + audit + `scanStatus` + `scanCurrent` (latest full run incl. `packageAnalysis`) + `scanHistory` |
 | PATCH | `/api/deliveries/:id` | Edit delivery fields (partial patch) |
-| DELETE | `/api/deliveries/:id` | Delete delivery, its files and history |
+| DELETE | `/api/deliveries/:id` | Delete delivery, its files and history, including its audit rows (D35, D36). Release records stay. |
 | GET | `/api/deliveries/:id/files` | List stored files |
 | POST | `/api/deliveries/:id/files` | Import files (multipart, streamed, byte-counted) |
 | DELETE | `/api/deliveries/:id/files/:fileId` | Remove a stored file |
@@ -244,7 +249,7 @@ envelope `{ "error": { "code", "message" } }`:
 | PATCH | `/api/requirements/:id` | Edit a requirement (ownership-checked) |
 | DELETE | `/api/requirements/:id` | Remove a requirement |
 | GET | `/api/deliveries/:id/audit` | Audit trail for the delivery |
-| POST | `/api/deliveries/:id/exports` | Create an inspection record { evidenceDetail: masked or full, acknowledgeSensitive?, actor? } -> 201 { export }; refused with 409/422 when there is no current evaluated decision or a scan is running; audited as elease_export_created |
+| POST | `/api/deliveries/:id/exports` | Create an inspection record { evidenceDetail: masked or full, acknowledgeSensitive?, actor? } -> 201 { export }; refused with 409/422 when there is no current evaluated decision or a scan is running; audited as release_export_created |
 | GET | `/api/deliveries/:id/exports` | Records for one delivery, newest first, with currentness |
 | GET | `/api/exports` | All records, including those of deleted deliveries |
 | GET | `/api/exports/:exportId/manifest.json` | Download the manifest (attachment; digest re-checked before sending) |
@@ -264,14 +269,18 @@ envelope `{ "error": { "code", "message" } }`:
 | GET | `/api/deliveries/:id/findings/decisions` | Append-only triage log for the delivery |
 | PATCH | `/api/findings/:id/decision` | Record triage decision (`resolved` / `dismissed` / `accepted_risk`; mandatory reason + actor + policy version). Finding itself is never mutated; audited |
 
-Non-`/api` GET requests fall through to the SPA's `index.html`. Every mutation writes
-an audit event (`delivery_created`, `delivery_updated`, `requirements_added`,
+Every request, including static files, passes one Host/Origin check (loopback names
+only, else 403), and JSON routes require `application/json` (else 415). When
+`CAST_WEB_DIR` is set (`bun run start`), non-`/api` GET requests serve the built web
+app and extension-less paths fall through to the SPA's `index.html`; otherwise only the
+API is served. Every mutation writes an audit event (`delivery_created`, `delivery_updated`, `requirements_added`,
 `requirement_updated`, `requirement_removed`, `file_imported`, `file_removed`,
 `file_rejected_duplicate`, `requirement_matched`, `requirement_missing`,
 `requirement_needs_review`, `requirement_waived`, `requirement_unverified`,
 `finding_decision_recorded`, `release_decision_recorded`,
 `release_decision_invalidated`, `package_analysis_recorded`,
-`package_analysis_failed`) with a stable, human-readable detail.
+`package_analysis_failed`, `scan_queued`, `scan_started`, `scan_completed`,
+`scan_completed_incomplete`, `scan_failed`, `release_export_created`) with a stable, human-readable detail.
 
 The scan lifecycle (`NOT_SCANNED` → `QUEUED` → `SCANNING` → `COMPLETED` |
 `COMPLETED_WITH_ERRORS` | `FAILED`) is persisted per delivery; runs are settled
@@ -340,11 +349,11 @@ What arrived where:
 
 | Stage | M1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 |
 |---|---|---|---|---|---|
-| CREATE / IMPORT | done | done | done | done |
-| INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` | **built** — plus pipeline-level restricted-term scan | **built** — plus deterministic package-level analysis (`PACKAGE_INTELLIGENCE_RULES.md`) |
-| REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only | **triage** — resolve / dismiss / accept risk; append-only, audited | **package findings** triaged inline, side-by-side multi-file evidence |
-| VERIFY (release engine) | verdict badge from M1 state only | not built | **built** — `packages/release-engine`, policy v1.0.0, decision history, freshness (`RELEASE_POLICY.md`) | unchanged policy; package findings flow through as NEEDS REVIEW |
-| RELEASE (manifest/report) | not built | not built | not built | not built | **built** - inspection records: packages/release-record, elease_exports table, export routes, workspace section and Reports history (RELEASE_RECORD.md) |
+| CREATE / IMPORT | done | done | done | done | done (plus folder import) |
+| INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` | **built** — plus pipeline-level restricted-term scan | **built** — plus deterministic package-level analysis (`PACKAGE_INTELLIGENCE_RULES.md`) | unchanged |
+| REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only | **triage** — resolve / dismiss / accept risk; append-only, audited | **package findings** triaged inline, side-by-side multi-file evidence | unchanged |
+| VERIFY (release engine) | verdict badge from M1 state only | not built | **built** — `packages/release-engine`, policy v1.0.0, decision history, freshness (`RELEASE_POLICY.md`) | unchanged policy; package findings flow through as NEEDS REVIEW | unchanged |
+| RELEASE (manifest/report) | not built | not built | not built | not built | **built** - inspection records: packages/release-record, release_exports table, export routes, workspace section and Reports history (RELEASE_RECORD.md) |
 
 ---
 

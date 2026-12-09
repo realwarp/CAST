@@ -17,11 +17,13 @@ findings, confirm requirements, get a release decision, and export an inspection
 
 - **It is not an approval.** The export is an inspection record. It is unsigned and
   detects accidental change only, not tampering.
-- **Some files are not fully inspected.** PDF, Office (OOXML), image and ZIP files are
-  parsed. Others, and anything encrypted or over a cap, are listed as coverage gaps. A gap
-  is never shown as "clean".
+- **Some files are not fully inspected.** PDF, Office (OOXML) and image files are parsed.
+  ZIP is opened only inside Office files. A raw `.zip`, `.txt`, `.csv` and any other type,
+  and anything encrypted or over a cap, are listed as coverage gaps. A gap is never shown
+  as "clean". Today a delivery that holds such a file cannot reach READY (see
+  [docs/HANDOFF.md](docs/HANDOFF.md), owner decision 1).
 - **No sign-in.** Anyone who can reach the port has full access. CAST listens on
-  `127.0.0.1` only, and `bun run start` refuses any other address.
+  `127.0.0.1` only, and it refuses to start on any other address.
 - **Big files need memory.** Scanning uses about 25 times the file size in RAM. The
   default upload limit is 64 MB per file (`CAST_MAX_FILE_MB`). See `docs/GAP-ANALYSIS.md`.
 - **Data is in the repo folder by default** (`.cast-data/`). Deleting or re-cloning the
@@ -58,7 +60,7 @@ $env:CAST_PORT = "4400"; $env:CAST_DATA_DIR = "D:\cast-data"; bun run start
 |---|---|---|
 | `CAST_DATA_DIR` | `<repo>/.cast-data` | Database and stored files |
 | `CAST_PORT` | `4318` | Port |
-| `CAST_HOST` | `127.0.0.1` | Listen address. `bun run start` allows loopback only |
+| `CAST_HOST` | `127.0.0.1` | Listen address. Only loopback (`127.0.0.1`, `localhost`, `::1`) is accepted; anything else stops the server at start |
 | `CAST_MAX_FILE_MB` | `64` | Largest single upload |
 | `CAST_MAX_FILES_PER_DELIVERY` | `500` | Most files per delivery |
 | `CAST_MAX_PACKAGE_MB` | `2048` | Most stored bytes per delivery |
