@@ -245,6 +245,9 @@ Applies to inspection records: built by `packages/release-record` (format:
 - **Records are not signed.** The record digest detects accidental change only; it
   cannot show who made a record or that it is unmodified. Masked records still contain
   file names, hashes, locators and operator-typed text.
+- **The actor is as typed.** CAST has no sign-in. The `actor` name in audit events,
+  triage, waivers and exports is text the client sends, and anyone who can reach the
+  port can use any name. Read it as a label, not as proof of who acted.
 - **A passing scan is not a guarantee** of confidentiality or correctness, and a
   READY release decision is not a certification that the delivery is safe, correct
   or compliant. It states only that this policy's conditions were met against this

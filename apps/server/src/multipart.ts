@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 import Busboy from "@fastify/busboy";
 import type { BusboyHeaders } from "@fastify/busboy";
 import type { Readable } from "node:stream";
-import { badRequest, HttpError, unsupportedMedia } from "./config";
+import { badRequest, HttpError, payloadTooLarge, unsupportedMedia } from "./config";
 
 /**
  * Streaming multipart/form-data parsing over node:http requests.
@@ -64,7 +64,8 @@ export async function streamMultipart(
       limits: {
         fields: MAX_FIELDS,
         fieldSize: MAX_FIELD_BYTES,
-        files: MAX_FILE_PARTS,
+        // One more than the cap, so an extra file is seen and rejected, not dropped.
+        files: MAX_FILE_PARTS + 1,
         parts: MAX_PARTS,
       },
     });
@@ -75,6 +76,7 @@ export async function streamMultipart(
   const fields = new Map<string, string>();
   let failure: unknown;
   let failed = false;
+  let fileCount = 0;
 
   // Settled when the request body has been fully parsed (or parsing was
   // aborted after an onFile error).
@@ -101,6 +103,18 @@ export async function streamMultipart(
       _transferEncoding: string,
       mimeType: string,
     ) => {
+      if (++fileCount > MAX_FILE_PARTS) {
+        const err = payloadTooLarge(
+          `Too many files in one upload (limit ${MAX_FILE_PARTS}). Files before the limit may already be stored; upload the rest in a separate request.`,
+        );
+        failed = true;
+        failure ??= err;
+        stream.resume();
+        req.unpipe(busboy);
+        busboy.destroy();
+        abortParse(err);
+        return;
+      }
       if (failed || !filename) {
         // Nothing to store — drain the part so busboy can continue.
         stream.resume();

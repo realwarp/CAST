@@ -42,9 +42,19 @@ export interface ServerConfig {
   maxPackageBytes: number;
 }
 
+/** CAST has no sign-in, so it only ever listens on this computer (SECURITY-REVIEW F5). */
+export function assertLoopbackHost(host: string): void {
+  if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(host.toLowerCase())) {
+    throw new Error(
+      `CAST_HOST=${host} is refused: CAST has no sign-in and only listens on a loopback address (127.0.0.1, localhost, ::1).`,
+    );
+  }
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const parsed = EnvSchema.safeParse(env);
   const envVals = parsed.success ? parsed.data : {};
+  assertLoopbackHost(envVals.CAST_HOST ?? "127.0.0.1");
 
   const repoRoot = resolveRepoRoot();
   const dataDir =

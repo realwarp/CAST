@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { DeliveryRepository, FileStore } from "@cast/core";
 import type { ServerConfig } from "./config";
-import { loadConfig } from "./config";
+import { assertLoopbackHost, loadConfig } from "./config";
 import { IngestService } from "./ingest";
 import { createRequestHandler, type AppContext } from "./routes";
 import { ScanService } from "./scan";
@@ -23,6 +23,7 @@ export interface AppHandle {
 export async function createApp(
   config: ServerConfig = loadConfig(),
 ): Promise<AppHandle> {
+  assertLoopbackHost(config.host);
   await mkdir(config.dataDir, { recursive: true });
 
   const repo = await DeliveryRepository.open(config.dbPath);

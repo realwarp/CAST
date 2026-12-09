@@ -74,6 +74,10 @@ export class IngestService {
     // file's recorded SHA-256 must stay true. Compared case-insensitively (Windows).
     const safe = this.store.safeRelativePath(`${deliveryId}/${untrustedPath}`);
     const finalRel = safe.path;
+    // "..", "." and the like sanitise down to the delivery directory itself (F8).
+    if (finalRel.length <= deliveryId.length + 1) {
+      throw new HttpError(400, "bad_request", `"${untrustedPath}" is not a usable file name.`);
+    }
     const key = finalRel.toLowerCase();
     if (
       this.inFlight.has(key) ||

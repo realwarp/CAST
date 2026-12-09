@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { FRAME_HEADERS } from "./router";
 import { extname, join, normalize, resolve, sep } from "node:path";
 
 /**
@@ -56,6 +57,7 @@ export async function serveStatic(
     "content-type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream",
     "content-length": body.length,
     "x-content-type-options": "nosniff",
+    ...FRAME_HEADERS,
     "cache-control": file.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
   });
   res.end(req.method === "HEAD" ? undefined : body);

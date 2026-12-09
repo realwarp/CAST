@@ -65,7 +65,11 @@ export class Router {
         const seg = route.segments[i]!;
         const part = parts[i]!;
         if (seg.startsWith(":")) {
-          params[seg.slice(1)] = decodeURIComponent(part);
+          try {
+            params[seg.slice(1)] = decodeURIComponent(part);
+          } catch {
+            throw new HttpError(400, "bad_request", "Malformed percent-escape in the request path");
+          }
         } else if (seg !== part) {
           ok = false;
           break;
@@ -104,6 +108,12 @@ export async function readJsonBody(
   }
 }
 
+/** No other site may embed the UI or API responses (SECURITY-REVIEW F6). */
+export const FRAME_HEADERS = {
+  "x-frame-options": "DENY",
+  "content-security-policy": "frame-ancestors 'none'",
+} as const;
+
 /** Send a JSON response with the correct status. */
 export function sendJson(
   res: ServerResponse,
@@ -115,6 +125,7 @@ export function sendJson(
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(payload),
     "x-content-type-options": "nosniff",
+    ...FRAME_HEADERS,
   });
   res.end(payload);
 }
@@ -135,6 +146,6 @@ export function sendBytes(
   headers: Record<string, string>,
   body: Buffer,
 ): void {
-  res.writeHead(status, { ...headers, "content-length": body.length });
+  res.writeHead(status, { ...FRAME_HEADERS, ...headers, "content-length": body.length });
   res.end(body);
 }
