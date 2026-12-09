@@ -118,3 +118,23 @@ export function sendJson(
   });
   res.end(payload);
 }
+
+/** A non-JSON response (file download). Returned by a handler, sent by the dispatcher. */
+export class RawResponse {
+  constructor(
+    readonly status: number,
+    readonly headers: Record<string, string>,
+    readonly body: Buffer,
+  ) {}
+}
+
+/** Send raw bytes with explicit headers. */
+export function sendBytes(
+  res: ServerResponse,
+  status: number,
+  headers: Record<string, string>,
+  body: Buffer,
+): void {
+  res.writeHead(status, { ...headers, "content-length": body.length });
+  res.end(body);
+}

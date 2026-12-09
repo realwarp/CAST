@@ -16,6 +16,7 @@
         "@cast/inspectors": "workspace:*",
         "@cast/intelligence": "workspace:*",
         "@cast/release-engine": "workspace:*",
+        "@cast/release-record": "workspace:*",
         "@cast/shared": "workspace:*",
         "@fastify/busboy": "^3.2.5",
         "zod": "^3.23.8",

@@ -14,7 +14,8 @@ import { z } from "zod";
 import type { ServerConfig } from "./config";
 import { badRequest, HttpError, notFound } from "./config";
 import type { IngestService } from "./ingest";
-import { Router, readJsonBody, sendJson } from "./router";
+import { registerExportRoutes } from "./export-routes";
+import { RawResponse, Router, readJsonBody, sendBytes, sendJson } from "./router";
 import { streamMultipart } from "./multipart";
 import type { ScanService } from "./scan";
 import { evaluateDelivery } from "./evaluate";
@@ -587,6 +588,8 @@ export function registerRoutes(router: Router, app: AppContext): void {
     const delivery = requireDelivery(app, params.id!);
     return { status: 200, body: { audit: app.repo.listAudit(delivery.id) } };
   });
+
+  registerExportRoutes(router, app);
 }
 
 /* --------------------------- request dispatch -------------------------- */
@@ -646,6 +649,10 @@ export function createRequestHandler(app: AppContext) {
         url.searchParams,
         body,
       );
+      if (result instanceof RawResponse) {
+        sendBytes(res, result.status, result.headers, result.body);
+        return;
+      }
       const { status, body: responseBody } = asRouteResult(result);
       sendJson(res, status, responseBody);
     } catch (err) {

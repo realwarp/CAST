@@ -26,6 +26,7 @@ import {
 import { contentFingerprint } from "@cast/release-engine";
 import type { ReleaseDecision } from "@cast/release-engine";
 import { openSql, type SqlDb } from "./db.js";
+import { RELEASE_EXPORTS_SCHEMA, ReleaseExportStore } from "./release-exports.js";
 
 /**
  * Delivery repository: durable storage for deliveries, their files, requirements,
@@ -407,6 +408,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   detail TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_audit_delivery ON audit_events(delivery_id);
+${RELEASE_EXPORTS_SCHEMA}
 `;
 
 /**
@@ -715,7 +717,12 @@ function rowToDecisionRecord(row: DecisionRecordRow): DecisionRecord {
 }
 
 export class DeliveryRepository {
-  private constructor(private db: SqlDb) {}
+  /** Inspection records. Insert and read only; UPDATE and DELETE are blocked by trigger. */
+  readonly exports: ReleaseExportStore;
+
+  private constructor(private db: SqlDb) {
+    this.exports = new ReleaseExportStore(db);
+  }
 
   static async open(path: string): Promise<DeliveryRepository> {
     const db = await openSql(path);
