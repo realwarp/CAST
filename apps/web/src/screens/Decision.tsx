@@ -3,7 +3,8 @@ import { api, ApiError, type DecisionView } from "../api";
 import { useAsync } from "../hooks";
 import { formatTimestamp } from "../format";
 import { ErrorNote, Panel } from "../components/ui";
-import type { DecisionRecord, ReleaseDecisionStatus } from "@cast/shared";
+import type { DecisionRecord, Finding, FindingDecisionRecord, ReleaseDecisionStatus } from "@cast/shared";
+import { SEVERITY_ORDER } from "@cast/shared";
 
 /**
  * Release decision panel (Phase 3).
@@ -78,7 +79,13 @@ export function ReleaseDecisionPanel({
   scanActive,
   refreshKey,
   onVerdictChanged,
+  findings = [],
+  files = [],
 }: {
+  /** Persisted findings of this delivery, used to name what each decision row is about. */
+  findings?: Finding[];
+  /** The delivery's file inventory, used to resolve file ids to names. */
+  files?: Array<{ id: string; name: string }>;
   deliveryId: string;
   /** True while a scan is QUEUED or SCANNING — the engine refuses to decide. */
   scanActive: boolean;
@@ -99,6 +106,11 @@ export function ReleaseDecisionPanel({
     () => api.getDecision(deliveryId),
     [deliveryId, tick, refreshKey],
   );
+  const { data: triage } = useAsync<FindingDecisionRecord[]>(
+    () => api.listFindingDecisions(deliveryId),
+    [deliveryId, tick, refreshKey],
+  );
+  const decisionContext: DecisionContext = { findings, files, triage: triage ?? [] };
   const { data: history } = useAsync<DecisionRecord[]>(
     () => api.getDecisionHistory(deliveryId),
     [deliveryId, tick, refreshKey],
@@ -173,6 +185,18 @@ export function ReleaseDecisionPanel({
             {meta?.intro}
           </p>
 
+          {decision ? (
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+              <span className="text-2xs font-590 uppercase tracking-[0.09em] text-ink-3">State at a glance</span>
+              <span className="mono text-ink-2">
+                {decision.blockingConditions.length} blocking condition(s) ·{" "}
+                {decision.reviewItems.length} review item(s) ·{" "}
+                {decision.unverifiedAreas.length} not verified ·{" "}
+                {decision.exceptions.length} accepted exception(s)
+              </span>
+            </div>
+          ) : null}
+
           {/* Stale warning --------------------------------------------- */}
           {stale ? (
             <div className="error-note" role="alert">
@@ -227,15 +251,23 @@ export function ReleaseDecisionPanel({
                     Blocked because
                   </p>
                   <ul className="flex flex-col gap-1.5">
-                    {decision.blockingConditions.map((reason, index) => (
-                      <li
-                        key={`${reason.code}-${index}`}
-                        className="rounded border border-[color-mix(in_srgb,var(--color-blocked)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-blocked)_6%,transparent)] px-3 py-2 text-xs leading-relaxed text-ink-2"
-                      >
-                        <span className="mono mr-2 text-blocked">{reason.code}</span>
-                        {reason.message}
-                      </li>
-                    ))}
+                    {decision.blockingConditions.map((reason, index) =>
+                      reason.refs.findingIds.length > 0 ? (
+                        <FindingReasonRow
+                          key={`${reason.code}-${index}`}
+                          row={resolveFindingRow(reason, decisionContext)}
+                          tone="blocked"
+                        />
+                      ) : (
+                        <li
+                          key={`${reason.code}-${index}`}
+                          className="rounded border border-[color-mix(in_srgb,var(--color-blocked)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-blocked)_6%,transparent)] px-3 py-2 text-xs leading-relaxed text-ink-2"
+                        >
+                          <span className="mono mr-2 text-blocked">{reason.code}</span>
+                          {reason.message}
+                        </li>
+                      ),
+                    )}
                   </ul>
                 </div>
               ) : null}
@@ -243,19 +275,9 @@ export function ReleaseDecisionPanel({
               {decision.reviewItems.length > 0 ? (
                 <div>
                   <p className="mb-1.5 text-2xs font-590 uppercase tracking-[0.09em] text-review">
-                    Needs your decision
+                    Needs your decision · {decision.reviewItems.length}
                   </p>
-                  <ul className="flex flex-col gap-1.5">
-                    {decision.reviewItems.map((reason, index) => (
-                      <li
-                        key={`${reason.code}-${index}`}
-                        className="rounded border border-[color-mix(in_srgb,var(--color-review)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-review)_6%,transparent)] px-3 py-2 text-xs leading-relaxed text-ink-2"
-                      >
-                        <span className="mono mr-2 text-review">{reason.code}</span>
-                        {reason.message}
-                      </li>
-                    ))}
-                  </ul>
+                  <GroupedReviewItems items={decision.reviewItems} context={decisionContext} />
                 </div>
               ) : null}
 
@@ -341,6 +363,289 @@ export function ReleaseDecisionPanel({
         </div>
       )}
     </Panel>
+  );
+}
+
+type DecisionReasonItem = DecisionRecord["reviewItems"][number];
+
+const SEVERITY_CHIP: Record<string, string> = {
+  critical: "chip chip-blocked",
+  high: "chip chip-blocked",
+  medium: "chip chip-review",
+  low: "chip chip-info",
+  informational: "chip",
+};
+
+const TRIAGE_WORD: Record<FindingDecisionRecord["kind"], string> = {
+  resolved: "resolved",
+  dismissed: "dismissed",
+  accepted_risk: "accepted risk",
+};
+
+/** Lookup data that lets a decision row name the finding and its files. */
+export interface DecisionContext {
+  findings: Finding[];
+  files: Array<{ id: string; name: string }>;
+  /** Triage records, any order. */
+  triage: FindingDecisionRecord[];
+}
+
+interface ResolvedFindingRow {
+  reason: DecisionReasonItem;
+  /** Null when the reason's finding id is not in the persisted findings. */
+  finding: Finding | null;
+  findingId: string | null;
+  fileNames: string[];
+  /** Participating file ids that are not in the current file inventory. */
+  unknownFiles: number;
+  latestTriage: FindingDecisionRecord["kind"] | null;
+}
+
+function resolveFindingRow(reason: DecisionReasonItem, ctx: DecisionContext): ResolvedFindingRow {
+  const findingId = reason.refs.findingIds[0] ?? null;
+  const finding = findingId ? (ctx.findings.find((f) => f.id === findingId) ?? null) : null;
+  const nameById = new Map(ctx.files.map((f) => [f.id, f.name]));
+
+  const fileNames: string[] = [];
+  let unknownFiles = 0;
+  if (finding) {
+    // Participating files: the finding's own file, plus every file named in its
+    // evidence (a package-level finding has fileId null and lists its files there).
+    const ids = new Set<string>();
+    if (finding.fileId) ids.add(finding.fileId);
+    for (const e of finding.evidence) ids.add(e.fileId);
+    for (const id of ids) {
+      const name = nameById.get(id) ?? (id === finding.fileId ? finding.fileName : null);
+      if (name) fileNames.push(name);
+      else unknownFiles += 1;
+    }
+    fileNames.sort((a, b) => a.localeCompare(b));
+  }
+
+  const records = findingId
+    ? ctx.triage
+        .filter((t) => t.findingId === findingId)
+        .sort((a, b) => a.decidedAt.localeCompare(b.decidedAt))
+    : [];
+  return {
+    reason,
+    finding,
+    findingId,
+    fileNames,
+    unknownFiles,
+    latestTriage: records.length > 0 ? records[records.length - 1]!.kind : null,
+  };
+}
+
+function shortId(id: string): string {
+  return id.slice(0, 8);
+}
+
+/** Move keyboard focus to a finding's own row (where evidence and triage live). */
+function goToFinding(findingId: string) {
+  const row = document.getElementById(`finding-${findingId}`);
+  if (!row) return;
+  row.scrollIntoView({ block: "center" });
+  row.querySelector<HTMLButtonElement>("button")?.focus();
+}
+
+function FindingReasonRow({
+  row,
+  tone,
+}: {
+  row: ResolvedFindingRow;
+  tone: "review" | "blocked";
+}) {
+  const { reason, finding, findingId, fileNames, unknownFiles, latestTriage } = row;
+  const toneCls =
+    tone === "blocked"
+      ? "border-[color-mix(in_srgb,var(--color-blocked)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-blocked)_6%,transparent)]"
+      : "border-[color-mix(in_srgb,var(--color-review)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-review)_6%,transparent)]";
+  const decided = latestTriage !== null;
+  return (
+    <li
+      className={`rounded border px-3 py-2 text-xs leading-relaxed text-ink-2 ${toneCls} ${decided ? "opacity-80" : ""}`}
+      data-testid="decision-finding-row"
+      data-severity={finding?.severity ?? "unmapped"}
+      data-triaged={decided ? "yes" : "no"}
+    >
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {finding ? (
+          <span className={SEVERITY_CHIP[finding.severity] ?? "chip"}>{finding.severity}</span>
+        ) : (
+          <span className="chip">unmapped</span>
+        )}
+        {decided ? (
+          <span className="chip" title="A triage decision is recorded. Re-evaluate to apply it to the release decision.">
+            decided: {TRIAGE_WORD[latestTriage]} - re-evaluate to apply
+          </span>
+        ) : (
+          <span className="chip chip-review">unresolved</span>
+        )}
+        {finding ? <span className="mono text-ink-3">{finding.ruleId}</span> : null}
+        {findingId && finding ? (
+          <button
+            type="button"
+            className="btn btn-ghost ml-auto"
+            onClick={() => goToFinding(findingId)}
+            aria-label={`Go to finding ${finding.ruleId} to review evidence and triage`}
+          >
+            Go to finding
+          </button>
+        ) : null}
+      </div>
+      {finding ? (
+        <>
+          <p className="mt-1 text-sm font-560 text-ink [overflow-wrap:anywhere]">{finding.title}</p>
+          <p className="mt-0.5 break-words">
+            <span className="text-ink-3">{finding.fileId ? "File: " : "Package-level, files: "}</span>
+            {fileNames.length > 0 ? (
+              <span className="mono break-all text-ink-2">{fileNames.join(", ")}</span>
+            ) : (
+              <span className="italic text-ink-3">no file names available</span>
+            )}
+            {unknownFiles > 0 ? (
+              <span className="text-ink-3"> (+{unknownFiles} not in the current file list)</span>
+            ) : null}
+          </p>
+          <p className="mt-0.5 max-w-[85ch] text-ink-3 [overflow-wrap:anywhere]">{finding.explanation}</p>
+          {finding.limitation ? (
+            <p className="mt-0.5 italic text-ink-3 [overflow-wrap:anywhere]">limitation: {finding.limitation}</p>
+          ) : null}
+        </>
+      ) : (
+        <p className="mt-1 [overflow-wrap:anywhere]">{reason.message}</p>
+      )}
+      <p className="mono mt-1 text-ink-3">
+        {reason.code}
+        {findingId ? ` - finding ${shortId(findingId)}` : ""}
+        {!finding && findingId ? " - not found in the persisted findings" : ""}
+      </p>
+    </li>
+  );
+}
+
+/** Severity rank: lower = more severe. Unmapped rows sort after every real severity. */
+function severityRank(row: ResolvedFindingRow): number {
+  if (!row.finding) return SEVERITY_ORDER.length;
+  const i = SEVERITY_ORDER.indexOf(row.finding.severity);
+  return i === -1 ? SEVERITY_ORDER.length : i;
+}
+
+function FindingReasonList({
+  items,
+  context,
+  tone,
+}: {
+  items: DecisionReasonItem[];
+  context: DecisionContext;
+  tone: "review" | "blocked";
+}) {
+  const rows = items.map((r) => resolveFindingRow(r, context));
+  // Severity first, then unresolved before decided, then rule, file, id: stable and predictable.
+  rows.sort(
+    (a, b) =>
+      severityRank(a) - severityRank(b) ||
+      Number(a.latestTriage !== null) - Number(b.latestTriage !== null) ||
+      (a.finding?.ruleId ?? "").localeCompare(b.finding?.ruleId ?? "") ||
+      a.fileNames.join(",").localeCompare(b.fileNames.join(",")) ||
+      (a.findingId ?? "").localeCompare(b.findingId ?? ""),
+  );
+  const buckets = new Map<number, ResolvedFindingRow[]>();
+  for (const row of rows) {
+    const k = severityRank(row);
+    buckets.set(k, [...(buckets.get(k) ?? []), row]);
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {[...buckets.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([rank, group]) => {
+          const label = rank < SEVERITY_ORDER.length ? SEVERITY_ORDER[rank]! : "not mapped to a persisted finding";
+          const open = group.filter((g) => g.latestTriage === null).length;
+          return (
+            <div key={rank} role="group" aria-label={`${label} findings`}>
+              <p className="mb-1 text-2xs font-590 uppercase tracking-[0.09em] text-ink-3">
+                {label} · {group.length}
+                {open !== group.length ? ` (${open} unresolved, ${group.length - open} decided)` : ""}
+              </p>
+              <ul className="flex flex-col gap-1.5">
+                {group.map((row, index) => (
+                  <FindingReasonRow key={`${row.findingId ?? row.reason.code}-${index}`} row={row} tone={tone} />
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
+function GroupedReviewItems({
+  items,
+  context,
+}: {
+  items: DecisionRecord["reviewItems"];
+  context: DecisionContext;
+}) {
+  // Partition: each item lands in exactly one group.
+  const isFinding = (code: string) => code.startsWith("finding_");
+  const isCoverage = (code: string) =>
+    code === "coverage_incomplete" ||
+    code === "incomplete_security_coverage" ||
+    code === "run_failed" ||
+    code === "empty_delivery";
+  const isRequirement = (code: string) => code.startsWith("mandatory_");
+
+  const groupFor = (code: string): string => {
+    if (isFinding(code)) return "findings";
+    if (isCoverage(code)) return "coverage";
+    if (isRequirement(code)) return "requirements";
+    return "other";
+  };
+
+  const groups: Array<{ key: string; label: string }> = [
+    { key: "findings", label: "Findings needing your decision" },
+    { key: "coverage", label: "Inspection gaps needing your decision" },
+    { key: "requirements", label: "Requirements needing your decision" },
+    { key: "other", label: "Other items needing your decision" },
+  ];
+
+  const buckets = new Map<string, DecisionReasonItem[]>();
+  for (const item of items) {
+    const key = groupFor(item.code);
+    buckets.set(key, [...(buckets.get(key) ?? []), item]);
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {groups.map((group) => {
+        const groupItems = buckets.get(group.key) ?? [];
+        if (groupItems.length === 0) return null;
+        return (
+          <div key={group.key}>
+            <p className="mb-1.5 text-2xs font-590 uppercase tracking-[0.09em] text-ink-2">
+              {group.label} · {groupItems.length}
+            </p>
+            {group.key === "findings" ? (
+              <FindingReasonList items={groupItems} context={context} tone="review" />
+            ) : (
+              <ul className="flex flex-col gap-1.5">
+                {groupItems.map((reason, index) => (
+                  <li
+                    key={`${reason.code}-${index}`}
+                    className="rounded border border-[color-mix(in_srgb,var(--color-review)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-review)_6%,transparent)] px-3 py-2 text-xs leading-relaxed text-ink-2"
+                  >
+                    <span className="mono mr-2 text-review">{reason.code}</span>
+                    {reason.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

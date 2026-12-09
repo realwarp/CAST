@@ -36,6 +36,13 @@ const AUDIT_LABELS: Record<string, string> = {
   requirement_waived: "Requirement waived",
   requirement_unverified: "Requirement reset to unverified",
   finding_decision_recorded: "Finding triage recorded",
+  scan_queued: "Inspection queued",
+  scan_started: "Inspection started",
+  scan_completed: "Inspection completed",
+  scan_completed_incomplete: "Inspection completed with gaps",
+  scan_failed: "Inspection failed",
+  package_analysis_recorded: "Package analysis run completed",
+  package_analysis_failed: "Package analysis failed to complete",
   release_decision_recorded: "Release decision recorded",
   release_decision_invalidated: "Release decision superseded",
 };
@@ -50,14 +57,21 @@ export function DeliveryWorkspace() {
 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<Error | null>(null);
-  const permanentDeleteRef = useRef<HTMLButtonElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
 
-  // When the destructive confirm row appears, move keyboard focus to it.
+  // When the confirmation opens, focus the SAFE action. Enter must never delete on the first keypress.
   useEffect(() => {
     if (deleting) {
-      permanentDeleteRef.current?.focus();
+      keepRef.current?.focus();
     }
   }, [deleting]);
+
+  const closeDeleteConfirm = () => {
+    setDeleting(false);
+    // The confirmation unmounts; hand focus back to the control that opened it.
+    requestAnimationFrame(() => deleteTriggerRef.current?.focus());
+  };
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<Error | null>(null);
   /** Bumped on any workspace mutation so the decision panel re-reads freshness. */
@@ -112,7 +126,7 @@ export function DeliveryWorkspace() {
     setDeleteError(null);
     try {
       await api.deleteDelivery(delivery.id);
-      navigate("/deliveries");
+      navigate("/deliveries", { state: { deleted: true } });
     } catch (err) {
       setDeleteError(err instanceof Error ? err : new Error(String(err)));
     }
@@ -186,27 +200,6 @@ export function DeliveryWorkspace() {
           </>
         }
       />
-
-      <div className="mb-6 flex items-center justify-end gap-3">
-        {deleting ? (
-          <div className="flex items-center gap-3" role="status">
-            <span className="text-sm text-ink-2">
-              Delete this delivery, its files, and its history?
-            </span>
-            <button ref={permanentDeleteRef} className="btn btn-danger" onClick={onDelete}>
-              Delete permanently
-            </button>
-            <button className="btn btn-ghost" onClick={() => setDeleting(false)}>
-              Keep
-            </button>
-          </div>
-        ) : (
-          <button className="btn btn-ghost" onClick={() => setDeleting(true)}>
-            Delete delivery
-          </button>
-        )}
-      </div>
-      <ErrorNote error={deleteError} />
 
       <div className="flex flex-col gap-6">
         <BriefPanel
@@ -315,9 +308,57 @@ export function DeliveryWorkspace() {
         <ReleaseDecisionPanel
           deliveryId={delivery.id}
           scanActive={scanStatus === "QUEUED" || scanStatus === "SCANNING"}
+          findings={findings}
+          files={files}
           refreshKey={decisionTick}
           onVerdictChanged={refreshAll}
         />
+
+        <div className="flex items-center justify-end gap-3 border-t border-line pt-3">
+          {deleting ? (
+            <div
+              className="flex flex-wrap items-center justify-end gap-3"
+              role="alertdialog"
+              aria-labelledby="delete-confirm-title"
+              aria-describedby="delete-confirm-desc"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  closeDeleteConfirm();
+                }
+              }}
+            >
+              <span id="delete-confirm-title" className="sr-only">
+                Delete delivery {delivery.name}
+              </span>
+              <span id="delete-confirm-desc" className="text-sm text-ink-2">
+                Delete this delivery, its files, and its history? This cannot be undone.
+              </span>
+              <button ref={keepRef} type="button" className="btn btn-secondary" onClick={closeDeleteConfirm}>
+                Keep delivery
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={onDelete}
+                aria-label={`Delete permanently: ${delivery.name}`}
+              >
+                Delete permanently
+              </button>
+            </div>
+          ) : (
+            <button
+              ref={deleteTriggerRef}
+              type="button"
+              className="btn btn-ghost"
+              aria-label={`Delete delivery: ${delivery.name}`}
+              onClick={() => setDeleting(true)}
+            >
+              Delete delivery
+            </button>
+          )}
+        </div>
+        <ErrorNote error={deleteError} />
       </div>
     </>
   );
@@ -564,8 +605,9 @@ function RequirementsPanel({
       {requirements.length === 0 ? (
         <EmptyState title="Nothing listed yet">
           Add what the delivery must contain — "Brand guidelines deck", "Pricing
-          sheet", "Final logo in vector format". Missing deliverables surface as
-          findings during inspection.
+          sheet", "Final logo in vector format". CAST checks the files against this
+          list during inspection; it can tell you whether a listed deliverable is
+          present, but it never marks a requirement missing or confirmed on its own.
         </EmptyState>
       ) : (
         <ul className="mb-5 flex flex-col divide-y divide-[color-mix(in_srgb,var(--color-line)_55%,transparent)]">

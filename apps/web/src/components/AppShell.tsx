@@ -87,7 +87,7 @@ export function PageHeader({
   return (
     <header className="mb-7 flex items-start justify-between gap-6">
       <div>
-        <h1 className="text-2xl font-700 tracking-[-0.01em] text-ink">{title}</h1>
+        <h1 tabIndex={-1} className="text-2xl font-700 tracking-[-0.01em] text-ink outline-none">{title}</h1>
         {intro ? (
           <p className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-ink-2">{intro}</p>
         ) : null}

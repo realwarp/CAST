@@ -42,7 +42,7 @@ const GROUPS: ReadonlyArray<{
     id: "version",
     title: "Version intelligence",
     blurb:
-      "Whether more than one file claims to be the final version of the same deliverable. CAST never picks a final automatically — content hashes outrank filename wording.",
+      "Whether more than one file claims to be the final version of the same deliverable. CAST never picks a final automatically. Version intelligence is filename-only; content hashes participate only in duplicate detection.",
   },
   {
     id: "consistency",

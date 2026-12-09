@@ -1,6 +1,6 @@
 import type { CheckStatus, Finding, FindingDecisionRecord, ScanRun, ScanRunSummary, ScannedFile, ScanLifecycle } from "@cast/shared";
 import { Severity } from "@cast/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../api";
 import { useAsync } from "../hooks";
 import { CheckStatusChip, EmptyState, ErrorNote, ScanStateChip } from "../components/ui";
@@ -411,6 +411,12 @@ export function FindingRow({
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const latestDecision =
+    decisions.length > 0
+      ? [...decisions].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt))[decisions.length - 1]
+      : null;
 
   const start = (next: FindingDecisionRecord["kind"]) => {
     setError(null);
@@ -432,6 +438,12 @@ export function FindingRow({
       setKind(null);
       setReason("");
       // Keep the subpanel open: the operator sees the decision land in the log.
+      // The form that held focus is gone, so return focus to this row's toggle
+      // and announce the result for screen readers.
+      setAnnouncement(
+        `${TRIAGE_META[decision.kind]?.label ?? decision.kind} decision recorded for ${finding.ruleId}.`,
+      );
+      toggleRef.current?.focus();
     } catch (err) {
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
@@ -440,7 +452,10 @@ export function FindingRow({
   };
 
   return (
-    <li className="flex flex-col gap-1 border-b border-line pb-4 last:border-b-0 last:pb-0">
+    <li
+      id={`finding-${finding.id}`}
+      className="flex flex-col gap-1 border-b border-line pb-4 last:border-b-0 last:pb-0"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className={SEVERITY_CLS[finding.severity] ?? "chip"}>
           {finding.severity}
@@ -452,9 +467,22 @@ export function FindingRow({
         {finding.reviewRequired ? (
           <span className="chip chip-info">needs review</span>
         ) : null}
+        {latestDecision ? (
+          <span
+            className={TRIAGE_META[latestDecision.kind]?.chip ?? "chip"}
+            title={`Latest triage: ${latestDecision.reason}`}
+          >
+            {TRIAGE_META[latestDecision.kind]?.label ?? latestDecision.kind}
+          </span>
+        ) : null}
         <span className="text-xs text-ink-3">{finding.fileName ?? "delivery"}</span>
+        <span role="status" className="sr-only">
+          {announcement}
+        </span>
         <button
+          ref={toggleRef}
           type="button"
+          aria-label={`${open ? "Close" : "Triage…"} ${finding.ruleId}, ${finding.fileName ?? "delivery"}`}
           className="btn btn-ghost ml-auto"
           onClick={() => {
             setOpen((value) => !value);
@@ -467,7 +495,7 @@ export function FindingRow({
         </button>
       </div>
       <p className="text-sm font-560 text-ink">{finding.title}</p>
-      <p className="max-w-[85ch] text-sm leading-relaxed text-ink-2">
+      <p className="max-w-[85ch] text-sm leading-relaxed text-ink-2 [overflow-wrap:anywhere]">
         {finding.explanation}
       </p>
       {finding.evidence.length > 0 && evidenceLayout === "columns" ? (
@@ -485,13 +513,13 @@ export function FindingRow({
                 {evidence.source}
               </p>
               {evidence.locator ? (
-                <p className="mono text-xs text-ink-3" data-testid="evidence-locator">
+                <p className="mono text-xs text-ink-3 [overflow-wrap:anywhere]" data-testid="evidence-locator">
                   {evidence.locator}
                 </p>
               ) : null}
               {evidence.excerpt ? (
                 <p
-                  className="mono mt-1 text-xs leading-relaxed whitespace-pre-wrap text-ink-2"
+                  className="mono mt-1 text-xs leading-relaxed whitespace-pre-wrap text-ink-2 [overflow-wrap:anywhere]"
                   data-testid="evidence-excerpt"
                 >
                   {evidence.excerpt}
@@ -506,7 +534,7 @@ export function FindingRow({
       {finding.evidence.length > 0 && evidenceLayout === "list" ? (
         <ul className="mt-0.5 flex flex-col gap-0.5">
           {finding.evidence.map((evidence, index) => (
-            <li key={`${evidence.locator ?? ""}-${index}`} className="text-xs text-ink-3">
+            <li key={`${evidence.locator ?? ""}-${index}`} className="text-xs text-ink-3 [overflow-wrap:anywhere]">
               <span className="mono">{evidence.source}</span>
               {evidence.locator ? <> · {evidence.locator}</> : null}
               {evidence.excerpt ? (

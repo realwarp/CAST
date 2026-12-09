@@ -1,4 +1,5 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAsync } from "../hooks";
 import { formatTimestamp } from "../format";
@@ -13,6 +14,13 @@ import {
 
 export function Deliveries() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // After a deletion the page the operator was on no longer exists: land on the heading.
+  useEffect(() => {
+    if ((location.state as { deleted?: boolean } | null)?.deleted) {
+      document.querySelector<HTMLElement>("main h1")?.focus();
+    }
+  }, [location.state]);
   const { data: deliveries, loading, error } = useAsync(api.listDeliveries, []);
   const isEmpty = !loading && (!deliveries || deliveries.length === 0);
 
