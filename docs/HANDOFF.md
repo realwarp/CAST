@@ -1,6 +1,8 @@
 # CAST - Handoff
 
-State at HEAD `f7fd075` (2026-12-09), branch `phase4-product-stabilization`. Nothing is pushed or released. No tag exists for this work.
+Written against HEAD `3123ab4` (2026-12-10), branch `phase4-product-stabilization`, 25 commits. The commit that adds this refresh sits on top of it. Nothing is pushed or released. No tag exists for this work. Product code is unchanged since `f7fd075`: the three commits after it (`9a4c09b`, `2c549f1`, `3123ab4`) change only docs and `demo/` (`git diff --stat f7fd075 HEAD` shows no file under `apps/` or `packages/`).
+
+Project status: [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) is an independent check at `2c549f1`. Its verdict is "not finished": 14 of 20 Definition-of-Done items met, 5 partly, 1 not met (section 8 below). The open items are owner decisions (section 6) and accuracy on real documents.
 
 CAST checks a project delivery before it goes out: import files, list what must be there, inspect the files and the package, triage findings, get a release decision, export an inspection record. It is local, single-user, deterministic and has no AI. For use, read [README.md](../README.md). This file is for the next owner.
 
@@ -19,7 +21,7 @@ Dev mode (two processes, watch): `bun run dev` (API 4318, Vite `http://localhost
 **Test**:
 
 ```sh
-bun test             # 724 tests
+bun test             # 724 tests, 50 files (as recorded in FINAL-ACCEPTANCE.md)
 bun run typecheck    # 10 workspaces
 bun run build        # typecheck, then build every workspace
 ```
@@ -32,9 +34,13 @@ Browser journeys are scripts, not part of `bun test`: `apps/web/e2e/full-journey
 
 ## 2. Final verified numbers
 
-Run once on this tree (`git rev-parse --short HEAD` = `f7fd075`; only `docs/PHASE5-PREFLIGHT.md` and `docs/verification-phase2/` untracked, both left alone). Windows, Bun 1.4.4.
+Two runs exist. Neither was repeated for this refresh (docs only, no test run).
 
-`bun test` (last lines):
+**Run A, `f7fd075`** (this file's first version): Windows, Bun 1.4.4, run once. Only `docs/PHASE5-PREFLIGHT.md` and `docs/verification-phase2/` were untracked, both left alone.
+
+**Run B, `2c549f1`** (independent review in [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) section 1), quoted from there: `bun test` 724 pass, 0 fail, 10153 `expect()` calls, 50 files; typecheck: 10 workspaces exit 0; build exit 0 (`index-CBcgGC2_.js` 423.04 kB). The `expect()` count was 10150 in run A. FINAL-ACCEPTANCE notes that the cause was not investigated and no test failed. Tests and files are the same in both runs.
+
+Run A output, `bun test` (last lines):
 
 ```
  724 pass
@@ -43,7 +49,7 @@ Run once on this tree (`git rev-parse --short HEAD` = `f7fd075`; only `docs/PHAS
 Ran 724 tests across 50 files. [37.10s]
 ```
 
-`bun run typecheck`:
+Run A, `bun run typecheck`:
 
 ```
 $ bun run --filter '*' typecheck
@@ -59,7 +65,7 @@ cast-web typecheck: Exited with code 0
 cast-server typecheck: Exited with code 0
 ```
 
-`bun run build` (exit code 0; the typecheck lines it repeats are left out):
+Run A, `bun run build` (exit code 0; the typecheck lines it repeats are left out):
 
 ```
 @cast/synth build: Exited with code 0
@@ -90,7 +96,7 @@ cast-web build: Exited with code 0
 cast-server build: Exited with code 0
 ```
 
-Not re-run for this file: the Chrome journeys (last result: 10 pass, 0 fail, in `POLISH-LOG.md`, at the `f7fd075` code state) and the axe audit (0 violations on 8 routes, in `A11Y-REVIEW.md`, taken before later web edits).
+Not re-run since `f7fd075` (FINAL-ACCEPTANCE section 5, item 4): the Chrome journeys (last result: 10 pass, 0 fail, in `POLISH-LOG.md`, at the `f7fd075` code state) and the axe audit (0 violations on 8 routes, in `A11Y-REVIEW.md`, taken before later web edits). The web code has not changed since `f7fd075`, but the journeys were not run on the final tree.
 
 ## 3. Milestone commits and their verification docs
 
@@ -119,7 +125,10 @@ Oldest first. "Tests only" means the commit carries its own tests and no separat
 | `545c6b6` | 2026-12-09 | Server hardening F5-F10: loopback-only host, frame-ancestors, 400s, over-cap uploads, actor wording | `hardening.test.ts`; findings in `SECURITY-REVIEW.md` |
 | `2336050` | 2026-12-09 | F1-F3: cap PDF stream inflation (32 MiB total), insert findings in one transaction | `pdf-inflate.test.ts`, `findings-batch.test.ts`; findings in `SECURITY-REVIEW.md` |
 | `5f95339` | 2026-12-09 | Final QA journey report and `full-journey.mjs` | `FINAL-QA.md` |
-| `f7fd075` | 2026-12-09 | Web polish D1-D9 from FINAL-QA | `POLISH-LOG.md` |
+| `f7fd075` | 2026-12-09 | Web polish D1-D9 from FINAL-QA (last product-code commit) | `POLISH-LOG.md` |
+| `9a4c09b` | 2026-12-09 | First HANDOFF; corrected ARCHITECTURE, DEVELOPMENT, README | this file |
+| `2c549f1` | 2026-12-10 | Demo video (70 s, 1080p), scripts, README, review | `demo/README.md`, `demo/REVIEW.md` (section 7 here) |
+| `3123ab4` | 2026-12-10 | SECURITY.md section 15 fixed against built code; FINAL-ACCEPTANCE checklist | `FINAL-ACCEPTANCE.md` |
 
 ## 4. Status of earlier review findings
 
@@ -193,17 +202,57 @@ Each needs an owner. None is started.
 4. **Package-intelligence accuracy was never measured on real documents.** Someone must supply a real, labeled sample of deliveries and measure false alarms and misses before any claim about accuracy. Until then, every statement about these 16 checks is about synthetic fixtures.
 5. **Records are unsigned.** The digest detects accidental change only. Signing needs key custody, which a local no-sign-in tool does not have (D32). The owner must decide whether recipients need proof of origin, and if so who holds the key.
 
-## 7. Where the documents disagree
+## 7. Demo video
 
-Corrected in this change (only where the text was wrong):
+File: `demo/cast-demo.mp4` (8.0 MB, 70 s, 1920x1080, 30 fps, H.264, no audio). Scene table and commands: [demo/README.md](../demo/README.md). Independent review: [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) section 2. Author's own review: `demo/REVIEW.md`.
+
+**What it shows:** the real CAST web components (`apps/web/src`, unmodified) as 3D scenes made with Flute (`@webprodigies/flute` 0.1.2, MIT, local, no account). Scenes: overview, a Contoso Ltd vs Northwind Traders cross-file contradiction with both cited values, findings, release state (NEEDS REVIEW), the record export panel, the exported record as HTML, `verify.mjs` output (exit 0), end card.
+
+**How it was made** (all local, nothing uploaded): a scratch CAST server on port 4390 with its own data folder; `demo/seed.mjs` creates two synthetic deliveries (`@cast/synth` scenarios `client-mismatch` and `consistent`); `demo/record.mjs` records the reviewer decision and exports the record; a Flute host in `demo/flute-host` (outside product source) renders one clip per scene with Playwright Chromium; `demo/compose.ps1` adds captions and joins the clips with ffmpeg 8.1.2. Commands are in `demo/README.md`. `node_modules`, scratch data and renders are git-ignored.
+
+**Disclosures** (from `demo/README.md` and FINAL-ACCEPTANCE section 2):
+
+- The reviewer decision and the record export were made through the HTTP API, not by mouse clicks. The video shows the results in the real UI.
+- The verify scene is a styled panel holding real captured output, not a live terminal.
+- Pages are clipped, scaled and slid. No content was changed.
+- All data is synthetic. The video says so on the title and end cards.
+- No READY state is shown. One finding is left open on purpose. READY appears only in the end card, as a snapshot and never a guarantee.
+- Known cosmetic defects, not re-rendered: bottom crop on three scenes, an empty dark lower half in the record-panel scene, small text (about 12 to 14 px) and fast captions, an under-filled verify scene. The UI says "Resolved by user" and the record says "by demo reviewer"; the video does not explain this.
+- `demo/README.md` says the first `seed.mjs` run stopped at a removed `/findings` call, and `scratch/seed.json` was written by hand that time. Run `seed.mjs` only on an empty scratch folder.
+- Checked on 14 sampled frames only. Not checked in other players or on other displays.
+- The demo does not show accuracy on real documents (owner decision 4).
+
+## 8. FINAL-ACCEPTANCE and Definition of Done
+
+[FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) was written at `2c549f1` by a reviewer who did not make the video or the code. This file does not change it. Result: **14 met, 5 partly, 1 not met.**
+
+| Verdict | Items |
+|---|---|
+| Met (14) | 1, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18 |
+| Partly (5) | 2 (inspection reliability on real files), 3 (package-intelligence accuracy), 11 (Chrome only, not re-run at HEAD), 12 (accessibility gaps), 19 (limitations: untested items, stale notes) |
+| Not met (1) | 20 (final handoff) |
+
+**Item 20 status.** FINAL-ACCEPTANCE marked it not met because this file named HEAD `f7fd075`, section 7 was wrong, and there was no demo or acceptance mention. This refresh addresses those reasons: header and milestone table go to `3123ab4`, the demo is in section 7, the acceptance result is in this section, and the old section 7 is now section 9. It has not been re-judged. FINAL-ACCEPTANCE still reads "not met" until a reviewer other than the author of this change checks it. The author does not claim it as met.
+
+Open items from FINAL-ACCEPTANCE section 5:
+
+1. Real-document accuracy (items 2, 3): open. Needs a labelled real sample from the owner.
+2. Owner decisions (section 6 here): open.
+3. This file: refreshed, awaiting re-check. `PHASE5-VERIFICATION.md` section 7 still describes the delete gap as open; `deleteDelivery` was fixed in `d48051e`. Not changed here.
+4. Chrome journeys and axe not re-run on the final tree: open.
+
+## 9. Where the documents disagree
+
+Corrected in `9a4c09b` (only where the text was wrong):
 
 - `docs/ARCHITECTURE.md`: restored `release_exports`, `apps/server/src/release-export.ts`, `export-routes.ts` and `release_export_created`, where a stray control character had eaten the first letter; said that the AI layer (sections 2 and 5) is design only and not built; removed the claim that an external AI provider can be configured; the delete route now says audit rows go too; non-`/api` GET serves the web app only when `CAST_WEB_DIR` is set; added the Host/Origin and JSON rules; completed the audit event list; fixed the stage table (missing Phase 5 cells).
 - `docs/DEVELOPMENT.md`: test count 712/47 files to 724/50; "nine workspaces" to ten; added `release-record` and `scripts` to the layout; removed "`reports` not yet present" and the AI input mention; `CAST_HOST` row; named the two e2e scripts; said that lint is not configured.
 - `README.md`: raw ZIP is not parsed (only inside Office files); a delivery with an uninspected file cannot be READY; the loopback rule applies to every start mode, not only `bun run start`.
 
-Left as is, and why:
+Corrected in `3123ab4`: `docs/SECURITY.md` section 15 (Host/Origin applies to every `/api` request; delete now removes child rows). The rest of SECURITY.md was not re-checked line by line.
 
-- `docs/SECURITY.md` section 15 still says the Host/Origin check covers the export routes and lists a "known gap" that deleting a delivery leaves child rows. Both were true before `1d4d0c5` and `d48051e` and are false now. This file was outside the three I was allowed to change. The same goes for `PHASE5-VERIFICATION.md` section 7. Change both when SECURITY.md is next edited.
+Still stale:
+
+- `PHASE5-VERIFICATION.md` section 7 (delete gap, fixed in `d48051e`).
 - Phase records (`PHASE3-*`, `PHASE4-*`, `PHASE4.1-*`, `PHASE5-*`, `GAP-ANALYSIS.md`, `SECURITY-REVIEW.md`) are dated snapshots. Their test counts (for example 573) and statements such as "shell remount deferred" were true on their date. Use section 4 of this file for current status.
 - `GAP-ANALYSIS.md` says `DEVELOPMENT.md` documents `CAST_AI_*` variables. That is no longer so.
-- The SECURITY.md sections other than 15 were not re-checked line by line.
