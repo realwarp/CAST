@@ -74,7 +74,7 @@ export function InspectionPanel({
       </header>
 
       <div className="panel-body flex flex-col gap-4">
-        {scanError ? <div className="error-note" role="alert">{scanError.message}</div> : null}
+        <ErrorNote error={scanError ?? null} onRetry={onScan} />
         {onScanDisabledReason !== null && !scanning ? (
           <p className="hint">{onScanDisabledReason}</p>
         ) : null}
@@ -98,7 +98,8 @@ export function InspectionPanel({
                 {scan.filesInspected} / {scan.filesTotal} file{scan.filesTotal === 1 ? "" : "s"} inspected
               </span>
               <span>
-                {scan.findingsTotal} finding{scan.findingsTotal === 1 ? "" : "s"}
+                {scan.findingsTotal} per-file finding{scan.findingsTotal === 1 ? "" : "s"}
+                <span className="text-ink-3"> (package findings are counted separately below)</span>
               </span>
             </div>
 
@@ -171,7 +172,7 @@ export function InspectionPanel({
                   <ScanStateChip status={run.status} />
                   <span className="mono text-ink-3">{formatTimestamp(run.queuedAt)}</span>
                   <span>
-                    {run.filesInspected}/{run.filesTotal} files · {run.findingsTotal} findings
+                    {run.filesInspected}/{run.filesTotal} files · {run.findingsTotal} per-file findings
                   </span>
                   {run.complete ? (
                     <span className="chip chip-ready">complete coverage</span>
@@ -204,9 +205,13 @@ function CoverageVerdict({ run }: { run: ScanRun }) {
         {run.unverifiedSecurityFiles} of {run.filesTotal} file
         {run.filesTotal === 1 ? "" : "s"} could not be fully verified. This is not
         a clean inspection:{" "}
-        {run.filesPartial > 0 ? `${run.filesPartial} inspected with gaps · ` : ""}
-        {run.filesUnsupported > 0 ? `${run.filesUnsupported} not claimable by any inspector · ` : ""}
-        {run.filesFailed > 0 ? `${run.filesFailed} inspection error(s)` : ""}
+        {[
+          run.filesPartial > 0 ? `${run.filesPartial} inspected with gaps` : "",
+          run.filesUnsupported > 0 ? `${run.filesUnsupported} not claimable by any inspector` : "",
+          run.filesFailed > 0 ? `${run.filesFailed} inspection error(s)` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </div>
     );
   }
@@ -254,7 +259,7 @@ function FileRow({ file }: { file: ScannedFile }) {
           ) : (
             <span className="mono text-ink-2">
               {passed} passed · {findings} findings
-              {unsupported ? ` · ${unsupported} unsupported` : ""}
+              {unsupported ? ` · ${unsupported} not run` : ""}
               {skipped ? ` · ${skipped} skipped` : ""}
               {failed ? ` · ${failed} failed` : ""}
             </span>
@@ -472,7 +477,7 @@ export function FindingRow({
             className={TRIAGE_META[latestDecision.kind]?.chip ?? "chip"}
             title={`Latest triage: ${latestDecision.reason}`}
           >
-            {TRIAGE_META[latestDecision.kind]?.label ?? latestDecision.kind}
+            Decided: {TRIAGE_META[latestDecision.kind]?.label ?? latestDecision.kind}
           </span>
         ) : null}
         <span className="text-xs text-ink-3">{finding.fileName ?? "delivery"}</span>
@@ -495,6 +500,16 @@ export function FindingRow({
         </button>
       </div>
       <p className="text-sm font-560 text-ink">{finding.title}</p>
+      {latestDecision ? (
+        <p className="max-w-[85ch] border-l-2 border-accent pl-2 text-xs leading-relaxed text-ink-2 [overflow-wrap:anywhere]">
+          <span className="font-560 text-ink">
+            {TRIAGE_META[latestDecision.kind]?.label ?? latestDecision.kind}
+          </span>{" "}
+          by {latestDecision.actor} · {formatTimestamp(latestDecision.decidedAt)}: “
+          {latestDecision.reason}” Use Triage to see the log or change it. Re-evaluate the
+          delivery to apply it.
+        </p>
+      ) : null}
       <p className="max-w-[85ch] text-sm leading-relaxed text-ink-2 [overflow-wrap:anywhere]">
         {finding.explanation}
       </p>

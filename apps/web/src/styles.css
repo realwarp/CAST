@@ -243,6 +243,12 @@
     color: var(--color-review);
     border-color: color-mix(in srgb, var(--color-review) 45%, transparent);
   }
+  /* A check that could not run: neutral and dashed, never red (failed) or green (passed). */
+  .chip-notrun {
+    color: var(--color-ink-2);
+    border-style: dashed;
+    border-color: var(--color-ink-3);
+  }
   .chip-info {
     color: var(--color-info);
     border-color: color-mix(in srgb, var(--color-info) 45%, transparent);

@@ -22,7 +22,7 @@ function attentionRank(d: Delivery): number {
 
 export function Overview() {
   const navigate = useNavigate();
-  const { data: deliveries, loading, error } = useAsync(api.listDeliveries, []);
+  const { data: deliveries, loading, error, reload } = useAsync(api.listDeliveries, []);
   const isEmpty = !loading && (!deliveries || deliveries.length === 0);
 
   const needingAttention =
@@ -50,7 +50,11 @@ export function Overview() {
         }
       />
 
-      <ErrorNote error={error} />
+      <ErrorNote error={error} onRetry={reload} />
+
+      <p className="hint mb-4 max-w-[75ch]">
+        A verdict is a snapshot of what CAST found at one moment. It is not an approval or a guarantee.
+      </p>
 
       {loading ? (
         <div className="panel">

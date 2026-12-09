@@ -144,3 +144,33 @@ export function createAvailability(input: {
   }
   return { ok: true };
 }
+
+
+/* ------------------------- release reason codes ------------------------- */
+
+const REASON_LABELS: Record<string, string> = {
+  no_inspection: "No inspection yet",
+  inspection_in_progress: "Inspection still running",
+  empty_delivery: "No files delivered",
+  run_failed: "Inspection failed",
+  hard_block_unresolved: "Serious finding still open",
+  hard_block_dismissed: "Serious finding was dismissed, which policy does not allow",
+  exception_not_permitted: "Accepting this risk is not permitted",
+  mandatory_requirement_missing: "Required item is missing",
+  mandatory_requirement_unverified: "Required item not yet verified",
+  mandatory_requirement_needs_review: "Required item needs your review",
+  mandatory_waiver_not_permitted: "This required item cannot be waived",
+  incomplete_security_coverage: "Some files could not be fully checked",
+  coverage_incomplete: "Inspection did not cover everything",
+  unresolved_critical: "Critical finding still open",
+  finding_needs_decision: "Finding needs your decision",
+  ready: "All conditions met",
+};
+
+/** Plain-language label for an engine reason code. Unknown codes read as spaced words. */
+export function reasonLabel(code: string): string {
+  const known = REASON_LABELS[code];
+  if (known) return known;
+  const text = code.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

@@ -1075,6 +1075,14 @@ function RequirementRow({
 
 /* ------------------------------- files ------------------------------- */
 
+/** Detected type each of these extensions must have. shortcut: four common types only, extend when needed. */
+const EXPECTED_MIME: Record<string, string> = {
+  pdf: "application/pdf",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+};
+
 function FilesPanel({
   deliveryId,
   files,
@@ -1135,6 +1143,16 @@ function FilesPanel({
 
   const duplicates = lastUpload?.filter((r) => r.duplicate).length ?? 0;
   const sanitized = lastUpload?.filter((r) => r.nameSanitized).length ?? 0;
+  // Import-time warnings, read only from fields the import response already carries.
+  const importNotices = (lastUpload ?? []).flatMap((r) => {
+    const { name, size, extension, format } = r.file;
+    if (size === 0) return [`${name} is empty (0 bytes). There is nothing in it to inspect.`];
+    const expected = extension ? EXPECTED_MIME[extension] : undefined;
+    if (expected && format !== expected) {
+      return [`${name} ends in .${extension} but its content does not look like one. Inspection will say what it could read.`];
+    }
+    return [];
+  });
 
   return (
     <Panel
@@ -1149,6 +1167,13 @@ function FilesPanel({
           {duplicates > 0 ? ` · ${duplicates} duplicate${duplicates === 1 ? "" : "s"} flagged` : ""}
           {sanitized > 0 ? ` · ${sanitized} unsafe name${sanitized === 1 ? "" : "s"} corrected` : ""}.
         </p>
+      ) : null}
+      {importNotices.length > 0 ? (
+        <ul className="mb-4 flex flex-col gap-1 rounded border border-review/40 bg-review/10 px-3 py-2 text-sm text-ink" role="status" data-testid="import-notices">
+          {importNotices.map((notice) => (
+            <li key={notice}>{notice}</li>
+          ))}
+        </ul>
       ) : null}
 
       {files.length === 0 ? (

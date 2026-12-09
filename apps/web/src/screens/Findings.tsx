@@ -92,7 +92,7 @@ async function loadOutstandingFindings(): Promise<OutstandingGroup[]> {
 }
 
 export function Findings() {
-  const { data, loading, error } = useAsync(loadOutstandingFindings, []);
+  const { data, loading, error, reload } = useAsync(loadOutstandingFindings, []);
 
   if (loading) {
     return (
@@ -111,7 +111,7 @@ export function Findings() {
     return (
       <>
         <PageHeader title="Findings" />
-        <ErrorNote error={error} />
+        <ErrorNote error={error} onRetry={reload} />
         <div className="panel">
           <div className="panel-body">
             <EmptyState title="Couldn't load findings">

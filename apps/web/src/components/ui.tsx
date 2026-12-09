@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
+import { ApiError, SERVER_UNREACHABLE } from "../api";
 import type { Delivery, ReleaseState, StoredFile } from "@cast/shared";
 import {
   CheckStatus,
@@ -44,11 +45,25 @@ export function Panel({
   );
 }
 
-export function ErrorNote({ error }: { error: Error | null }) {
+/**
+ * Error box. When the server cannot be reached it also offers Retry: `onRetry`
+ * when the screen can reload just its own data, otherwise a page reload.
+ */
+export function ErrorNote({ error, onRetry }: { error: Error | null; onRetry?: () => void }) {
   if (!error) return null;
+  const unreachable = error instanceof ApiError && error.code === SERVER_UNREACHABLE;
   return (
-    <div className="error-note" role="alert">
-      {error.message}
+    <div className="error-note flex flex-wrap items-center gap-x-3 gap-y-2" role="alert">
+      <span>{error.message}</span>
+      {unreachable ? (
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={onRetry ?? (() => window.location.reload())}
+        >
+          Retry
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -85,7 +100,7 @@ export function TableSkeleton({ rows = 4 }: { rows?: number }) {
 /* ------------------------- verdicts & states ------------------------- */
 
 const RELEASE_LABEL: Record<ReleaseState, string> = {
-  ready: "Ready to release",
+  ready: "Ready",
   needs_review: "Needs review",
   blocked: "Blocked",
   not_scanned: "Not scanned yet",
@@ -131,7 +146,9 @@ const FILE_STATUS_LABEL: Record<StoredFile["status"], string> = {
 export function FileStatusChip({ status }: { status: StoredFile["status"] }) {
   const cls =
     status === FileStatus.Rejected || status === FileStatus.Unsupported
-      ? "chip chip-blocked"
+      ? status === FileStatus.Unsupported
+        ? "chip chip-notrun"
+        : "chip chip-blocked"
       : status === FileStatus.Inspected
         ? "chip chip-ready"
         : "chip";
@@ -165,7 +182,7 @@ export function ScanStateChip({ status }: { status: ScanLifecycle }) {
 const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
   [CheckStatus.Passed]: "PASSED",
   [CheckStatus.Findings]: "FINDINGS",
-  [CheckStatus.Unsupported]: "UNSUPPORTED",
+  [CheckStatus.Unsupported]: "NOT RUN",
   [CheckStatus.Skipped]: "SKIPPED",
   [CheckStatus.Failed]: "FAILED",
 };
@@ -173,7 +190,7 @@ const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
 const CHECK_STATUS_CLS: Record<CheckStatus, string> = {
   [CheckStatus.Passed]: "chip chip-ready",
   [CheckStatus.Findings]: "chip chip-review",
-  [CheckStatus.Unsupported]: "chip chip-blocked",
+  [CheckStatus.Unsupported]: "chip chip-notrun",
   [CheckStatus.Skipped]: "chip chip-info",
   [CheckStatus.Failed]: "chip chip-blocked",
 };
@@ -181,7 +198,16 @@ const CHECK_STATUS_CLS: Record<CheckStatus, string> = {
 /** One check's execution status. Never rendered as a pass unless it is one. */
 export function CheckStatusChip({ status }: { status: CheckStatus }) {
   return (
-    <span className={CHECK_STATUS_CLS[status]}>{CHECK_STATUS_LABEL[status]}</span>
+    <span
+      className={CHECK_STATUS_CLS[status]}
+      title={
+        status === CheckStatus.Unsupported
+          ? "This check could not run on this file. It is not a pass and not a failure."
+          : undefined
+      }
+    >
+      {CHECK_STATUS_LABEL[status]}
+    </span>
   );
 }
 

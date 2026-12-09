@@ -10,6 +10,7 @@ import {
   recordFilename,
   recordStateChipClass,
   recordStateLabel,
+  reasonLabel,
 } from "./format";
 
 describe("inspection record helpers", () => {
@@ -171,5 +172,13 @@ describe("formatTimestamp", () => {
     const s = formatTimestamp(new Date(0).toISOString());
     expect(s).toContain(", ");
     expect(s).not.toBe("—");
+  });
+});
+
+describe("reasonLabel", () => {
+  test("maps known codes to plain words and spaces unknown ones", () => {
+    expect(reasonLabel("mandatory_requirement_unverified")).toBe("Required item not yet verified");
+    expect(reasonLabel("finding_needs_decision")).toBe("Finding needs your decision");
+    expect(reasonLabel("some_new_code")).toBe("Some new code");
   });
 });

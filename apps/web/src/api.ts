@@ -36,6 +36,22 @@ export class ApiError extends Error {
   }
 }
 
+export const SERVER_UNREACHABLE = "server_unreachable";
+
+/** A fetch that never got an HTTP answer (server stopped, network down) becomes a plain-language error. */
+async function reach(send: () => Promise<Response>): Promise<Response> {
+  try {
+    return await send();
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ApiError(
+      0,
+      SERVER_UNREACHABLE,
+      "CAST cannot reach its server. Is it still running? Start it again, then press Retry.",
+    );
+  }
+}
+
 interface ApiEnvelope {
   error?: { code: string; message: string; details?: unknown };
 }
@@ -45,14 +61,16 @@ async function request<T>(
   init?: RequestInit & { json?: unknown },
 ): Promise<T> {
   const { json, ...rest } = init ?? {};
-  const res = await fetch(path, {
-    ...rest,
-    headers: {
-      ...(json !== undefined ? { "content-type": "application/json" } : {}),
-      ...(rest.headers ?? {}),
-    },
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-  });
+  const res = await reach(() =>
+    fetch(path, {
+      ...rest,
+      headers: {
+        ...(json !== undefined ? { "content-type": "application/json" } : {}),
+        ...(rest.headers ?? {}),
+      },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+    }),
+  );
 
   const text = await res.text();
   let payload: unknown = null;
@@ -186,9 +204,8 @@ export const api = {
     for (const file of files) {
       form.append("files", file, file.webkitRelativePath || file.name);
     }
-    const res = await fetch(
-      `/api/deliveries/${encodeURIComponent(id)}/files`,
-      { method: "POST", body: form },
+    const res = await reach(() =>
+      fetch(`/api/deliveries/${encodeURIComponent(id)}/files`, { method: "POST", body: form }),
     );
     const text = await res.text();
     let payload: unknown = null;

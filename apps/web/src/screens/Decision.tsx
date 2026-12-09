@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, ApiError, type DecisionView } from "../api";
 import { useAsync } from "../hooks";
-import { formatTimestamp } from "../format";
+import { formatTimestamp, reasonLabel } from "../format";
 import { ErrorNote, Panel } from "../components/ui";
 import type { DecisionRecord, Finding, FindingDecisionRecord, ReleaseDecisionStatus } from "@cast/shared";
 import { SEVERITY_ORDER } from "@cast/shared";
@@ -24,7 +24,7 @@ const STATUS_META: Record<
   { label: string; cls: string; intro: string }
 > = {
   ready: {
-    label: "Ready to release",
+    label: "Ready",
     cls: "verdict verdict-ready",
     intro:
       "Every settled requirement and inspection condition this policy demands is met.",
@@ -152,7 +152,7 @@ export function ReleaseDecisionPanel({
         ) : undefined
       }
     >
-      <ErrorNote error={error} />
+      <ErrorNote error={error} onRetry={() => setTick((t) => t + 1)} />
       {loading && !view ? (
         <div className="skeleton h-28" />
       ) : (
@@ -237,7 +237,7 @@ export function ReleaseDecisionPanel({
               </span>
             )}
           </div>
-          {evaluateError ? <ErrorNote error={evaluateError} /> : null}
+          {evaluateError ? <ErrorNote error={evaluateError} onRetry={() => void evaluate()} /> : null}
 
           {decision ? (
             <>
@@ -263,8 +263,9 @@ export function ReleaseDecisionPanel({
                           key={`${reason.code}-${index}`}
                           className="rounded border border-[color-mix(in_srgb,var(--color-blocked)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-blocked)_6%,transparent)] px-3 py-2 text-xs leading-relaxed text-ink-2"
                         >
-                          <span className="mono mr-2 text-blocked">{reason.code}</span>
+                          <span className="mr-2 font-560 text-blocked">{reasonLabel(reason.code)}</span>
                           {reason.message}
+                          <span className="mono ml-2 text-ink-3">{reason.code}</span>
                         </li>
                       ),
                     )}
@@ -516,9 +517,13 @@ function FindingReasonRow({
       ) : (
         <p className="mt-1 [overflow-wrap:anywhere]">{reason.message}</p>
       )}
-      <p className="mono mt-1 text-ink-3">
-        {reason.code}
-        {findingId ? ` - finding ${shortId(findingId)}` : ""}
+      <p className="mt-1 text-ink-3">
+        {reasonLabel(reason.code)}
+        <span className="mono">
+          {" "}
+          ({reason.code}
+          {findingId ? `, finding ${shortId(findingId)}` : ""})
+        </span>
         {!finding && findingId ? " - not found in the persisted findings" : ""}
       </p>
     </li>
@@ -636,8 +641,9 @@ function GroupedReviewItems({
                     key={`${reason.code}-${index}`}
                     className="rounded border border-[color-mix(in_srgb,var(--color-review)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-review)_6%,transparent)] px-3 py-2 text-xs leading-relaxed text-ink-2"
                   >
-                    <span className="mono mr-2 text-review">{reason.code}</span>
+                    <span className="mr-2 font-560 text-review">{reasonLabel(reason.code)}</span>
                     {reason.message}
+                    <span className="mono ml-2 text-ink-3">{reason.code}</span>
                   </li>
                 ))}
               </ul>

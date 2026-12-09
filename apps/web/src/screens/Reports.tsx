@@ -11,7 +11,7 @@ import { RecordsTable } from "./ExportPanel";
  * delivery's workspace. Nothing here is generated or invented.
  */
 export function Reports() {
-  const { data, loading, error } = useAsync(() => api.listExports(), []);
+  const { data, loading, error, reload } = useAsync(() => api.listExports(), []);
   const records = data ?? [];
 
   return (
@@ -22,7 +22,7 @@ export function Reports() {
       />
       <div className="panel">
         <div className="panel-body">
-          <ErrorNote error={error} />
+          <ErrorNote error={error} onRetry={reload} />
           {loading && !data ? (
             <TableSkeleton rows={3} />
           ) : records.length === 0 && !error ? (

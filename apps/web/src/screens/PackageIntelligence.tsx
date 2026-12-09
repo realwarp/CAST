@@ -71,7 +71,7 @@ function statusSummary(checks: readonly PackageCheckResult[]): string {
   for (const status of STATUS_ORDER) {
     const count = checks.filter((check) => check.status === status).length;
     if (count === 0) continue;
-    parts.push(`${count} ${status.toLowerCase()}`);
+    parts.push(`${count} ${status === CheckStatus.Unsupported ? "not run" : status.toLowerCase()}`);
   }
   return parts.join(" · ");
 }
