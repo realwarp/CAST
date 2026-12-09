@@ -24,6 +24,7 @@
  *   does not include /AF associated files or FileAttachment annotations, and
  *   never carries content. Lexical `/EmbeddedFile` counts expose the gap.
  */
+import { constants, inflateSync } from "node:zlib";
 import { type CapabilityDeclaration, type FindingCategory } from "@cast/shared";
 import {
   getDocument,
@@ -343,6 +344,50 @@ interface DocumentActions {
 }
 
 /* ------------------------------------------------------------------ */
+/* Decompression budget                                                */
+/* ------------------------------------------------------------------ */
+
+/** Total bytes all Flate streams of one PDF may expand to before parsing is refused. */
+export const PDF_INFLATE_CAP_BYTES = 32 * 1024 * 1024;
+
+/**
+ * True when the Flate streams found in the raw bytes would expand past the
+ * budget. Each stream is inflated with a hard output limit, so this scan itself
+ * never holds more than the cap. Truncated streams still count what they yield.
+ *
+ * shortcut: only streams whose data is directly `stream ... endstream` Flate
+ * are measured; a stream behind a filter chain (e.g. ASCII85 then Flate) is not.
+ * Upgrade by running pdf.js in a child process with a memory limit.
+ */
+function exceedsInflateBudget(bytes: Uint8Array): boolean {
+  const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let remaining = PDF_INFLATE_CAP_BYTES;
+  let at = 0;
+  for (;;) {
+    const keyword = buf.indexOf("stream", at, "latin1");
+    if (keyword < 0) return false;
+    at = keyword + 6;
+    if (keyword >= 3 && buf.toString("latin1", keyword - 3, keyword) === "end") continue;
+    let start = at;
+    if (buf[start] === 0x0d) start += 1;
+    if (buf[start] === 0x0a) start += 1;
+    let end = buf.indexOf("endstream", start, "latin1");
+    if (end < 0) end = buf.length;
+    try {
+      remaining -= inflateSync(buf.subarray(start, end), {
+        maxOutputLength: remaining + 1,
+        finishFlush: constants.Z_SYNC_FLUSH,
+      }).length;
+    } catch (error) {
+      if ((error as { code?: string }).code === "ERR_BUFFER_TOO_LARGE") return true;
+      continue; // not Flate data, or damaged: pdf.js reports that itself
+    }
+    if (remaining < 0) return true;
+    at = end;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Inspector                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -374,6 +419,11 @@ class PdfInspector implements Inspector {
 
     if (lexical.headerOffset < 0) {
       this.recordNotPdf(recorder, text, file);
+      return recorder.finish();
+    }
+
+    if (exceedsInflateBudget(bytes)) {
+      this.recordInflateLimit(recorder, text, lexical);
       return recorder.finish();
     }
 
@@ -425,6 +475,27 @@ class PdfInspector implements Inspector {
       recorder.unsupported(capability, "file is not a PDF; this check cannot run");
     }
     recorder.unsupported(CAP.structure, "file is not a PDF; no PDF structure to validate");
+  }
+
+  private recordInflateLimit(recorder: InspectionRecorder, text: string, lexical: LexicalReport): void {
+    const mb = PDF_INFLATE_CAP_BYTES / (1024 * 1024);
+    recorder.failed(CAP.parse, `compressed streams expand past the ${mb} MB limit; the document was not parsed`);
+    recorder.recordFinding({
+      capability: CAP.parse,
+      ruleId: PDF_RULES.parseInvalid,
+      category: "format",
+      severity: "medium",
+      title: "PDF was not fully inspected: compressed data is too large",
+      explanation: `The compressed streams in this PDF expand to more than ${mb} MB. To protect the engine, the content was not opened. Only the raw-byte structure checks ran.`,
+      evidence: [{ locator: "whole file", excerpt: text.slice(0, 64), source: LEXICAL_SOURCE }],
+      recommendedAction: "Review this file by other means, or obtain a smaller copy, before releasing the delivery.",
+      reviewRequired: true,
+      limitation: `not fully inspected: decompressed size exceeds the ${mb} MB limit`,
+    });
+    this.inspectStructure(recorder, text, lexical, { docLoaded: false });
+    for (const capability of PARSER_DEPENDENT) {
+      recorder.unsupported(capability, "decompression limit reached; content is not inspectable");
+    }
   }
 
   private recordLoadFailure(

@@ -1328,40 +1328,48 @@ export class DeliveryRepository {
   ): Finding[] {
     const out: Finding[] = [];
     const ts = nowIso();
-    for (const f of findings) {
-      const id = randomUUID();
-      this.db.run(
-        `INSERT INTO findings (id, delivery_id, rule_id, file_id, file_name, category,
-          severity, confidence, title, explanation, evidence, recommended_action,
-          review_required, kind, status, limitation, created_at, updated_at, run_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`,
-        [
+    // One transaction: one disk sync instead of one per row, and all-or-nothing.
+    this.db.exec("BEGIN");
+    try {
+      for (const f of findings) {
+        const id = randomUUID();
+        this.db.run(
+          `INSERT INTO findings (id, delivery_id, rule_id, file_id, file_name, category,
+            severity, confidence, title, explanation, evidence, recommended_action,
+            review_required, kind, status, limitation, created_at, updated_at, run_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`,
+          [
+            id,
+            deliveryId,
+            f.ruleId,
+            f.fileId,
+            f.fileName,
+            f.category,
+            f.severity,
+            f.confidence,
+            f.title,
+            f.explanation,
+            JSON.stringify(f.evidence),
+            f.recommendedAction,
+            f.reviewRequired ? 1 : 0,
+            f.kind,
+            f.limitation,
+            ts,
+            ts,
+            runId,
+          ],
+        );
+        out.push({
+          ...f,
           id,
-          deliveryId,
-          f.ruleId,
-          f.fileId,
-          f.fileName,
-          f.category,
-          f.severity,
-          f.confidence,
-          f.title,
-          f.explanation,
-          JSON.stringify(f.evidence),
-          f.recommendedAction,
-          f.reviewRequired ? 1 : 0,
-          f.kind,
-          f.limitation,
-          ts,
-          ts,
+          status: "open",
           runId,
-        ],
-      );
-      out.push({
-        ...f,
-        id,
-        status: "open",
-        runId,
-      });
+        });
+      }
+    this.db.exec("COMMIT");
+    } catch (e) {
+      this.db.exec("ROLLBACK");
+      throw e;
     }
     return out;
   }
