@@ -20,6 +20,7 @@ import {
 import { FindingsPanel, InspectionPanel } from "./Inspection";
 import { PackageIntelligencePanel } from "./PackageIntelligence";
 import { ReleaseDecisionPanel } from "./Decision";
+import { ExportPanel } from "./ExportPanel";
 
 const AUDIT_LABELS: Record<string, string> = {
   delivery_created: "Delivery created",
@@ -45,6 +46,7 @@ const AUDIT_LABELS: Record<string, string> = {
   package_analysis_failed: "Package analysis failed to complete",
   release_decision_recorded: "Release decision recorded",
   release_decision_invalidated: "Release decision superseded",
+  release_export_created: "Inspection record created",
 };
 
 export function DeliveryWorkspace() {
@@ -312,6 +314,12 @@ export function DeliveryWorkspace() {
           files={files}
           refreshKey={decisionTick}
           onVerdictChanged={refreshAll}
+        />
+
+        <ExportPanel
+          deliveryId={delivery.id}
+          scanActive={scanStatus === "QUEUED" || scanStatus === "SCANNING"}
+          refreshKey={decisionTick}
         />
 
         <div className="flex items-center justify-end gap-3 border-t border-line pt-3">

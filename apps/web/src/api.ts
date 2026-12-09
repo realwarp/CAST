@@ -4,6 +4,7 @@ import type {
   Finding,
   FindingDecisionKind,
   FindingDecisionRecord,
+  ExportSummary,
   Requirement,
   RequirementInput,
   ScanRun,
@@ -285,6 +286,30 @@ export const api = {
       `/api/findings/${encodeURIComponent(findingId)}/decision`,
       { method: "PATCH", json: body },
     ).then((r) => r.decision),
+
+  /* ------------------- inspection records (Phase 5) -------------------- */
+
+  /** Create a record from the latest decision. Full detail needs acknowledgement. */
+  createExport: (
+    deliveryId: string,
+    body: { evidenceDetail: "masked" | "full"; acknowledgeSensitive?: boolean },
+  ) =>
+    request<{ export: ExportSummary }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/exports`,
+      { method: "POST", json: body },
+    ).then((r) => r.export),
+
+  listDeliveryExports: (deliveryId: string) =>
+    request<{ exports: ExportSummary[] }>(
+      `/api/deliveries/${encodeURIComponent(deliveryId)}/exports`,
+    ).then((r) => r.exports),
+
+  listExports: () =>
+    request<{ exports: ExportSummary[] }>("/api/exports").then((r) => r.exports),
+
+  /** Same-origin download URL; used as a plain link, not fetched here. */
+  exportDownloadUrl: (exportId: string, format: "json" | "html") =>
+    `/api/exports/${encodeURIComponent(exportId)}/${format === "json" ? "manifest.json" : "report.html"}`,
 
   /* ----------------- requirement verification (Phase 3) ---------------- */
 

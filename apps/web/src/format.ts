@@ -69,3 +69,78 @@ export function formatMime(mime: string | null): string {
   if (!mime) return "unknown";
   return MIME_LABELS[mime] ?? (mime.split("/").pop() ?? mime).toUpperCase();
 }
+
+/* ------------------------- inspection records ------------------------- */
+
+/** State as plain text. NEEDS REVIEW and BLOCKED never read as a pass. */
+export function recordStateLabel(status: string): string {
+  if (status === "ready") return "READY";
+  if (status === "needs_review") return "NEEDS REVIEW";
+  if (status === "blocked") return "BLOCKED";
+  return status.toUpperCase().replace(/_/g, " ");
+}
+
+/** Chip class for a record state. Only READY gets the ready styling. */
+export function recordStateChipClass(status: string): string {
+  if (status === "ready") return "chip chip-ready";
+  if (status === "blocked") return "chip chip-blocked";
+  return "chip chip-review";
+}
+
+export function recordDetailLabel(detail: string): string {
+  return detail === "full" ? "Full" : "Masked";
+}
+
+/** Wording from spec 2.4. Never "valid", "approved" or "certified". */
+export function currentnessLabel(currentness: string): string {
+  if (currentness === "matches_current") return "Matches the delivery as it is now";
+  if (currentness === "superseded") return "Delivery has changed since this record";
+  if (currentness === "delivery_removed") return "Delivery no longer exists";
+  return "Unknown";
+}
+
+/**
+ * Download file name. Mirrors `exportFilename` in apps/server/src/export-routes.ts,
+ * which is the name the server actually sends: cast-inspection-record-<slug>-r<seq>-<status>.<ext>
+ */
+export function recordFilename(
+  deliveryName: string,
+  seq: number,
+  status: string,
+  ext: "json" | "html",
+): string {
+  const slug =
+    deliveryName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40)
+      .replace(/-+$/g, "") || "delivery";
+  return `cast-inspection-record-${slug}-r${seq}-${status.replace(/_/g, "-")}.${ext}`;
+}
+
+export type CreateAvailability = { ok: true } | { ok: false; reason: string };
+
+/** Why a record can or cannot be created now. Mirrors spec 2.1 rows 2 to 5. */
+export function createAvailability(input: {
+  scanActive: boolean;
+  decisionStatus: string | null;
+  current: boolean;
+}): CreateAvailability {
+  if (input.scanActive) {
+    return { ok: false, reason: "An inspection is running. Wait for it to finish." };
+  }
+  if (input.decisionStatus === null) {
+    return { ok: false, reason: "No decision has been recorded. Evaluate this delivery first." };
+  }
+  if (input.decisionStatus === "not_evaluated") {
+    return { ok: false, reason: "The latest decision has no verdict, so there is nothing to record." };
+  }
+  if (!input.current) {
+    return {
+      ok: false,
+      reason: "The delivery changed after the last decision. Evaluate again.",
+    };
+  }
+  return { ok: true };
+}

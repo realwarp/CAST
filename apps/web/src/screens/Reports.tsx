@@ -1,32 +1,40 @@
 import { Link } from "react-router-dom";
+import { api } from "../api";
+import { useAsync } from "../hooks";
 import { PageHeader } from "../components/AppShell";
-import { EmptyState } from "../components/ui";
+import { EmptyState, ErrorNote, TableSkeleton } from "../components/ui";
+import { RecordsTable } from "./ExportPanel";
 
 /**
- * Reports screen.
- *
- * Honest state: no report generation exists yet. This screen does not fabricate
- * records, download buttons, or export history. Phase 5 will add exports; until
- * then the per-delivery record lives on the delivery workspace.
+ * Reports screen: every inspection record CAST holds, newest first, including
+ * records whose delivery has since been deleted. Records are created from a
+ * delivery's workspace. Nothing here is generated or invented.
  */
 export function Reports() {
+  const { data, loading, error } = useAsync(() => api.listExports(), []);
+  const records = data ?? [];
+
   return (
     <>
       <PageHeader
         title="Reports"
-        intro="Not available yet. CAST currently keeps its record on each delivery's workspace — file inventory, findings, your triage decisions and the release verdict are shown there."
+        intro="Inspection records created from delivery workspaces. A record is a snapshot of what CAST found at one moment. It is not an approval."
       />
       <div className="panel">
         <div className="panel-body">
-          <EmptyState title="No reports yet">
-            Exportable reports (a manifest, structured JSON, or printable HTML
-            record) are planned but not built. Until then, open a delivery to see
-            everything CAST verified — including its limitations — and use the
-            audit history for a record of what happened.{" "}
-            <Link to="/deliveries" className="text-ink hover:text-accent">
-              Go to deliveries
-            </Link>
-          </EmptyState>
+          <ErrorNote error={error} />
+          {loading && !data ? (
+            <TableSkeleton rows={3} />
+          ) : records.length === 0 && !error ? (
+            <EmptyState title="No records yet">
+              Open a delivery, evaluate it, then use Create record in its Release record section.{" "}
+              <Link to="/deliveries" className="text-ink hover:text-accent">
+                Go to deliveries
+              </Link>
+            </EmptyState>
+          ) : (
+            <RecordsTable records={records} caption="All records" showDelivery />
+          )}
         </div>
       </div>
     </>

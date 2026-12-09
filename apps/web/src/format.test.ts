@@ -5,7 +5,58 @@ import {
   formatMime,
   formatTimestamp,
   shortHash,
+  createAvailability,
+  currentnessLabel,
+  recordFilename,
+  recordStateChipClass,
+  recordStateLabel,
 } from "./format";
+
+describe("inspection record helpers", () => {
+  test("state wording is text and NEEDS REVIEW never gets ready styling", () => {
+    expect(recordStateLabel("ready")).toBe("READY");
+    expect(recordStateLabel("needs_review")).toBe("NEEDS REVIEW");
+    expect(recordStateLabel("blocked")).toBe("BLOCKED");
+    expect(recordStateChipClass("ready")).toContain("chip-ready");
+    expect(recordStateChipClass("needs_review")).not.toContain("chip-ready");
+    expect(recordStateChipClass("blocked")).not.toContain("chip-ready");
+  });
+
+  test("currentness wording avoids valid/approved/certified", () => {
+    const all = ["matches_current", "superseded", "delivery_removed"].map(currentnessLabel);
+    expect(all[0]).toBe("Matches the delivery as it is now");
+    expect(all[1]).toBe("Delivery has changed since this record");
+    expect(all[2]).toBe("Delivery no longer exists");
+    expect(all.join(" ")).not.toMatch(/valid|approved|certified/i);
+  });
+
+  test("filename matches the server pattern", () => {
+    expect(recordFilename("Aurora Website Launch", 2, "needs_review", "json")).toBe(
+      "cast-inspection-record-aurora-website-launch-r2-needs-review.json",
+    );
+    expect(recordFilename("!!!", 1, "ready", "html")).toBe(
+      "cast-inspection-record-delivery-r1-ready.html",
+    );
+    const long = recordFilename("a".repeat(60), 1, "blocked", "json");
+    expect(long).toBe(`cast-inspection-record-${"a".repeat(40)}-r1-blocked.json`);
+  });
+
+  test("createAvailability gives the first matching reason", () => {
+    expect(createAvailability({ scanActive: true, decisionStatus: null, current: false })).toEqual({
+      ok: false,
+      reason: "An inspection is running. Wait for it to finish.",
+    });
+    expect(createAvailability({ scanActive: false, decisionStatus: null, current: false }).ok).toBe(false);
+    expect(
+      createAvailability({ scanActive: false, decisionStatus: "not_evaluated", current: true }).ok,
+    ).toBe(false);
+    const stale = createAvailability({ scanActive: false, decisionStatus: "ready", current: false });
+    expect(stale.ok === false && stale.reason).toContain("changed");
+    expect(createAvailability({ scanActive: false, decisionStatus: "blocked", current: true })).toEqual({
+      ok: true,
+    });
+  });
+});
 
 describe("formatMime", () => {
   test("labels every MIME the server detector can emit", () => {
