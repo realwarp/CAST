@@ -166,12 +166,27 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 
 ### 15. Exports
 
-Applies to the release record built by `packages/release-record` (format:
-`RELEASE_RECORD.md`). Persistence and HTTP delivery belong to the server work and are
-specified in `PHASE5-RELEASE-RECORD-SPEC.md` section 12; this section states only what
-the record package does.
+Applies to inspection records: built by `packages/release-record` (format:
+`RELEASE_RECORD.md`), stored by `packages/core/src/release-exports.ts` and served by
+`apps/server/src/export-routes.ts`.
 
-- A record is a snapshot of persisted evidence. The builder takes the verdict from the
+- The export routes check `Host` and `Origin` (loopback names or the configured host
+  only; otherwise 403), so a web page on another origin or a DNS-rebinding name cannot
+  create or read records.
+- Records are stored append-only: triggers abort `UPDATE` and `DELETE` on `release_exports`.
+  There is no delete route in v1. Records survive deletion of their delivery (no foreign key).
+  This is a local file; anyone with file access can still edit the database.
+- Downloads are sent as `attachment` with `nosniff`, `no-store` and a CSP. The file name
+  is built from a slug of `[a-z0-9-]` (max 40 characters); no path comes from the client.
+  The server recomputes the digest before sending and refuses with 500 `export_corrupt`
+  on a mismatch.
+- Limits: 16 MiB per record, 50 per delivery. A `full` record needs an explicit
+  acknowledgement in the request (`acknowledgeSensitive: true`).
+- Creating a record is audited (`release_export_created`). Downloads are not audited.
+- Known gap, not caused by exports: deleting a delivery leaves its child rows
+  (`files`, `findings`, `decision_records`, `audit_events` and others) in the database
+  because SQLite foreign keys are off (`PRAGMA foreign_keys` reads 0). See
+  `PHASE5-VERIFICATION.md`.- A record is a snapshot of persisted evidence. The builder takes the verdict from the
   stored decision and refuses a `not_evaluated` decision. Eligibility refuses a stale
   decision and a running scan. Nothing in a record can set or change a verdict.
 - Every record states it is not a certification. NEEDS REVIEW and BLOCKED records carry

@@ -173,6 +173,8 @@ file list with SHA-256 hashes, applied rules, finding summaries, unresolved limi
 user decisions, and final release state — including an explicit statement that a passing
 scan is not a guarantee.
 
+**As built (Phase 5):** an *inspection record*, not a release approval. packages/release-record (pure) builds a canonical JSON manifest with a SHA-256 digest and a static HTML report; packages/release-record/verify.mjs lets a recipient check it with Node alone. The server stores each record in the append-only elease_exports table (packages/core/src/release-exports.ts, pps/server/src/release-export.ts, xport-routes.ts). The default detail level is masked. Records are unsigned and detect accidental change only. Format: RELEASE_RECORD.md; security notes: SECURITY.md section 15; evidence: PHASE5-VERIFICATION.md.
+
 ## 8. Data flow
 
 ```
@@ -242,6 +244,11 @@ envelope `{ "error": { "code", "message" } }`:
 | PATCH | `/api/requirements/:id` | Edit a requirement (ownership-checked) |
 | DELETE | `/api/requirements/:id` | Remove a requirement |
 | GET | `/api/deliveries/:id/audit` | Audit trail for the delivery |
+| POST | `/api/deliveries/:id/exports` | Create an inspection record { evidenceDetail: masked or full, acknowledgeSensitive?, actor? } -> 201 { export }; refused with 409/422 when there is no current evaluated decision or a scan is running; audited as elease_export_created |
+| GET | `/api/deliveries/:id/exports` | Records for one delivery, newest first, with currentness |
+| GET | `/api/exports` | All records, including those of deleted deliveries |
+| GET | `/api/exports/:exportId/manifest.json` | Download the manifest (attachment; digest re-checked before sending) |
+| GET | `/api/exports/:exportId/report.html` | Download the HTML report |
 | POST | `/api/deliveries/:id/scans` | Queue a deterministic scan run → `202` (`409` if one is in progress, `400` if there is nothing to inspect) |
 | GET | `/api/deliveries/:id/scans` | `{ scanStatus, runs }` — run history, newest first |
 | GET | `/api/deliveries/:id/scans/:runId` | `{ run }` — full run with per-file results and check statuses (`404` for missing/foreign ids) |
@@ -325,20 +332,19 @@ AI-derived claims:
   their `run_id` forever; decisions carry over re-inspections by content
   fingerprint, including package findings (null file, null hash, sorted evidence).
 
-Still absent: contextual intelligence (AI) and the RELEASE stage (manifest/report
-export generator). The web app renders nothing for those that pretends it exists.
+Still absent: contextual intelligence (AI). The RELEASE stage is built as inspection records (section 7). The web app renders nothing for the AI layer that pretends it exists.
 
 ---
 
 What arrived where:
 
-| Stage | M1 | Phase 2 | Phase 3 | Phase 4 |
-|---|---|---|---|---|
+| Stage | M1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 |
+|---|---|---|---|---|---|
 | CREATE / IMPORT | done | done | done | done |
 | INSPECT (deterministic) | stubs | **built** — this document and `INSPECTION_RULES.md` | **built** — plus pipeline-level restricted-term scan | **built** — plus deterministic package-level analysis (`PACKAGE_INTELLIGENCE_RULES.md`) |
 | REVIEW (findings UI) | teaching stub | Inspection panel + findings screen, real data only | **triage** — resolve / dismiss / accept risk; append-only, audited | **package findings** triaged inline, side-by-side multi-file evidence |
 | VERIFY (release engine) | verdict badge from M1 state only | not built | **built** — `packages/release-engine`, policy v1.0.0, decision history, freshness (`RELEASE_POLICY.md`) | unchanged policy; package findings flow through as NEEDS REVIEW |
-| RELEASE (manifest/report) | not built | not built | not built | not built |
+| RELEASE (manifest/report) | not built | not built | not built | not built | **built** - inspection records: packages/release-record, elease_exports table, export routes, workspace section and Reports history (RELEASE_RECORD.md) |
 
 ---
 

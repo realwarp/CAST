@@ -224,15 +224,42 @@ requires the resolved path to stay inside the folder; treats symbolic links as f
 Without Node, hash one file by hand and compare with the inventory:
 `Get-FileHash -Algorithm SHA256 <file>` (PowerShell) or `sha256sum <file>`.
 
-## 9. Scope of this package
+## 9. Scope of this package and what the server adds
 
-`packages/release-record/src` is pure. It stores nothing and serves nothing. The
-following are specified in the Phase 5 spec (section 12) and belong to the server and core
-work, not to this package: persistence in `release_exports`, the HTTP routes, the size cap (16 MiB
-per record, 50 per delivery), the Host and Origin check, `report_sha256`, the audit event
-`release_export_created`, and download headers. This document does not describe their
-behavior until they exist.
+`packages/release-record/src` is pure. It stores nothing and serves nothing. The server
+and core packages add the following (built in Phase 5, tested in `apps/server/src/export.test.ts`
+and `packages/core/src/release-exports.test.ts`):
 
+- **Storage** (`packages/core/src/release-exports.ts`): table `release_exports`, one row per
+  record, with the manifest JSON, the HTML, the digest and `report_sha256` (SHA-256 of the HTML
+  bytes). The store has insert and read methods only. Triggers abort any `UPDATE` or `DELETE`
+  (`release exports cannot be updated` / `cannot be deleted`). There is no foreign key, so
+  deleting a delivery does not delete its records. The sequence number is unique per delivery
+  and is never reused. There is no way to delete a record in v1.
+- **Assembly** (`apps/server/src/release-export.ts`): reads the stored decision, applies
+  eligibility, builds the manifest and HTML, checks the result with `verifyManifest`, then
+  inserts and audits. Limits: 16 MiB per record (`export_too_large`, 413) and 50 records
+  per delivery.
+- **Routes** (`apps/server/src/export-routes.ts`):
+  `POST /api/deliveries/:id/exports` (body `{ evidenceDetail: "masked" | "full", acknowledgeSensitive?, actor? }`;
+  `full` needs `acknowledgeSensitive: true`; unknown keys are refused),
+  `GET /api/deliveries/:id/exports`, `GET /api/exports`,
+  `GET /api/exports/:exportId/manifest.json`, `GET /api/exports/:exportId/report.html`.
+  Every route checks the `Host` and `Origin` headers and answers 403 for anything but a
+  loopback name or the configured host.
+- **Downloads** send `attachment`, `nosniff`, `no-store` and a restrictive CSP. The file name is
+  `cast-inspection-record-<slug>-r<seq>-<status>.json|html`. Before sending, the server
+  recomputes the digest (and the HTML hash for HTML). On a mismatch it answers 500
+  `export_corrupt` and sends no body.
+- **Currentness** is computed on read, never stored: `matches_current`, `superseded`
+  or `delivery_removed`.
+- **Audit**: one event, `release_export_created`, written only while the delivery exists.
+  Detail: `record=<id> r<seq> status=<status> detail=<masked|full> digest=<12 hex>`.
+  Downloads are not audited.
+- **Web**: the "Release record" section of the delivery workspace and the Reports screen
+  (`apps/web/src/screens/ExportPanel.tsx`, `Reports.tsx`).
+
+Verification evidence: `PHASE5-VERIFICATION.md`.
 ## 10. Limits
 
 - No signing. The digest detects accidental change only.
