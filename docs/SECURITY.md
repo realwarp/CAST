@@ -164,6 +164,38 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 - Package analysis never changes requirement state, never selects a final version
   and never modifies a document.
 
+### 15. Exports
+
+Applies to the release record built by `packages/release-record` (format:
+`RELEASE_RECORD.md`). Persistence and HTTP delivery belong to the server work and are
+specified in `PHASE5-RELEASE-RECORD-SPEC.md` section 12; this section states only what
+the record package does.
+
+- A record is a snapshot of persisted evidence. The builder takes the verdict from the
+  stored decision and refuses a `not_evaluated` decision. Eligibility refuses a stale
+  decision and a running scan. Nothing in a record can set or change a verdict.
+- Every record states it is not a certification. NEEDS REVIEW and BLOCKED records carry
+  "NOT A RELEASE APPROVAL" in the banner title.
+- Records are sensitive. A `full` record can hold document excerpts and client terms. A
+  `masked` record sets every free-text field to `null` through an allow-list, but keeps
+  file names and paths, file SHA-256 values, evidence locators, requirement labels,
+  delivery name and recipient, and text typed by the operator (triage, waiver and
+  accepted-risk reasons). The record lists both sets (`masking.applied`,
+  `masking.notApplied`). Review a record before sharing it.
+- Original file bytes, absolute server paths and API keys are never written into a record.
+- The HTML report has no script, no external request and a restrictive CSP meta tag. All
+  data passes through one escape function. Control and bidirectional characters are shown
+  as visible tokens, so a hostile file name cannot reorder text.
+- The manifest carries a SHA-256 digest over canonical JSON (`cast-c14n-1`). It detects
+  accidental change only. It does not prove origin, and anyone who edits a manifest can
+  recompute it. CAST does not sign records.
+- `verify.mjs` hashes files from a recipient's folder. It rejects absolute paths, drive
+  letters, `..` segments and NUL, stays inside the folder, does not follow symbolic links,
+  and strips control characters from its output. A match proves only that bytes equal what
+  the manifest lists.
+- The record package is pure: it does no file or network I/O and imports no database code.
+- Nothing is sent anywhere. The operator moves the files.
+
 ## Limitations (stated honestly)
 
 - **Not a sandbox.** The upload directory and parsers run with the user's OS
@@ -195,6 +227,9 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
   checks that ran found no contradiction among the labeled data they could read. A
   coherent package can still be the wrong package, and package findings at most High
   severity produce NEEDS REVIEW, never a veto.
+- **Records are not signed.** The record digest detects accidental change only; it
+  cannot show who made a record or that it is unmodified. Masked records still contain
+  file names, hashes, locators and operator-typed text.
 - **A passing scan is not a guarantee** of confidentiality or correctness, and a
   READY release decision is not a certification that the delivery is safe, correct
   or compliant. It states only that this policy's conditions were met against this

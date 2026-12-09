@@ -276,3 +276,74 @@ analysis; it is never merged across runs.
 
 **Reason:** A package claim built on half-inspected files would be exactly the kind
 of confident-but-unfounded conclusion CAST exists to prevent.
+
+## D28. A release record is an immutable snapshot built by a pure package
+
+**Decision:** The record is built by `@cast/release-record` (`buildManifest`,
+`renderReportHtml`, `verifyManifest`), which does no I/O and imports neither core nor the
+release engine. The server reads persisted state and passes it in. The builder reads no
+clock or id; the caller supplies them. The same input gives the same bytes. The record
+embeds its own copy of the data, so later changes to the delivery never alter it.
+
+**Reason:** Matches the engine precedent (pure package, server assembles). Bytes that were
+handed out must not change when a renderer or the delivery changes.
+
+## D29. Records state evidence; they never certify
+
+**Decision:** Banner titles are `Inspection record - READY`, `... - NEEDS REVIEW - NOT A
+RELEASE APPROVAL` and `... - BLOCKED - NOT A RELEASE APPROVAL`. Every record carries a fixed
+statement that it is not a certification. NEEDS REVIEW and BLOCKED records are allowed so an
+operator can document why a delivery was held. A `not_evaluated` or stale decision, or a
+running scan, refuses creation. Policy v1.0.0 is unchanged.
+
+**Reason:** CAST states recorded evidence. A record must never read as an approval.
+
+## D30. Staleness is computed at read time, never stored
+
+**Decision:** The manifest has no "stale" member. Whether a record still matches the
+delivery is worked out when records are listed. Creation requires a fresh decision.
+
+**Reason:** A stored artifact cannot change, so a stored stale flag would be wrong.
+
+## D31. Masked is the default mode, and masking is an allow-list
+
+**Decision:** Evidence detail is `masked` or `full`, and the caller must choose. In masked
+mode every free-text field passes through `maskText` or `maskList` and becomes `null`.
+Kept as written: ids, codes, enums, counts, statuses, file names, paths, SHA-256 values,
+evidence locators, requirement labels, delivery name and recipient, and operator-typed
+reasons. The record lists both sets in `masking.applied` and `masking.notApplied`, with a
+warning.
+
+**Reason:** Document-derived values reach many text fields. Dropping whole fields cannot
+miss one the way a string search can. Operator reasons are the accountability core.
+
+## D32. The integrity digest is over canonical JSON and detects accidental change only
+
+**Decision:** `integrity.digest` is SHA-256 of the manifest without `integrity`, in
+canonical form `cast-c14n-1` (compact, keys sorted by UTF-16 code unit, arrays in order).
+It is not the SHA-256 of the file. The canonicalizer throws on `NaN`, `Infinity`, `-0`,
+integers beyond 2^53 and lone surrogates. The verifier rejects duplicate keys. Records are
+not signed.
+
+**Reason:** Whitespace and key order must not change the digest, and bad data must fail
+loudly. Signing needs key custody that a local, no-auth tool does not have.
+
+## D33. Recipients verify with a standalone script
+
+**Decision:** `packages/release-record/verify.mjs` needs only Node 18 and built-in modules,
+imports no CAST code, and checks the digest and, with `--files`, the file inventory. Exit
+codes: 0 good, 1 manifest invalid or digest mismatch, 2 file or input problem. It rejects
+unsafe inventory paths, ignores symbolic links, and cleans control characters in output.
+The HTML shows the commands; the script is not embedded in it.
+
+**Reason:** A recipient has no CAST. A short script with no dependencies is easy to read and trust.
+
+## D34. The HTML report is derived, escaped through one function, and script-free
+
+**Decision:** The HTML is rendered from the manifest, is not covered by the digest, and says
+so. It has no script, link, iframe, object, form or image elements, a restrictive CSP meta
+tag, and a print footer. Every dynamic string passes through `escapeHtml`, which also turns
+control and bidirectional characters into visible tokens. No PDF engine is added.
+
+**Reason:** Document-derived strings are hostile input. One escape path is easy to test.
+Print-to-PDF is enough for this phase.
