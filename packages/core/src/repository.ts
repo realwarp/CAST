@@ -854,8 +854,34 @@ export class DeliveryRepository {
   deleteDelivery(id: string): boolean {
     const before = this.getDelivery(id);
     if (!before) return false;
-    // FK cascade removes files/requirements/findings/scans/audit for this delivery.
-    this.db.run("DELETE FROM deliveries WHERE id = ?", [id]);
+    // PRAGMA foreign_keys is never enabled, so the declared ON DELETE CASCADE does not
+    // run. Delete children explicitly, in one transaction, children first. Audit rows
+    // go too (that is what the declared cascade promised). release_exports is
+    // deliberately NOT deleted: it has no FK and records are immutable.
+    this.db.exec("BEGIN");
+    try {
+      this.db.run(
+        "DELETE FROM scan_file_results WHERE run_id IN (SELECT id FROM scan_runs WHERE delivery_id = ?)",
+        [id],
+      );
+      for (const table of [
+        "package_analysis",
+        "finding_decisions",
+        "decision_records",
+        "findings",
+        "scan_runs",
+        "requirements",
+        "files",
+        "audit_events",
+      ]) {
+        this.db.run(`DELETE FROM ${table} WHERE delivery_id = ?`, [id]);
+      }
+      this.db.run("DELETE FROM deliveries WHERE id = ?", [id]);
+      this.db.exec("COMMIT");
+    } catch (e) {
+      this.db.exec("ROLLBACK");
+      throw e;
+    }
     return true;
   }
 

@@ -347,3 +347,14 @@ control and bidirectional characters into visible tokens. No PDF engine is added
 
 **Reason:** Document-derived strings are hostile input. One escape path is easy to test.
 Print-to-PDF is enough for this phase.
+
+## D35. Deleting a delivery removes its child rows explicitly, including audit rows
+
+**Decision:** `deleteDelivery` deletes scan results, package analysis, finding decisions,
+decision records, findings, scan runs, requirements, files and audit events for the delivery,
+then the delivery, in one transaction. It does not rely on `PRAGMA foreign_keys`, which is
+never enabled. Audit rows are deleted, as the declared `ON DELETE CASCADE` intended; no
+delete audit event is written (ruling R3). `release_exports` is never deleted.
+
+**Reason:** Without this, evidence excerpts stayed in the database after a delete. Enabling
+the pragma would change behaviour for every existing database; explicit deletes do not.
