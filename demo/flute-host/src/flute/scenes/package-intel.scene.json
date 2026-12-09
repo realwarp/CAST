@@ -1,0 +1,3 @@
+{"version":1,"id":"package-intel","title":"Package intelligence","definition":{"scene":{"version":3,"camera":{"x":-330,"y":-100,"z":0,"perspective":1800,"rotateX":3,"rotateY":-8,"rotateZ":0},"focus":{"distance":1800,"fStop":11,"focalLength":50,"maxBlur":3},"nodes":[{"id":"page","transform":{"x":0,"y":-100,"z":0,"rotateX":0,"rotateY":0,"rotateZ":0,"scale":1.5}}]},"motion":{"durationMs":12000,"speed":1,"tracks":[{"target":{"kind":"camera"},"property":"x","keyframes":[{"timeMs":0,"value":-330,"easing":"cinematic"},{"timeMs":12000,"value":-230,"easing":"cinematic"}]},{"target":{"kind":"camera"},"property":"y","keyframes":[{"timeMs":0,"value":-100,"easing":"cinematic"},{"timeMs":12000,"value":-100,"easing":"cinematic"}]}]},"width":1920,"height":1080}}
+
+

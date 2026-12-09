@@ -1,0 +1,3 @@
+/* Pulls in the real CAST stylesheet and tells Tailwind to scan the real web sources for classes. */
+@import "../../../apps/web/src/styles.css";
+@source "../../../apps/web/src";

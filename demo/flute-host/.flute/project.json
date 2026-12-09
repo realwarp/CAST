@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "projectId": "5fbc68e7-23be-4aaf-b280-4cd159ac5ecf",
+  "entry": "src/flute/ProjectPreview.jsx",
+  "packageManager": "npm",
+  "adapter": "react"
+}
