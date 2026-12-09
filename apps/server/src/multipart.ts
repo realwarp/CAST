@@ -59,6 +59,8 @@ export async function streamMultipart(
   try {
     busboy = Busboy({
       headers: req.headers as BusboyHeaders,
+      // Keep folder paths ("docs/a.pdf"); the ingest service sanitizes them.
+      preservePath: true,
       limits: {
         fields: MAX_FIELDS,
         fieldSize: MAX_FIELD_BYTES,

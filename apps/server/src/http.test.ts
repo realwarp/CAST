@@ -328,10 +328,9 @@ describe("file uploads", () => {
     ]);
     expect(status).toBe(201);
     const entry = json.files[0].file;
-    // Stored path stays inside the delivery, no directories.
-    expect(entry.path).not.toContain("..");
-    expect(entry.path.split("/")).toHaveLength(1);
-    expect(join(entry.path)).not.toBe(join(entry.path, ".."));
+    // Folder paths are kept (G8) but ".." segments are dropped: stays inside the delivery.
+    expect(entry.path).toBe("etc/passwd.pdf");
+    expect(entry.path.split("/")).not.toContain("..");
   });
 
   test("rejects an upload to a missing delivery", async () => {

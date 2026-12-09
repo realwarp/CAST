@@ -14,6 +14,7 @@ import { z } from "zod";
 import type { ServerConfig } from "./config";
 import { badRequest, HttpError, notFound } from "./config";
 import type { IngestService } from "./ingest";
+import { assertJsonBody, assertLocalRequest } from "./boundary";
 import { registerExportRoutes } from "./export-routes";
 import { RawResponse, Router, readJsonBody, sendBytes, sendJson } from "./router";
 import { streamMultipart } from "./multipart";
@@ -617,6 +618,7 @@ export function createRequestHandler(app: AppContext) {
 
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     try {
+      assertLocalRequest(req, app.config.host);
       const url = new URL(req.url ?? "/", "http://cast.local");
       if (!url.pathname.startsWith("/api/")) {
         throw notFound("Unknown resource");
@@ -640,6 +642,7 @@ export function createRequestHandler(app: AppContext) {
       // Multipart bodies are streamed by the upload route itself.
       let body: unknown = undefined;
       if (mayHaveBody && !contentType.includes("multipart/form-data")) {
+        assertJsonBody(req);
         body = await readJsonBody(req);
       }
 
@@ -667,7 +670,10 @@ export function createRequestHandler(app: AppContext) {
       // If a request errored before its body was fully read (e.g. a rejected
       // upload), stop accepting the rest of it once the response is flushed.
       if (!req.readableEnded) {
-        res.on("finish", () => req.destroy());
+        // Small bodies are drained so the client reads the error instead of a reset.
+        const declared = Number(req.headers["content-length"] ?? Number.NaN);
+        if (!(declared > 64 * 1024) && req.headers["transfer-encoding"] === undefined) req.resume();
+        else res.on("finish", () => req.destroy());
       }
     }
   };

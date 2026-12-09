@@ -1085,6 +1085,7 @@ function FilesPanel({
   reload: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -1107,6 +1108,7 @@ function FilesPanel({
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
+      if (folderRef.current) folderRef.current.value = "";
     }
   };
 
@@ -1188,6 +1190,25 @@ function FilesPanel({
           disabled={uploading}
         >
           {uploading ? "Importing…" : "Choose files"}
+        </button>
+        <input
+          ref={folderRef}
+          type="file"
+          multiple
+          className="sr-only"
+          aria-hidden="true"
+          tabIndex={-1}
+          data-testid="folder-input"
+          {...({ webkitdirectory: "" } as Record<string, string>)}
+          onChange={(e) => e.target.files && void doUpload(e.target.files)}
+        />
+        <button
+          type="button"
+          className="btn btn-secondary ml-2"
+          onClick={() => folderRef.current?.click()}
+          disabled={uploading}
+        >
+          Choose folder
         </button>
         <p className="mt-2 text-sm text-ink-3">or drop them here</p>
       </div>

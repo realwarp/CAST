@@ -182,7 +182,10 @@ export const api = {
 
   uploadFiles: async (id: string, files: File[]): Promise<UploadResult[]> => {
     const form = new FormData();
-    for (const file of files) form.append("files", file, file.name);
+    // A folder import carries its relative path ("Pack/a/logo.png"); keep it as the part name.
+    for (const file of files) {
+      form.append("files", file, file.webkitRelativePath || file.name);
+    }
     const res = await fetch(
       `/api/deliveries/${encodeURIComponent(id)}/files`,
       { method: "POST", body: form },

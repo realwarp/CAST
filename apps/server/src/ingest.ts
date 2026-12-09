@@ -8,6 +8,9 @@ import {
 import { HttpError, payloadTooLarge } from "./config";
 import { detectFormat, extensionOf, refineZipFormat } from "./format";
 import { Readable, Transform } from "node:stream";
+import { randomUUID } from "node:crypto";
+import { mkdir, rename } from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 /**
  * File ingestion service: the only path by which content enters a delivery.
@@ -38,6 +41,9 @@ export interface IngestResult {
 const MAGIC_PEEK_BYTES = 512;
 
 export class IngestService {
+  /** Lower-cased paths being written right now (guards two uploads racing for one path). */
+  private inFlight = new Set<string>();
+
   constructor(
     private repo: DeliveryRepository,
     private store: FileStore,
@@ -64,6 +70,47 @@ export class IngestService {
     }
     const totalBytes = existing.reduce((sum, f) => sum + f.size, 0);
 
+    // Never let a second file land on a path that already holds bytes: the first
+    // file's recorded SHA-256 must stay true. Compared case-insensitively (Windows).
+    const safe = this.store.safeRelativePath(`${deliveryId}/${untrustedPath}`);
+    const finalRel = safe.path;
+    const key = finalRel.toLowerCase();
+    if (
+      this.inFlight.has(key) ||
+      existing.some((f) => `${deliveryId}/${f.path}`.toLowerCase() === key)
+    ) {
+      throw new HttpError(
+        409,
+        "path_exists",
+        `A file already exists at "${finalRel.slice(deliveryId.length + 1)}". Rename it or remove the earlier file first.`,
+      );
+    }
+    this.inFlight.add(key);
+    try {
+      return await this.writeAndRecord(
+        deliveryId,
+        untrustedPath,
+        stream,
+        existing,
+        totalBytes,
+        finalRel,
+        safe.modified,
+      );
+    } finally {
+      this.inFlight.delete(key);
+    }
+  }
+
+  private async writeAndRecord(
+    deliveryId: string,
+    untrustedPath: string,
+    stream: Readable,
+    existing: StoredFile[],
+    totalBytes: number,
+    finalRel: string,
+    nameSanitized: boolean,
+  ): Promise<IngestResult> {
+
     // Tee the leading bytes for format sniffing while the data flows to storage.
     const head: Buffer[] = [];
     let collected = 0;
@@ -77,10 +124,12 @@ export class IngestService {
       },
     });
 
+    // Write to a temp name; rename into place only once complete and within caps.
+    const tempRel = `${deliveryId}/_incoming-${randomUUID()}`;
     let info;
     try {
       info = await this.store.writeStream(
-        `${deliveryId}/${untrustedPath}`,
+        tempRel,
         stream.pipe(peeker),
       );
     } catch (err) {
@@ -95,11 +144,20 @@ export class IngestService {
     if (totalBytes + info.bytes > this.limits.maxPackageBytes) {
       // Roll back the stored file to keep the package within its cap.
       await this.store
-        .remove(info.relativePath)
+        .remove(tempRel)
         .catch(() => undefined);
       throw payloadTooLarge(
         `Storing this file would exceed the delivery package size limit (${this.limits.maxPackageBytes} bytes).`,
       );
+    }
+
+    try {
+      const dest = join(this.store.root, finalRel);
+      await mkdir(dirname(dest), { recursive: true });
+      await rename(info.absolutePath, dest);
+    } catch (err) {
+      await this.store.remove(tempRel).catch(() => undefined);
+      throw err;
     }
 
     const headBuf = Buffer.concat(head);
@@ -111,8 +169,8 @@ export class IngestService {
     const duplicate = existing.some((f) => f.sha256 === info.sha256);
 
     const file = this.repo.addFile(deliveryId, {
-      name: info.relativePath.split("/").pop() ?? info.relativePath,
-      path: info.relativePath.slice(deliveryId.length + 1),
+      name: finalRel.split("/").pop() ?? finalRel,
+      path: finalRel.slice(deliveryId.length + 1),
       format: detected.mime,
       extension: extensionOf(untrustedPath),
       size: info.bytes,
@@ -130,7 +188,7 @@ export class IngestService {
       file.path,
     );
 
-    return { file, duplicate, nameSanitized: info.sanitizedName };
+    return { file, duplicate, nameSanitized };
   }
 
   /** Remove a file record and its stored content from a delivery. */

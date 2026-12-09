@@ -1,11 +1,10 @@
 /**
  * Inspection record routes.
  *
- * Every route first checks Host and Origin (R13): the server is a no-auth
+ * Host and Origin are checked for every /api route in routes.ts (R13, boundary.ts): the server is a no-auth
  * local tool, so a page on another origin, or a DNS-rebinding host name, must
  * not be able to create or read records.
  */
-import type { IncomingMessage } from "node:http";
 import type { ReleaseExportMeta } from "@cast/core";
 import { sha256Hex, verifyManifest } from "@cast/release-record";
 import { ExportCurrentness, type ExportSummary, type RecordFlag } from "@cast/shared";
@@ -29,46 +28,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const DOWNLOAD_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; sandbox";
-
-/* --------------------------- host and origin --------------------------- */
-
-function hostnameOf(hostHeader: string): string | null {
-  try {
-    return new URL(`http://${hostHeader}`).hostname.toLowerCase();
-  } catch {
-    return null;
-  }
-}
-
-function isLoopbackName(name: string): boolean {
-  return name === "localhost" || name === "127.0.0.1" || name === "[::1]";
-}
-
-/** Reject requests whose Host or Origin is not this machine (or the configured host). */
-export function assertLocalRequest(req: IncomingMessage, configuredHost: string): void {
-  const allowed = (name: string | null): boolean =>
-    name !== null &&
-    (isLoopbackName(name) ||
-      name === configuredHost.toLowerCase() ||
-      name === `[${configuredHost.toLowerCase()}]`);
-
-  const host = req.headers.host;
-  if (typeof host !== "string" || !allowed(hostnameOf(host))) {
-    throw new HttpError(403, "forbidden_host", "This host name is not allowed.");
-  }
-  const origin = req.headers.origin;
-  if (origin !== undefined) {
-    let originHost: string | null = null;
-    try {
-      originHost = new URL(String(origin)).hostname.toLowerCase();
-    } catch {
-      originHost = null;
-    }
-    if (!allowed(originHost)) {
-      throw new HttpError(403, "forbidden_origin", "This origin is not allowed.");
-    }
-  }
-}
 
 /* ------------------------------- helpers ------------------------------- */
 
@@ -168,10 +127,7 @@ function download(app: AppContext, exportId: string, format: "json" | "html"): R
 /* -------------------------------- routes -------------------------------- */
 
 export function registerExportRoutes(router: Router, app: AppContext): void {
-  const guard = (req: IncomingMessage) => assertLocalRequest(req, app.config.host);
-
-  router.post("/api/deliveries/:id/exports", (req, params, _query, body) => {
-    guard(req);
+  router.post("/api/deliveries/:id/exports", (_req, params, _query, body) => {
     const parsed = CreateExportBodySchema.safeParse(body);
     if (!parsed.success) throw badRequest("Invalid export request", parsed.error.flatten());
     const { evidenceDetail, acknowledgeSensitive, actor } = parsed.data;
@@ -187,8 +143,7 @@ export function registerExportRoutes(router: Router, app: AppContext): void {
     return { status: 201, body: { export: summarize(app, [meta])[0] } };
   });
 
-  router.get("/api/deliveries/:id/exports", (req, params) => {
-    guard(req);
+  router.get("/api/deliveries/:id/exports", (_req, params) => {
     if (!app.repo.getDelivery(params.id!)) throw notFound("Delivery not found");
     return {
       status: 200,
@@ -196,18 +151,15 @@ export function registerExportRoutes(router: Router, app: AppContext): void {
     };
   });
 
-  router.get("/api/exports", (req) => {
-    guard(req);
+  router.get("/api/exports", (_req) => {
     return { status: 200, body: { exports: summarize(app, app.repo.exports.list()) } };
   });
 
-  router.get("/api/exports/:exportId/manifest.json", (req, params) => {
-    guard(req);
+  router.get("/api/exports/:exportId/manifest.json", (_req, params) => {
     return download(app, params.exportId!, "json");
   });
 
-  router.get("/api/exports/:exportId/report.html", (req, params) => {
-    guard(req);
+  router.get("/api/exports/:exportId/report.html", (_req, params) => {
     return download(app, params.exportId!, "html");
   });
 }
