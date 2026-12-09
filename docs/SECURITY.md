@@ -170,12 +170,14 @@ Applies to inspection records: built by `packages/release-record` (format:
 `RELEASE_RECORD.md`), stored by `packages/core/src/release-exports.ts` and served by
 `apps/server/src/export-routes.ts`.
 
-- The export routes check `Host` and `Origin` (loopback names or the configured host
-  only; otherwise 403), so a web page on another origin or a DNS-rebinding name cannot
-  create or read records.
+- Every `/api` request, the export routes included, is checked for `Host` and `Origin`
+  (`apps/server/src/boundary.ts`, called from `routes.ts`; loopback names or the configured
+  host only; otherwise 403). Request bodies must be JSON or multipart (otherwise 415). A web
+  page on another origin or a DNS-rebinding name cannot create or read records. This stops
+  browsers only, not a hand-made local client.
 - Records are stored append-only: triggers abort `UPDATE` and `DELETE` on `release_exports`.
   There is no delete route in v1. Records survive deletion of their delivery (no foreign key).
-  This is a local file; anyone with file access can still edit the database.
+  This is a local file; anyone with file access can still edit the database or drop the triggers.
 - Downloads are sent as `attachment` with `nosniff`, `no-store` and a CSP. The file name
   is built from a slug of `[a-z0-9-]` (max 40 characters); no path comes from the client.
   The server recomputes the digest before sending and refuses with 500 `export_corrupt`
@@ -183,10 +185,13 @@ Applies to inspection records: built by `packages/release-record` (format:
 - Limits: 16 MiB per record, 50 per delivery. A `full` record needs an explicit
   acknowledgement in the request (`acknowledgeSensitive: true`).
 - Creating a record is audited (`release_export_created`). Downloads are not audited.
-- Known gap, not caused by exports: deleting a delivery leaves its child rows
-  (`files`, `findings`, `decision_records`, `audit_events` and others) in the database
-  because SQLite foreign keys are off (`PRAGMA foreign_keys` reads 0). See
-  `PHASE5-VERIFICATION.md`.- A record is a snapshot of persisted evidence. The builder takes the verdict from the
+- Deleting a delivery (`DELETE /api/deliveries/:id`) removes its child rows in one
+  transaction (`deleteDelivery` in `packages/core/src/repository.ts`: `files`, `findings`,
+  `decision_records`, `audit_events` and others), because SQLite foreign keys are never
+  enabled and the declared cascade does not run. This includes the audit rows. The deletion
+  itself is not recorded, and the API asks for no typed confirmation. Records stay.
+  (The gap noted in `PHASE5-VERIFICATION.md` section 7 was fixed afterwards.)
+- A record is a snapshot of persisted evidence. The builder takes the verdict from the
   stored decision and refuses a `not_evaluated` decision. Eligibility refuses a stale
   decision and a running scan. Nothing in a record can set or change a verdict.
 - Every record states it is not a certification. NEEDS REVIEW and BLOCKED records carry
