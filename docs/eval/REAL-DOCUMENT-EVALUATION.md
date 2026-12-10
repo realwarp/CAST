@@ -81,6 +81,8 @@ Invoice-template sites had unclear licences or no usable labelled fields, so non
 These checks are therefore shown **positive only on derived files** (section 3, "Derived evidence"), and **benign on real prose**.
 Check 9 uses real metadata dates with renamed files. Check 16 has no real source (only the file name is read).
 
+> **Update:** DEF-1 and DEF-2 are fixed after this run. Re-run results, tests and one side effect (19 new `recipient_mismatch` and 2 new `client_conflict` findings from the now-readable Company property) are in [DEF-FIX-REPORT.md](DEF-FIX-REPORT.md). The numbers in sections 3 to 7 below are the original run and are not updated. DEF-3 and DEF-4 are still open.
+
 ## 5. Defects found (reported, not fixed)
 
 **DEF-1. Company property is never read from real Office files.**

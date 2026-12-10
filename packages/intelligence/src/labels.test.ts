@@ -178,6 +178,28 @@ describe("labelMentions", () => {
     ]);
   });
 
+  test("single-word client labels need a ':' or '-' delimiter, prose is ignored (DEF-2)", () => {
+    const extraction = mentionsOf(
+      [
+        "Account number (see instructions)",
+        "Customer File Number",
+        "Client services are listed below",
+        "Attn Finance Department",
+      ].join("\n"),
+    );
+    expect(extraction.mentions).toEqual([]);
+  });
+
+  test("single-word labels with a delimiter and phrase labels with a space still match (DEF-2)", () => {
+    const extraction = mentionsOf(
+      ["Customer: Northwind Traders", "Prepared for Contoso Design"].join("\n"),
+    );
+    expect(extraction.mentions.map((mention) => mention.value)).toEqual([
+      "Northwind Traders",
+      "Contoso Design",
+    ]);
+  });
+
   test("ambiguous dates and currencyless totals become limitations", () => {
     const extraction = mentionsOf(
       ["Deadline: 03/04/2026", "Total: 12,500"].join("\n"),

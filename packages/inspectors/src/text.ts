@@ -595,7 +595,7 @@ async function ooxmlMetadata(
   }
   const app = await readMetaPart(zip, "docProps/app.xml").catch(() => null);
   if (app) {
-    metadata.company = firstTextByLocalName(app, new Set(["company"])) ?? null;
+    metadata.company = firstTextByLocalName(app, new Set(["Company", "company"])) ?? null;
   }
   return metadata;
 }

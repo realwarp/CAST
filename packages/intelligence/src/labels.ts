@@ -187,7 +187,9 @@ function matchLabel(line: string): LabelMatch | null {
         `^\\s*${escapeRegExp(label)}\\s*${SEPARATOR}`,
         "i",
       ).test(normalized);
-      if (!separated && !spec.allowSpace) continue;
+      // Single-word labels ("account", "customer") need a delimiter: a following word is prose.
+      const isPhrase = label.includes(" ");
+      if (!separated && !(spec.allowSpace && isPhrase)) continue;
       const value = (match[2] ?? "").trim();
       if (value.length === 0) continue;
       return { field: spec.field, label, value };
