@@ -1,22 +1,23 @@
 # CAST demo video
 
-`demo/cast-demo.mp4`: 70 s, 1920x1080, 30 fps, H.264, no audio. It shows the real CAST web app
-(`apps/web/src`, unmodified) as cinematic 3D scenes made with
+`demo/cast-demo.mp4`: 82 s, 1920x1080, 30 fps, H.264, no audio (R2 render, see `demo/REVIEW-R2.md`). It shows the real CAST web app
+(`apps/web/src`, unmodified) as cinematic scenes made with
 [Flute by Web Prodigies](https://github.com/webprodigies-org/flute).
+The first render (70 s, smaller text, hard bottom crop, faster captions) is kept as `demo/cast-demo-v1.mp4`.
 
 ## What the video shows
 
 | Time | Scene | What is on screen |
 |---|---|---|
 | 0-4 s | Title | Title card (ffmpeg text) |
-| 4-12 s | Overview | Real Overview page, two deliveries, both NEEDS REVIEW |
-| 12-24 s | Package intelligence | Real "Cross-file consistency" section: Contoso Ltd vs Northwind Traders, with both cited values and a recorded decision (Resolved) |
-| 24-32 s | Findings | Real Findings page: findings still awaiting a decision |
-| 32-41 s | Release decision | Real release decision panel: NEEDS REVIEW, 1 review item left, append-only history |
-| 41-49 s | Release record panel | Real export panel (masked evidence, Download JSON/HTML) |
-| 49-58 s | Record HTML | The exported record, opened as HTML ("NEEDS REVIEW - NOT A RELEASE APPROVAL") |
-| 58-65 s | verify.mjs | Real stdout of `packages/release-record/verify.mjs`, exit code 0 |
-| 65-70 s | End card | Closing text (ffmpeg text) |
+| 4-13 s | Overview | Real Overview page, two deliveries, both NEEDS REVIEW |
+| 13-29 s | Package intelligence | Real "Cross-file consistency" section: Contoso Ltd vs Northwind Traders, with both cited values and a recorded decision (Resolved) |
+| 29-37 s | Findings | Real Findings page: findings still awaiting a decision |
+| 37-49 s | Release decision | Real release decision panel: NEEDS REVIEW, 0 blocking, 1 review item, the open recipient-mismatch item |
+| 49-57 s | Release record panel | Real export panel (masked evidence, Download JSON/HTML) |
+| 57-67 s | Record HTML | The exported record, opened as HTML ("NEEDS REVIEW - NOT A RELEASE APPROVAL") |
+| 67-77 s | verify.mjs | Real stdout of `packages/release-record/verify.mjs`, exit code 0 |
+| 77-82 s | End card | Closing text (ffmpeg text) |
 
 Honest limits of the demo:
 
@@ -24,7 +25,7 @@ Honest limits of the demo:
   (`demo/record.mjs`), the same calls the UI makes. The video shows the results in the real UI, not mouse clicks.
 - The release state stays **NEEDS REVIEW**: one finding (recipient mismatch) is left open on purpose. No READY is shown.
 - The verify scene is a plain terminal-style panel holding the real captured output. It is not a live terminal.
-- Pages are shown as clipped, scaled and slid sections (CSS translate/crop, no content changed). All data is synthetic
+- Pages are shown as clipped, zoomed (CSS `zoom: 1.6`) and slid sections with a fade at the bottom edge (CSS translate/crop/mask, no content changed). All data is synthetic
   (`@cast/synth` scenarios `client-mismatch` and `consistent`).
 - The Findings page also lists 11 low-importance metadata findings of the second delivery ("Harbor Brand Kit"). They are real.
 
@@ -62,10 +63,12 @@ npx flute export --url "http://localhost:5190/?flute-preview=1&flute-scene=overv
 npx playwright install chromium   # once, if Flute asks for a browser
 
 # 4. Captions and join (demo/flute-host)
-powershell -NoProfile -File ../compose.ps1      # writes demo/cast-demo.mp4
+powershell -NoProfile -File ../compose.ps1 -Out scratch/new.mp4   # review frames, then copy to demo/cast-demo.mp4 (default -Out is ../cast-demo.mp4)
 ```
 
 Notes: `seed.mjs` writes `scratch/seed.json`. In this run that file was written by hand from the API listing because
 the first `seed.mjs` run stopped at a removed `/findings` call (fixed afterwards). Run `seed.mjs` only on an empty scratch data folder.
 
-Files: `seed.mjs`, `record.mjs`, `compose.ps1` (captions), `flute-host/` (scenes, host), `REVIEW.md`.
+Files: `seed.mjs`, `record.mjs`, `compose.ps1` (captions), `flute-host/` (scenes, host), `REVIEW.md` (v1 review), `REVIEW-R2.md` (R2 changes and review), `cast-demo-v1.mp4` (first render).
+
+R2 re-rendered the same scenes from the same scratch data (no re-seed, no new API calls); `apps/web` had no commits since the v1 render. A `flute export` refuses to overwrite: delete `out/<scene>.mp4` first.
