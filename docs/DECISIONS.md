@@ -386,3 +386,21 @@ accepts an optional JSON body `{actor, reason}`. `GET /api/deletions` lists the 
 
 **Reason:** Owner decision on F4: the deletion must stay provable without keeping evidence.
 Limit: anyone with raw database access can drop the triggers. The row is not signed.
+
+## D38. The Company property is weak identity evidence
+
+**Decision:** Since the Company property became readable (DEF-1), it is marked weak in
+`packages/intelligence/src/labels.ts` and handled in `rules/identity.ts`.
+(a) It is not a source for `identity.recipient_mismatch`.
+(b) It never raises `identity.client_conflict` against another property.
+(c) It still raises `client_conflict` when it differs from an explicit labeled client
+statement in another file, so the D1/D3/D4 true positives still fire.
+Severities, release policy v1.0.0, fingerprints and the release engine are unchanged.
+
+**Reason:** The property names the file author's organization. On 30 real public files it
+caused 19 recipient_mismatch and 2 client_conflict findings that no delivery owner would
+treat as errors (`docs/eval/DEF-FIX-REPORT.md` section 4). Owner rule: prefer explicit
+identity fields; ambiguous evidence stays ambiguous, neither passing silently nor raising High.
+
+**Limit:** A real property that differs from a labeled client in another file still raises
+High (eval package D2). That follows (c) and is a known trade-off.

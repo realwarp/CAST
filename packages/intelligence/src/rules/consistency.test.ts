@@ -117,6 +117,41 @@ describe("package.identity.client_conflict", () => {
     ).toBe(true);
   });
 
+  test("Company property vs Company property across files is not a conflict (weak evidence)", () => {
+    const result = analyze([
+      { id: "f1", name: "a.docx", text: "Body.", metadata: { company: "Cabinet Office" } },
+      { id: "f2", name: "b.docx", text: "Body.", metadata: { company: "Defra" } },
+    ]);
+    expect(findingsOf(result, RULE)).toEqual([]);
+    expect(checkOf(result, RULE).status).toBe(CheckStatus.Passed);
+  });
+
+  test("Company property vs a labelled client in the SAME file is not a conflict", () => {
+    const result = analyze([
+      {
+        id: "f1",
+        name: "a.docx",
+        text: "Client: Northwind Traders",
+        metadata: { company: "Contoso" },
+      },
+      { id: "f2", name: "b.docx", text: "Body." },
+    ]);
+    expect(findingsOf(result, RULE)).toEqual([]);
+  });
+
+  test("a labelled client is kept even when the same file's Company property has the same name", () => {
+    const result = analyze([
+      {
+        id: "f1",
+        name: "a.docx",
+        text: "Client: Northwind Traders",
+        metadata: { company: "Northwind Traders" },
+      },
+      { id: "f2", name: "b.docx", text: "Client: Contoso" },
+    ]);
+    expect(findingsOf(result, RULE)).toHaveLength(1);
+  });
+
   test("trap: placeholders and free prose never create a client", () => {
     const result = analyze([
       { id: "f1", name: "template.docx", text: "Client: [Client name]" },
@@ -152,6 +187,29 @@ describe("package.identity.recipient_mismatch", () => {
       { recipient: "Northwind Traders Ltd" },
     );
     expect(findingsOf(result, RULE)).toEqual([]);
+  });
+
+  test("a Company property alone never mismatches the recipient (weak evidence)", () => {
+    const result = analyze(
+      [{ id: "f1", name: "a.docx", text: "Body.", metadata: { company: "Cabinet Office" } }],
+      { recipient: "Northwind Traders" },
+    );
+    expect(findingsOf(result, RULE)).toEqual([]);
+    expect(checkOf(result, RULE).status).toBe(CheckStatus.Passed);
+  });
+
+  test("a labelled client still mismatches when a Company property is also present", () => {
+    const result = analyze(
+      [
+        { id: "f1", name: "a.docx", text: "Client: Contoso Design", metadata: { company: "Cabinet Office" } },
+      ],
+      { recipient: "Northwind Traders" },
+    );
+    const findings = findingsOf(result, RULE);
+    expect(findings).toHaveLength(1);
+    expect(
+      findings[0]!.evidence.some((e) => e.locator === "document properties (company)"),
+    ).toBe(false);
   });
 
   test("no declared recipient is SKIPPED, never silently passed", () => {

@@ -39,6 +39,8 @@ export interface LabelMention {
   locator: string;
   /** Label that produced this mention, e.g. "prepared for". */
   label: string;
+  /** Weak evidence (document-properties Company): never decides identity alone. */
+  weak?: boolean;
 }
 
 export interface LabelExtraction {
@@ -507,7 +509,7 @@ export function labelMentions(view: PackageFileView): LabelExtraction {
   const seen = new Set<string>();
 
   const add = (mention: LabelMention) => {
-    const dedupeKey = `${mention.field}\u0000${mention.key}`;
+    const dedupeKey = `${mention.weak ? "weak" : ""}${mention.field}\u0000${mention.key}`;
     if (seen.has(dedupeKey)) return;
     seen.add(dedupeKey);
     mentions.push(mention);
@@ -523,6 +525,7 @@ export function labelMentions(view: PackageFileView): LabelExtraction {
         fileId: view.file.id,
         locator: "document properties (company)",
         label: "company",
+        weak: true,
       });
     }
   }

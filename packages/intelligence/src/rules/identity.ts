@@ -45,11 +45,24 @@ function fileNames(ctx: PackageRuleContext): Map<string, string> {
 }
 
 /**
+ * Company property is weak evidence: it counts only when it contradicts an
+ * explicit labelled client in ANOTHER file. Property vs property never counts.
+ */
+function usableClientMentions(mentions: readonly LabelMention[]): LabelMention[] {
+  const strong = mentions.filter((m) => m.field === "client" && !m.weak);
+  return mentions.filter(
+    (m) =>
+      !m.weak ||
+      strong.some((s) => s.fileId !== m.fileId && s.key !== m.key),
+  );
+}
+
+/**
  * Resolve conflicts where the *same* field carries different values in
  * different files. Returns the groups that disagree, or an empty list.
  */
 function conflictingGroups(mentions: readonly LabelMention[]): MentionGroup[] {
-  const groups = groupMentions(mentions, "client");
+  const groups = groupMentions(usableClientMentions(mentions), "client");
   return groups.length > 1 && filesInGroups(groups).length > 1 ? groups : [];
 }
 
@@ -128,7 +141,11 @@ const recipientMismatch: PackageRule = {
     }
 
     const { mentions, limitations } = collectMentions(consideredFiles(ctx));
-    const groups = groupMentions(mentions, "client");
+    // Company property is weak evidence: never a source for recipient mismatch.
+    const groups = groupMentions(
+      mentions.filter((m) => !m.weak),
+      "client",
+    );
 
     if (groups.length === 0) {
       return {

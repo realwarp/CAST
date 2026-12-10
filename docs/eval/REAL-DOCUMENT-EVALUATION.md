@@ -153,3 +153,7 @@ Expectations were not changed between runs. Runs 1 to 3 are not counted in any n
 | `corpus-manifest.json` | Source URL, licence, SHA-256, description; derived files list base file and change |
 
 Rerun: `pwsh docs/eval/derive.ps1 -Root <scratch>` then `bun docs/eval/run.ts <scratch>` (corpus must be downloaded from the manifest URLs into `<scratch>/corpus`).
+
+## 10. Later runs
+
+After the DEF fixes and the Company-property decision (D38), see `docs/eval/DEF-FIX-REPORT.md` and `docs/eval/R6-EVAL-REPORT.md` (per-check denominators, before/after, determinism). The numbers in section 3 above are the original run.

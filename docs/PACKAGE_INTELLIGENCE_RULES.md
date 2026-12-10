@@ -203,6 +203,11 @@ case/diacritics/whitespace normalized. `Northwind Traders Ltd.` equals
 Consistency)
 
 - Compares labeled client statements **and** the OOXML/PDF company property.
+- The company property is **weak evidence** (it names the file's author
+  organization, not necessarily the client). It counts only when it differs
+  from an explicit labeled client statement in **another** file. Property vs
+  property never conflicts, and a property vs a labeled client in the same file
+  never conflicts (D38).
 - Fires when **≥ 2 distinct canonical values** occur across **≥ 2 files**.
 - Evidence: one entry per distinct value, citing a file, its locator
   (`word/document.xml paragraph 3, line 2`, `document properties (company)`) and
@@ -211,7 +216,8 @@ Consistency)
 
 **`package.identity.recipient_mismatch`** (medium, confidence 0.8)
 
-- Compares labeled client values with the declared delivery recipient.
+- Compares labeled client values with the declared delivery recipient. The
+  company property is never a source here (weak evidence, D38).
 - Fires when at least one labeled client value differs from the recipient.
 - Absence of any labeled client is not a mismatch. No recipient ⇒ SKIPPED.
 
