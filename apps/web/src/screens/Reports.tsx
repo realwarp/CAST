@@ -28,7 +28,7 @@ export function Reports() {
           ) : records.length === 0 && !error ? (
             <EmptyState title="No records yet">
               Open a delivery, evaluate it, then use Create record in its Release record section.{" "}
-              <Link to="/deliveries" className="text-ink hover:text-accent">
+              <Link to="/deliveries" className="text-ink underline hover:text-accent">
                 Go to deliveries
               </Link>
             </EmptyState>

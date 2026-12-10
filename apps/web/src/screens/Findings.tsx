@@ -140,7 +140,7 @@ export function Findings() {
               No delivery currently has a finding that the engine flags as needing a decision. That can mean no
               findings were recorded, or every recorded finding has already been triaged and evaluated. Zero
               findings only ever means nothing was found by the checks that actually ran.{" "}
-              <Link to="/deliveries" className="text-ink hover:text-accent">
+              <Link to="/deliveries" className="text-ink underline hover:text-accent">
                 Go to deliveries
               </Link>
             </EmptyState>

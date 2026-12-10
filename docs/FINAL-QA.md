@@ -77,3 +77,12 @@ No dead ends found. No overclaim in the record. Contradiction was never rated RE
 - Synthetic files only. Two scenarios (one contradiction, one clean); other scenarios (dates, duplicates, encrypted) were not driven through the UI.
 - Memory use on the 3 GB host was not measured.
 - A full-page screenshot is a single image and was cropped to read it. Smaller details in uncropped areas of those pages may have been missed.
+
+## R6-B update (2026-12-11, HEAD 205ffd9 + web fixes)
+
+New evidence, kept apart from the sections above. Full detail: `docs/R6-BROWSER-A11Y-VERIFICATION.md`.
+
+- The "Real Chrome only" limit above no longer holds for the critical journey. The same 14-step journey (create, import, inspect, Package Intelligence, keyboard triage of 2 findings, decision NEEDS REVIEW to READY, Release Record export, `verify.mjs` accept and reject, restart, delete by keyboard) passed in Chrome 159, Edge 158, Firefox 159 and WebKit 27.2 (Playwright build). 56 of 56 steps pass. No horizontal overflow in 84 route-width checks. 0 unexpected console, page or request errors.
+- Delete flow, now by keyboard: dialog focus starts on "Keep delivery", Escape returns focus, deletion lands focus on the Deliveries heading. Child rows are 0 in SQLite, `GET /api/deletions` keeps the record, and `/api/deletions` rejects DELETE/POST/PATCH/PUT. `integrity_check` is ok, also after restart.
+- Defects fixed in `apps/web/src/screens/`: import notices were `ul role=status`; empty-state links relied on colour only; deletion gave no confirmation note.
+- Still not done: Narrator/NVDA walkthrough, Safari, mobile, headed runs. The "screen readers were not reviewed" statement above still stands.

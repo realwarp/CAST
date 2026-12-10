@@ -21,6 +21,7 @@ export function Deliveries() {
       document.querySelector<HTMLElement>("main h1")?.focus();
     }
   }, [location.state]);
+  const justDeleted = Boolean((location.state as { deleted?: boolean } | null)?.deleted);
   const { data: deliveries, loading, error } = useAsync(api.listDeliveries, []);
   const isEmpty = !loading && (!deliveries || deliveries.length === 0);
 
@@ -39,6 +40,11 @@ export function Deliveries() {
         }
       />
 
+      {justDeleted ? (
+        <p className="hint mb-4" role="status">
+          Delivery deleted. Its files and history are gone; a short deletion record was kept.
+        </p>
+      ) : null}
       <ErrorNote error={error} />
 
       {loading ? (

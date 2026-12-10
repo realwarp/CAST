@@ -1169,11 +1169,13 @@ function FilesPanel({
         </p>
       ) : null}
       {importNotices.length > 0 ? (
-        <ul className="mb-4 flex flex-col gap-1 rounded border border-review/40 bg-review/10 px-3 py-2 text-sm text-ink" role="status" data-testid="import-notices">
-          {importNotices.map((notice) => (
-            <li key={notice}>{notice}</li>
-          ))}
-        </ul>
+        <div className="mb-4 rounded border border-review/40 bg-review/10 px-3 py-2 text-sm text-ink" role="status" data-testid="import-notices">
+          <ul className="flex flex-col gap-1">
+            {importNotices.map((notice) => (
+              <li key={notice}>{notice}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
       {files.length === 0 ? (

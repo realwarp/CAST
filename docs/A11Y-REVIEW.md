@@ -69,3 +69,13 @@ Button text `accent-ink` on accent: 7.48. ink-3 on the review-tinted panel backg
 - Reduced-motion and 200% zoom/text-resize were not tested.
 - axe-core covers about a third of WCAG issues. Passing it is not a conformance claim.
 - Scratch folder `<HOME>\.kiro\crew\scratch\a11y` holds the scripts, `result.json` and the screenshots in `screens/`.
+
+## R6-B update (2026-12-11, HEAD 205ffd9 + web fixes)
+
+New evidence, separate from the G9 review above (that review used Chrome, HEAD c74bdd3). Detail: `docs/R6-BROWSER-A11Y-VERIFICATION.md`.
+
+- axe-core run again in Chrome, Edge, Firefox and WebKit: 18 runs each over all main routes, the populated workspace, the open delete dialog, the page after deletion and four error states. Before the fixes Chrome showed 3 violations (`listitem`, `aria-allowed-role`, `link-in-text-block`). After the fixes: 0 in all four browsers.
+- The earlier line "No modal `dialog` exists in the app" is out of date in wording: the confirmation is a `role="alertdialog"`. It is still not modal and has no focus trap. Focus on open = "Keep delivery"; Escape closes and returns focus to the trigger (all four browsers).
+- New: after deleting, focus is on the Deliveries `h1` and a `role=status` note says the delivery was deleted. Before this, only "Deliveries page loaded" was announced.
+- WebKit (Playwright build): Tab skips links, so the skip link and sidebar are not Tab-reachable there. Browser default, not changed.
+- Screen reader: NOT tested. NVDA is not installed; Narrator exists but its speech cannot be captured from here. axe and role/name reads are not a screen-reader test.

@@ -1,0 +1,320 @@
+{
+  "browser": "chrome 159.0.8154.58",
+  "results": [
+    {
+      "id": "J1 empty routes, 3 widths",
+      "status": "PASS",
+      "detail": "18 route/width screens, no overflow"
+    },
+    {
+      "id": "J2 create delivery (UI)",
+      "status": "PASS",
+      "detail": "df01b510-ccbf-44ac-8007-65e30d1dd4b0"
+    },
+    {
+      "id": "J3 import + requirements + inspect + package intelligence",
+      "status": "PASS",
+      "detail": "10 findings"
+    },
+    {
+      "id": "J4 decision before triage",
+      "status": "PASS",
+      "detail": "status needs_review"
+    },
+    {
+      "id": "J5 finding triage by keyboard (2) + mouse (rest)",
+      "status": "PASS",
+      "detail": "10 findings, 2 by keyboard ([[40,true],[1,true]]), rest by mouse; deliveryFindings=10"
+    },
+    {
+      "id": "J6 verify requirements + decision change to READY",
+      "status": "PASS",
+      "detail": "decision needs_review -> ready"
+    },
+    {
+      "id": "J7 Release Record export + verify.mjs",
+      "status": "PASS",
+      "detail": "verify real exit 0; tampered exit 1; HTML record opens with 0 network requests, first line \"Inspection record - READY\""
+    },
+    {
+      "id": "J8 restart persistence + integrity",
+      "status": "PASS",
+      "detail": "deliveries identical, decision ready, record sha identical, verify exit 0, integrity ok"
+    },
+    {
+      "id": "J9 axe on routes + workspace",
+      "status": "PASS",
+      "detail": "overview:0 deliveries:0 new:0 findings:1 reports:0 settings:0 workspace:0"
+    },
+    {
+      "id": "J10 delete dialog: keyboard, axe, escape",
+      "status": "PASS",
+      "detail": "focusOnOpen=button|Keep delivery; afterEscape={\"dialogCount\":0,\"focus\":\"button|Delete delivery: Aurora Refresh - clean\"}; afterTab=button|Delete permanently: Aurora Refresh - clean"
+    },
+    {
+      "id": "J11 delete by keyboard, child data gone, tombstone survives",
+      "status": "PASS",
+      "detail": "delivery->404; tombstone present (1 total); focusAfter=h1|Deliveries; dbRows={\"deliveries\":0,\"files\":0,\"requirements\":0,\"findings\":0,\"scan_runs\":0,\"package_analysis\":0,\"decision_records\":0,\"finding_decisions\":0,\"audit_events\":0,\"audit_delete_guard\":0,\"release_exports\":1,\"deletion_records\":1,\"_integrity\":[{\"integrity_check\":\"ok\"}]}"
+    },
+    {
+      "id": "J12 axe error states",
+      "status": "PASS",
+      "detail": "missing-delivery:0 unknown-route:0 create-validation:0 bad-upload:2"
+    },
+    {
+      "id": "J13 skip link + route announcer + keyboard order",
+      "status": "PASS",
+      "detail": "firstTab=a|Skip to content; skipTarget=content; routeFocus=h1|Deliveries; announcer=\"Deliveries page loaded\""
+    }
+  ],
+  "problems": {
+    "console": [
+      "[error-states] app: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "page": [],
+    "failed": [],
+    "badApi": [
+      "[error-states] app: 404 http://127.0.0.1:4318/api/deliveries/00000000-0000-4000-8000-000000000000"
+    ]
+  },
+  "notes": {
+    "announcements": {
+      "afterCreate": [
+        "status:Delivery page loaded"
+      ],
+      "afterImport": [
+        "status:3 files imported.",
+        "status:Delivery page loaded"
+      ],
+      "afterInspect": [
+        "status:Delivery page loaded"
+      ],
+      "afterEvaluate1": [
+        "status:Delivery page loaded"
+      ],
+      "afterTriage": [
+        "status:Dismissed decision recorded for docx.metadata.author.",
+        "status:Dismissed decision recorded for docx.metadata.last_modified_by.",
+        "alert:Stale decision. The delivery changed after this decision was recorded — a file was added or removed, a requirement was re-verified, or a finding was triaged. Re",
+        "status:Delivery page loaded"
+      ],
+      "afterEvaluate2": [],
+      "afterExport": [
+        "status:Record 1 created: READY, masked."
+      ]
+    },
+    "axe": {
+      "overview": {
+        "violations": [],
+        "passes": 40,
+        "incomplete": []
+      },
+      "deliveries": {
+        "violations": [],
+        "passes": 40,
+        "incomplete": []
+      },
+      "new": {
+        "violations": [],
+        "passes": 39,
+        "incomplete": []
+      },
+      "findings": {
+        "violations": [
+          {
+            "id": "link-in-text-block",
+            "impact": "serious",
+            "nodes": 1,
+            "target": ".hover\\:text-accent"
+          }
+        ],
+        "passes": 33,
+        "incomplete": []
+      },
+      "reports": {
+        "violations": [],
+        "passes": 40,
+        "incomplete": []
+      },
+      "settings": {
+        "violations": [],
+        "passes": 33,
+        "incomplete": []
+      },
+      "workspace": {
+        "violations": [],
+        "passes": 47,
+        "incomplete": []
+      },
+      "delete-dialog": {
+        "violations": [],
+        "passes": 48,
+        "incomplete": []
+      },
+      "after-delete": {
+        "violations": [],
+        "passes": 35,
+        "incomplete": []
+      },
+      "missing-delivery": {
+        "violations": [],
+        "passes": 33,
+        "incomplete": []
+      },
+      "unknown-route": {
+        "violations": [],
+        "passes": 32,
+        "incomplete": []
+      },
+      "create-validation": {
+        "violations": [],
+        "passes": 39,
+        "incomplete": []
+      },
+      "bad-upload": {
+        "violations": [
+          {
+            "id": "aria-allowed-role",
+            "impact": "minor",
+            "nodes": 1,
+            "target": ".gap-1"
+          },
+          {
+            "id": "listitem",
+            "impact": "serious",
+            "nodes": 1,
+            "target": ".gap-1 > li"
+          }
+        ],
+        "passes": 46,
+        "incomplete": []
+      }
+    },
+    "a11y": {
+      "missingDeliveryText": "Skip to content CAST Shape the handoff Overview Deliveries Findings Reports Settings Local · no account · nothing leaves this machine Delivery Delivery not found Back to deliveries",
+      "missingDeliveryStatus": [
+        "alert:Delivery not found"
+      ],
+      "emptySubmit": {
+        "text": "Skip to content CAST Shape the handoff Overview Deliveries Findings Reports Settings Local · no account · nothing leaves this machine New delivery Name the handoff, say who it is for, and paste the brief. You can edit all of this later. DELIVERY NAME (REQUIRED) A short name you will recognise Enter ",
+        "status": [],
+        "focus": "input|"
+      },
+      "badUploadStatus": [
+        "status:2 files imported.",
+        "status:empty.pdf is empty (0 bytes). There is nothing in it to inspect.",
+        "status:Delivery page loaded"
+      ],
+      "firstTab": "a|Skip to content",
+      "afterSkip": "content",
+      "routeFocus": "h1|Deliveries",
+      "routeAnnouncer": "Deliveries page loaded",
+      "title": "Deliveries - CAST"
+    },
+    "delete": {
+      "tabsToTrigger": 41,
+      "focusOnOpen": "button|Keep delivery",
+      "dialogText": "Delete delivery Aurora Refresh - clean Delete this delivery, its files, and its history? This cannot be undone. Keep delivery Delete permanently",
+      "dialogRole": 1,
+      "afterEscape": {
+        "dialogCount": 0,
+        "focus": "button|Delete delivery: Aurora Refresh - clean"
+      },
+      "focusAfterTab": "button|Delete permanently: Aurora Refresh - clean",
+      "preCounts": {
+        "files": 3,
+        "findings": 10,
+        "exports": 1
+      },
+      "focusAfterDelete": "h1|Deliveries",
+      "announcementAfterDelete": [
+        "status:Deliveries page loaded"
+      ],
+      "listText": "Skip to content CAST Shape the handoff Overview Deliveries Findings Reports Settings Local · no account · nothing leaves this machine Deliveries Every handoff under verification. Each delivery keeps its own brief, expected deliverables, files, findings, and audit trail. New delivery No deliveries yet Start with the agreement: name the delivery, say who it is for, and paste the brief you were promi",
+      "apiStatus": {
+        "delivery": 404,
+        "files": 404,
+        "decision": 404,
+        "audit": 404,
+        "exportsList": 404
+      },
+      "tombstone": {
+        "id": 1,
+        "deliveryId": "df01b510-ccbf-44ac-8007-65e30d1dd4b0",
+        "deletedAt": "2026-12-10T18:37:28.904Z",
+        "actor": "user",
+        "reason": ""
+      },
+      "tombstoneCount": 1,
+      "mutationProbe": {
+        "DELETE /api/deletions": 405,
+        "POST /api/deletions": 405,
+        "PATCH /api/deletions": 405,
+        "PUT /api/deletions": 405,
+        "DELETE /api/deletions/:id": 404,
+        "PATCH /api/deletions/:id": 404,
+        "PUT /api/deletions/:id": 404,
+        "POST /api/deletions/:id": 404,
+        "DELETE /api/deliveries/df0:idb510-ccbf-44ac-8007-65e30d1dd4b0": 404
+      },
+      "dbRows": "{\"deliveries\":0,\"files\":0,\"requirements\":0,\"findings\":0,\"scan_runs\":0,\"package_analysis\":0,\"decision_records\":0,\"finding_decisions\":0,\"audit_events\":0,\"audit_delete_guard\":0,\"release_exports\":1,\"deletion_records\":1,\"_integrity\":[{\"integrity_check\":\"ok\"}]}"
+    },
+    "overflow": [
+      "overview@1440:0",
+      "deliveries@1440:0",
+      "new@1440:0",
+      "findings@1440:0",
+      "reports@1440:0",
+      "settings@1440:0",
+      "overview@1280:0",
+      "deliveries@1280:0",
+      "new@1280:0",
+      "findings@1280:0",
+      "reports@1280:0",
+      "settings@1280:0",
+      "overview@900:0",
+      "deliveries@900:0",
+      "new@900:0",
+      "findings@900:0",
+      "reports@900:0",
+      "settings@900:0",
+      "workspace@1440:0",
+      "workspace@1280:0",
+      "workspace@900:0"
+    ],
+    "browserVersion": "chrome 159.0.8154.58",
+    "serverStart": "CAST server listening on http://127.0.0.1:4318",
+    "triageKeyboard": [
+      {
+        "label": "Triage… docx.metadata.author, estimate.docx",
+        "tabsToToggle": 40,
+        "tabsToDismiss": 2,
+        "tabsToReason": 2,
+        "pressed": "true",
+        "emptyReasonKeptFormOpen": true,
+        "emptyReasonSubmitDisabled": true
+      },
+      {
+        "label": "Triage… docx.metadata.last_modified_by, estimate.docx",
+        "tabsToToggle": 1,
+        "tabsToDismiss": 2,
+        "tabsToReason": 2,
+        "pressed": "true",
+        "emptyReasonKeptFormOpen": true,
+        "emptyReasonSubmitDisabled": true
+      }
+    ],
+    "recordFirstLine": "Inspection record - READY",
+    "integrityBefore": "{\"file\":\"cast.db\",\"integrity\":[{\"integrity_check\":\"ok\"}],\"fk\":0}",
+    "integrityAfterRestart": "{\"file\":\"cast.db\",\"integrity\":[{\"integrity_check\":\"ok\"}],\"fk\":0}"
+  },
+  "ids": {
+    "clean": "df01b510-ccbf-44ac-8007-65e30d1dd4b0"
+  },
+  "clean": {
+    "findings": 10,
+    "before": "needs_review",
+    "after": "ready"
+  },
+  "tabPresses": 92
+}
