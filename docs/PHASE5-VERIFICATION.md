@@ -97,6 +97,8 @@ No defect in product code was found by the journey or by the three commands abov
 
 ## 7. Known gap: delivery deletion leaves child rows (spec 11.2)
 
+**Status update: fixed in commit `d48051e` (`deleteDelivery` now removes child rows explicitly; see DECISIONS D35). Since `ccd586b` (D37) a delete also leaves one tombstone row in `deletion_records`. The text below is the finding as observed at the time of this verification.**
+
 Spec 11.2 says foreign keys are never enabled, so deleting a delivery may leave child rows. Checked end to end:
 after the journey deleted the READY delivery through `DELETE /api/deliveries/:id` (the `deliveries` row is gone), a read-only
 query of `cast.db` for its id found `files` 5, `findings` 1, `scan_runs` 1, `package_analysis` 1, `decision_records` 2,

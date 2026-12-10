@@ -1,8 +1,8 @@
 # CAST - Handoff
 
-Written against HEAD `3123ab4` (2026-12-10), branch `phase4-product-stabilization`, 25 commits. The commit that adds this refresh sits on top of it. Nothing is pushed or released. No tag exists for this work. Product code is unchanged since `f7fd075`: the three commits after it (`9a4c09b`, `2c549f1`, `3123ab4`) change only docs and `demo/` (`git diff --stat f7fd075 HEAD` shows no file under `apps/` or `packages/`).
+Written against HEAD `c504cd4` (2026-12-10), branch `phase4-product-stabilization`, 31 commits. The commit that adds this refresh sits on top of it. Nothing is pushed or released. No tag exists for this work. Release policy stays at v1.0.0. Product code changed once after `f7fd075`: `ccd586b` (deletion tombstone, D37) touched four files under `apps/` and `packages/` (`repository.ts`, `routes.ts`, `export.test.ts`, new `deletion-record.test.ts`; see `git diff --stat f7fd075 HEAD -- apps packages`). The other commits after it change docs, `demo/` and `docs/eval/` only.
 
-Project status: [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) is an independent check at `2c549f1`. Its verdict is "not finished": 14 of 20 Definition-of-Done items met, 5 partly, 1 not met (section 8 below). The open items are owner decisions (section 6) and accuracy on real documents.
+Project status: [FINAL-ACCEPTANCE-R2.md](FINAL-ACCEPTANCE-R2.md) is the latest independent check, at `557910a`. Its verdict is "not finished": 13 of 20 Definition-of-Done items met, 6 partly, 1 not met (section 8 below). The first check is [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) at `2c549f1`. The open items are owner decisions (section 6) and accuracy on real documents.
 
 CAST checks a project delivery before it goes out: import files, list what must be there, inspect the files and the package, triage findings, get a release decision, export an inspection record. It is local, single-user, deterministic and has no AI. For use, read [README.md](../README.md). This file is for the next owner.
 
@@ -21,7 +21,7 @@ Dev mode (two processes, watch): `bun run dev` (API 4318, Vite `http://localhost
 **Test**:
 
 ```sh
-bun test             # 724 tests, 50 files (as recorded in FINAL-ACCEPTANCE.md)
+bun test             # 731 tests, 51 files (as recorded in FINAL-ACCEPTANCE-R2.md)
 bun run typecheck    # 10 workspaces
 bun run build        # typecheck, then build every workspace
 ```
@@ -34,13 +34,15 @@ Browser journeys are scripts, not part of `bun test`: `apps/web/e2e/full-journey
 
 ## 2. Final verified numbers
 
-Two runs exist. Neither was repeated for this refresh (docs only, no test run).
+Three runs exist. None was repeated for this refresh (docs only, no test run).
+
+**Run C, `557910a`** (independent review in [FINAL-ACCEPTANCE-R2.md](FINAL-ACCEPTANCE-R2.md) section 1), quoted from there: `bun test` 731 pass, 0 fail, 10182 `expect()` calls, 51 files (26.71 s); typecheck: 10 workspaces exit 0; build exit 0 (`index-CBcgGC2_.js` 423.04 kB, same as run B). Only `docs/PHASE5-PREFLIGHT.md` and `docs/verification-phase2/` were untracked. The extra 7 tests and 1 file come from `ccd586b` (`deletion-record.test.ts`). The commit after `557910a` (`c504cd4`) changes docs only.
 
 **Run A, `f7fd075`** (this file's first version): Windows, Bun 1.4.4, run once. Only `docs/PHASE5-PREFLIGHT.md` and `docs/verification-phase2/` were untracked, both left alone.
 
 **Run B, `2c549f1`** (independent review in [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) section 1), quoted from there: `bun test` 724 pass, 0 fail, 10153 `expect()` calls, 50 files; typecheck: 10 workspaces exit 0; build exit 0 (`index-CBcgGC2_.js` 423.04 kB). The `expect()` count was 10150 in run A. FINAL-ACCEPTANCE notes that the cause was not investigated and no test failed. Tests and files are the same in both runs.
 
-Run A output, `bun test` (last lines):
+Run A output below is the oldest run (724 tests, 50 files); current numbers are run C above. Run A, `bun test` (last lines):
 
 ```
  724 pass
@@ -96,7 +98,7 @@ cast-web build: Exited with code 0
 cast-server build: Exited with code 0
 ```
 
-Not re-run since `f7fd075` (FINAL-ACCEPTANCE section 5, item 4): the Chrome journeys (last result: 10 pass, 0 fail, in `POLISH-LOG.md`, at the `f7fd075` code state) and the axe audit (0 violations on 8 routes, in `A11Y-REVIEW.md`, taken before later web edits). The web code has not changed since `f7fd075`, but the journeys were not run on the final tree.
+Not re-run since `f7fd075` (FINAL-ACCEPTANCE section 5, item 4): the Chrome journeys (last result: 10 pass, 0 fail, in `POLISH-LOG.md`, at the `f7fd075` code state) and the axe audit (0 violations on 8 routes, in `A11Y-REVIEW.md`, taken before later web edits). The web code has not changed since `f7fd075` (`ccd586b` touched only server and core code), but the journeys were not run on the final tree. `ccd586b` changed the delete route and no browser run covers it.
 
 ## 3. Milestone commits and their verification docs
 
@@ -129,10 +131,16 @@ Oldest first. "Tests only" means the commit carries its own tests and no separat
 | `9a4c09b` | 2026-12-09 | First HANDOFF; corrected ARCHITECTURE, DEVELOPMENT, README | this file |
 | `2c549f1` | 2026-12-10 | Demo video (70 s, 1080p), scripts, README, review | `demo/README.md`, `demo/REVIEW.md` (section 7 here) |
 | `3123ab4` | 2026-12-10 | SECURITY.md section 15 fixed against built code; FINAL-ACCEPTANCE checklist | `FINAL-ACCEPTANCE.md` |
+| `bd6cd5a` | 2026-12-10 | Earlier HANDOFF refresh to `3123ab4` (demo, acceptance summary) | this file |
+| `ccd586b` | 2026-12-10 | Deletion tombstone: one append-only `deletion_records` row per deleted delivery (D37); closes F4 | `DECISIONS.md` D37, `PRODUCT-DECISIONS.md` PD4; `packages/core/src/deletion-record.test.ts` |
+| `7423a31` | 2026-12-10 | Real-document evaluation plan, packages and expected results (written before the run) | `docs/eval/` |
+| `54072f1` | 2026-12-10 | Real-document evaluation results (30 real files, 33 packages); defects DEF-1 to DEF-4 reported, not fixed | `docs/eval/REAL-DOCUMENT-EVALUATION.md` |
+| `557910a` | 2026-12-10 | TXT/CSV/ZIP inspection design proposal (nothing built); product decisions PD1-PD4 | `DESIGN-TEXT-CSV-ZIP.md`, `PRODUCT-DECISIONS.md` |
+| `c504cd4` | 2026-12-10 | Independent re-judge of the 20-point bar at `557910a` | `FINAL-ACCEPTANCE-R2.md` |
 
 ## 4. Status of earlier review findings
 
-Checked against source at `f7fd075`.
+Checked against source at `f7fd075`; F4 re-checked at `ccd586b`.
 
 | Finding | Status | Evidence |
 |---|---|---|
@@ -145,16 +153,17 @@ Checked against source at `f7fd075`.
 | F5, F6, F8, F9, F10 | Fixed in `545c6b6` | loopback assert in `config.ts`, `FRAME_HEADERS` in `router.ts`, 413 in `multipart.ts` |
 | F7 actor unauthenticated | Documented only | `SECURITY.md` Limitations |
 | D1-D9 (FINAL-QA) | Fixed in `f7fd075` except items under "Deferred" in `POLISH-LOG.md` | `POLISH-LOG.md` |
-| G2, G4, F4, F11, F12, G10, G11 | Open | see sections 5 and 6 |
+| F4 deletion leaves no record | Closed by D37 (`ccd586b`) | `deletion_records` row with update and delete triggers (`repository.ts:445-456`), `GET /api/deletions`; limits in `PRODUCT-DECISIONS.md` PD4 |
+| G2, G4, F11, F12, G10, G11 | Open, or decided as non-feature (G4: PD1, F12: PD2) | see sections 5 and 6 |
 
 ## 5. Known limitations
 
 Gathered from `SECURITY-REVIEW.md`, `GAP-ANALYSIS.md`, `A11Y-REVIEW.md`, `FINAL-QA.md` and `POLISH-LOG.md`. Items fixed since are in section 4 and not repeated.
 
 **Coverage and decisions**
-- Only PDF, Office (OOXML) and image files have inspectors. `.txt`, `.csv`, `.md`, raw `.zip` and other types are reported NOT_SCANNED. Because of this a delivery with such a file cannot be READY (owner decision 1). (G2, G11)
-- No bulk triage: 200 files with only metadata findings gave 320 findings, each needing its own decision. Decisions carry over rescans by fingerprint. (G4)
-- Package-intelligence accuracy was never measured on real documents. All fixtures are synthetic. Rule limits are in `PACKAGE_INTELLIGENCE_RULES.md` section 11 (labeled fields only, filename-only version reasoning). (GAP-ANALYSIS "Not assessed", `PHASE3-VERIFICATION.md` section 4)
+- Only PDF, Office (OOXML) and image files have inspectors. `.txt`, `.csv`, `.md`, raw `.zip` and other types are reported NOT_SCANNED. Because of this a delivery with such a file cannot be READY (section 6, item 1; design proposal only, nothing built). (G2, G11)
+- No bulk triage, by decision PD1: 200 files with only metadata findings gave 320 findings, each needing its own decision. Decisions carry over rescans by fingerprint. (G4)
+- Package-intelligence accuracy is not established. One small run on 30 public real files exists (`docs/eval/REAL-DOCUMENT-EVALUATION.md`); it says itself it is not an accuracy measurement, and 8 label-based checks have no real positive. Known defects from it, none fixed: **DEF-1** the Office `Company` property is never read from real files (`packages/inspectors/src/text.ts:598` matches lower-case `company`, files write `Company`); **DEF-2** single-word client labels (`customer`, `client`, `account`, `attn`) match prose, giving a High-severity `identity.client_conflict` and a `recipient_mismatch` false positive on real IRS forms (`packages/intelligence/src/labels.ts`). The evaluation also reports DEF-3 (`email_conflict` fires inside one file; a design question), DEF-4 (poor unmapped-file recall on abbreviated names) and `brief.unrelated_file` catching 0 of 2 real unrelated files. Rule limits are in `PACKAGE_INTELLIGENCE_RULES.md` section 11 (labeled fields only, filename-only version reasoning). (GAP-ANALYSIS "Not assessed", `PHASE3-VERIFICATION.md` section 4)
 - A READY decision is a statement that policy v1.0.0 conditions were met against one run's evidence. It is not an approval (`RELEASE_POLICY.md` section 8).
 - Scanning cannot see text drawn as pixels (no OCR) and cannot open encrypted files. Restricted-term matching bypasses (homoglyphs, zero-width characters) were not tested.
 
@@ -163,7 +172,7 @@ Gathered from `SECURITY-REVIEW.md`, `GAP-ANALYSIS.md`, `A11Y-REVIEW.md`, `FINAL-
 - `actor` is whatever the client sends. Treat it as a label. (F7)
 - Records are unsigned. The digest detects accidental change only. Masked records still hold file names, hashes, locators and operator-typed text. (F12, D32)
 - Database triggers protect `audit_events` and `release_exports` only. `decision_records`, `findings`, `finding_decisions` and `files` have none, and anyone with the database file can drop any trigger. (F11)
-- Deleting a delivery erases its audit rows, writes no record of the deletion and asks for no typed confirmation in the API. Release records stay, and the Reports list shows them with the delivery gone. (F4, D35, D36)
+- Deleting a delivery erases its audit rows and asks for no typed confirmation in the API. Since D37 it leaves one minimal tombstone row (delivery id, time, actor as typed, optional reason; no names or content). Anyone with the database file can drop the tombstone triggers, and the row is unsigned. Release records stay, and the Reports list shows them with the delivery gone. (F4 closed, D35, D36, D37, PD4)
 - Not a sandbox: parsers run with the user's OS privileges. PDF inflation is capped at 32 MiB in total, but only for plain `stream ... endstream` Flate data. A stream behind a filter chain (for example ASCII85 then Flate) is not measured (`pdf.ts` comment). Larger PDF bombs were never run. (F1)
 - Download events for records are not audited. There is no rate limit and no slow-client test.
 - Not tested: symlinks and junctions in `verify.mjs --files` and in the store, dependency CVEs (`pdfjs-dist`, `@fastify/busboy`, `zod`), DNS rebinding in a real browser, Linux and macOS.
@@ -192,15 +201,23 @@ Gathered from `SECURITY-REVIEW.md`, `GAP-ANALYSIS.md`, `A11Y-REVIEW.md`, `FINAL-
 - A small punctuation fix in the finding-decision note was checked by tests and build, not re-captured in Chrome.
 - Chrome only, headless, Windows. No Firefox, Safari or mobile. Synthetic files only. Two journey scenarios (one contradiction, one clean). Files near the 64 MB cap, large packages and PDF print output of a record were not tested in the browser.
 
-## 6. Owner decisions pending
+## 6. Owner decisions and recorded non-features
 
-Each needs an owner. None is started.
+Source: [PRODUCT-DECISIONS.md](PRODUCT-DECISIONS.md). Nothing below is started.
 
-1. **G2: READY is unreachable when the delivery has `.txt`, `.csv` or `.zip` files (or any type with no inspector).** Checked in source: `apps/server/src/scan.ts` marks such files `NotScanned`. The engine then raises `incomplete_security_coverage`, and its message (`packages/release-engine/src/evaluate.ts` line 342) tells the operator to "record an explicit, policy-permitted exception". No such action exists: `exceptionApprovableRules` in `policy.ts` is an empty list and no route records a coverage exception. Fixing it changes engine and policy v1.0.0 behavior (for example a per-file "uninspected, acknowledged" decision, or a plain-text inspector). It needs a policy version decision and a design review. Until then, the engine message promises something that does not exist.
-2. **F4 (decision D36): the audit trail is erased when a delivery is deleted.** This was chosen on purpose (D35, ruling R3) so that no evidence stays after a delete. The cost is that the deletion itself leaves no trace and the record list keeps records of a delivery that no longer exists. Options named in `SECURITY-REVIEW.md`: write one tombstone row (id, name, time, counts) before deleting, or require a typed confirmation of the delivery name in the request.
-3. **G4: bulk triage.** One call that writes one ordinary append-only decision per matching finding (same rule, same run, reason required) would remove hundreds of clicks. It must not apply to hard-block rules. Needs a decision on scope and on how the audit trail shows it.
-4. **Package-intelligence accuracy was never measured on real documents.** Someone must supply a real, labeled sample of deliveries and measure false alarms and misses before any claim about accuracy. Until then, every statement about these 16 checks is about synthetic fixtures.
-5. **Records are unsigned.** The digest detects accidental change only. Signing needs key custody, which a local no-sign-in tool does not have (D32). The owner must decide whether recipients need proof of origin, and if so who holds the key.
+**Open**
+
+1. **G2 / PD3: READY is unreachable when the delivery has `.txt`, `.csv` or `.zip` files (or any type with no inspector).** `apps/server/src/scan.ts` marks such files `NotScanned`. The engine then raises `incomplete_security_coverage`, and its message (`packages/release-engine/src/evaluate.ts` line 342) tells the operator to "record an explicit, policy-permitted exception". No such action exists: `exceptionApprovableRules` in `policy.ts` is an empty list and no route records a coverage exception. A design proposal exists: [DESIGN-TEXT-CSV-ZIP.md](DESIGN-TEXT-CSV-ZIP.md). It is not approved and nothing is built. Policy v1.0.0 stays frozen, and these formats stay not READY-eligible until the owner approves a design.
+2. **Package-intelligence accuracy on real documents.** The small run in `docs/eval/` is not an accuracy figure. Someone must supply a real, labeled sample and decide whether to fix DEF-1 and DEF-2 (section 5). Fixes need the owner's go-ahead.
+
+**Decided, recorded as deliberate non-features** (reopen only on the conditions in `PRODUCT-DECISIONS.md`)
+
+3. **PD1: no bulk triage and no mass waiver (was G4).** Every decision is one item with its own reason.
+4. **PD2: records stay unsigned (was F12).** Signing is revisited only when a named third party needs proof of who produced a record. The digest detects accidental change only.
+
+**Closed**
+
+5. **F4 / PD4: deletion now leaves a tombstone (D37, `ccd586b`).**
 
 ## 7. Demo video
 
@@ -220,26 +237,26 @@ File: `demo/cast-demo.mp4` (8.0 MB, 70 s, 1920x1080, 30 fps, H.264, no audio). S
 - Known cosmetic defects, not re-rendered: bottom crop on three scenes, an empty dark lower half in the record-panel scene, small text (about 12 to 14 px) and fast captions, an under-filled verify scene. The UI says "Resolved by user" and the record says "by demo reviewer"; the video does not explain this.
 - `demo/README.md` says the first `seed.mjs` run stopped at a removed `/findings` call, and `scratch/seed.json` was written by hand that time. Run `seed.mjs` only on an empty scratch folder.
 - Checked on 14 sampled frames only. Not checked in other players or on other displays.
-- The demo does not show accuracy on real documents (owner decision 4).
+- The demo does not show accuracy on real documents (section 6, item 2).
 
 ## 8. FINAL-ACCEPTANCE and Definition of Done
 
-[FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) was written at `2c549f1` by a reviewer who did not make the video or the code. This file does not change it. Result: **14 met, 5 partly, 1 not met.**
+The latest check is [FINAL-ACCEPTANCE-R2.md](FINAL-ACCEPTANCE-R2.md), written at `557910a` by a reviewer who did not write the code. This file does not change it. Result: **13 met, 6 partly, 1 not met.** (Round 1, [FINAL-ACCEPTANCE.md](FINAL-ACCEPTANCE.md) at `2c549f1`, gave 14 met, 5 partly, 1 not met; item 14 moved to partly because docs were stale.)
 
 | Verdict | Items |
 |---|---|
-| Met (14) | 1, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18 |
-| Partly (5) | 2 (inspection reliability on real files), 3 (package-intelligence accuracy), 11 (Chrome only, not re-run at HEAD), 12 (accessibility gaps), 19 (limitations: untested items, stale notes) |
+| Met (13) | 1, 4, 5, 6, 7, 8, 9, 10, 13, 15, 16, 17, 18 |
+| Partly (6) | 2 (inspection reliability on real files), 3 (package-intelligence accuracy), 11 (Chrome only, not re-run at HEAD), 12 (accessibility gaps), 14 (documentation stale at that time), 19 (limitations behind) |
 | Not met (1) | 20 (final handoff) |
 
-**Item 20 status.** FINAL-ACCEPTANCE marked it not met because this file named HEAD `f7fd075`, section 7 was wrong, and there was no demo or acceptance mention. This refresh addresses those reasons: header and milestone table go to `3123ab4`, the demo is in section 7, the acceptance result is in this section, and the old section 7 is now section 9. It has not been re-judged. FINAL-ACCEPTANCE still reads "not met" until a reviewer other than the author of this change checks it. The author does not claim it as met.
+**Item 20 status.** R2 marked it not met because the earlier version of this file named HEAD `3123ab4` with 25 commits and 724 tests, said product code was unchanged since `f7fd075`, and left out D37, the evaluation, the design proposal and PD1-PD4. This refresh fixes those points (header, section 2, milestone table, sections 4 to 6). It has not been re-judged. FINAL-ACCEPTANCE-R2 still reads "not met" until a reviewer other than the author of this change checks it. The author does not claim it as met.
 
-Open items from FINAL-ACCEPTANCE section 5:
+Open items from FINAL-ACCEPTANCE-R2 section 5:
 
-1. Real-document accuracy (items 2, 3): open. Needs a labelled real sample from the owner.
-2. Owner decisions (section 6 here): open.
-3. This file: refreshed, awaiting re-check. `PHASE5-VERIFICATION.md` section 7 still describes the delete gap as open; `deleteDelivery` was fixed in `d48051e`. Not changed here.
-4. Chrome journeys and axe not re-run on the final tree: open.
+1. Real-document accuracy (items 2, 3): open. Needs a labelled real sample from the owner. DEF-1 to DEF-4 are unfixed.
+2. Owner decisions (section 6 here): TXT/CSV/ZIP design approval is open.
+3. This file: refreshed, awaiting re-check. `PHASE5-VERIFICATION.md` section 7 now carries a note that the gap was fixed in `d48051e`.
+4. Chrome journeys and axe not re-run on the final tree; no non-Chrome browser run; no screen-reader pass: open.
 
 ## 9. Where the documents disagree
 
@@ -249,10 +266,11 @@ Corrected in `9a4c09b` (only where the text was wrong):
 - `docs/DEVELOPMENT.md`: test count 712/47 files to 724/50; "nine workspaces" to ten; added `release-record` and `scripts` to the layout; removed "`reports` not yet present" and the AI input mention; `CAST_HOST` row; named the two e2e scripts; said that lint is not configured.
 - `README.md`: raw ZIP is not parsed (only inside Office files); a delivery with an uninspected file cannot be READY; the loopback rule applies to every start mode, not only `bun run start`.
 
+Corrected in this refresh: `PHASE5-VERIFICATION.md` section 7 got a note that the delete gap was fixed in `d48051e`; its original text stays as a dated record.
+
 Corrected in `3123ab4`: `docs/SECURITY.md` section 15 (Host/Origin applies to every `/api` request; delete now removes child rows). The rest of SECURITY.md was not re-checked line by line.
 
 Still stale:
 
-- `PHASE5-VERIFICATION.md` section 7 (delete gap, fixed in `d48051e`).
 - Phase records (`PHASE3-*`, `PHASE4-*`, `PHASE4.1-*`, `PHASE5-*`, `GAP-ANALYSIS.md`, `SECURITY-REVIEW.md`) are dated snapshots. Their test counts (for example 573) and statements such as "shell remount deferred" were true on their date. Use section 4 of this file for current status.
 - `GAP-ANALYSIS.md` says `DEVELOPMENT.md` documents `CAST_AI_*` variables. That is no longer so.
