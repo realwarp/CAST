@@ -1,0 +1,5428 @@
+{
+ "rows": [
+  {
+   "pkg": "R1",
+   "rule": "anomaly.unmapped_file",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "R1",
+   "rule": "identity.recipient_mismatch",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "R2",
+   "rule": "identity.client_conflict",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "R2",
+   "rule": "identity.recipient_mismatch",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "R3",
+   "rule": "anomaly.unmapped_file",
+   "expected": 2,
+   "actual": 3,
+   "tp": 2,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "R4",
+   "rule": "brief.unrelated_file",
+   "expected": 2,
+   "actual": 0,
+   "tp": 0,
+   "fp": 0,
+   "miss": 2
+  },
+  {
+   "pkg": "R4",
+   "rule": "anomaly.unmapped_file",
+   "expected": 2,
+   "actual": 2,
+   "tp": 2,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "R5",
+   "rule": "brief.draft_deliverable",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "R5",
+   "rule": "contacts.email_conflict",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "R5",
+   "rule": "anomaly.unmapped_file",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "R6",
+   "rule": "duplicate.near_content",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "R7",
+   "rule": "duplicate.near_content",
+   "expected": 3,
+   "actual": 3,
+   "tp": 3,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "R8",
+   "rule": "duplicate.near_content",
+   "expected": 1,
+   "actual": 0,
+   "tp": 0,
+   "fp": 0,
+   "miss": 1
+  },
+  {
+   "pkg": "R9",
+   "rule": "duplicate.near_content",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D1",
+   "rule": "identity.client_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D1",
+   "rule": "identity.recipient_mismatch",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D3",
+   "rule": "identity.client_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D4",
+   "rule": "identity.client_conflict",
+   "expected": 1,
+   "actual": 0,
+   "tp": 0,
+   "fp": 0,
+   "miss": 1
+  },
+  {
+   "pkg": "D5",
+   "rule": "identity.project_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D7",
+   "rule": "dates.deadline_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D10",
+   "rule": "contacts.email_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D12",
+   "rule": "contacts.phone_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D14",
+   "rule": "financial.total_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "D16",
+   "rule": "financial.currency_mismatch",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N1",
+   "rule": "version.competing_finals",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N2",
+   "rule": "version.draft_alongside_final",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N3",
+   "rule": "version.draft_alongside_final",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N3",
+   "rule": "dates.metadata_conflict",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N3",
+   "rule": "duplicate.near_content",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "N4",
+   "rule": "version.draft_alongside_final",
+   "expected": 1,
+   "actual": 1,
+   "tp": 1,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N4",
+   "rule": "duplicate.near_content",
+   "expected": 0,
+   "actual": 1,
+   "tp": 0,
+   "fp": 1,
+   "miss": 0
+  },
+  {
+   "pkg": "N5",
+   "rule": "anomaly.unmapped_file",
+   "expected": 4,
+   "actual": 4,
+   "tp": 4,
+   "fp": 0,
+   "miss": 0
+  },
+  {
+   "pkg": "N5",
+   "rule": "anomaly.unexpected_type",
+   "expected": 3,
+   "actual": 3,
+   "tp": 3,
+   "fp": 0,
+   "miss": 0
+  }
+ ],
+ "statusRows": [
+  {
+   "pkg": "R12",
+   "rule": "brief.unrelated_file",
+   "expected": "SKIPPED",
+   "actual": "SKIPPED",
+   "ok": true
+  },
+  {
+   "pkg": "R12",
+   "rule": "brief.draft_deliverable",
+   "expected": "SKIPPED",
+   "actual": "PASSED",
+   "ok": false
+  },
+  {
+   "pkg": "R12",
+   "rule": "identity.recipient_mismatch",
+   "expected": "SKIPPED",
+   "actual": "SKIPPED",
+   "ok": true
+  },
+  {
+   "pkg": "R12",
+   "rule": "anomaly.unmapped_file",
+   "expected": "SKIPPED",
+   "actual": "SKIPPED",
+   "ok": true
+  },
+  {
+   "pkg": "D3",
+   "rule": "identity.recipient_mismatch",
+   "expected": "SKIPPED",
+   "actual": "SKIPPED",
+   "ok": true
+  }
+ ],
+ "checkStatus": {
+  "brief.unrelated_file": {
+   "PASSED": 11,
+   "SKIPPED": 22
+  },
+  "brief.draft_deliverable": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "version.competing_finals": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "version.draft_alongside_final": {
+   "PASSED": 30,
+   "FINDINGS": 3
+  },
+  "identity.client_conflict": {
+   "PASSED": 30,
+   "FINDINGS": 3
+  },
+  "identity.recipient_mismatch": {
+   "FINDINGS": 3,
+   "PASSED": 28,
+   "SKIPPED": 2
+  },
+  "identity.project_conflict": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "dates.deadline_conflict": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "dates.metadata_conflict": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "contacts.email_conflict": {
+   "PASSED": 31,
+   "FINDINGS": 2
+  },
+  "contacts.phone_conflict": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "financial.total_conflict": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "financial.currency_mismatch": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  },
+  "duplicate.near_content": {
+   "PASSED": 28,
+   "FINDINGS": 5
+  },
+  "anomaly.unmapped_file": {
+   "FINDINGS": 5,
+   "PASSED": 1,
+   "SKIPPED": 27
+  },
+  "anomaly.unexpected_type": {
+   "PASSED": 32,
+   "FINDINGS": 1
+  }
+ },
+ "packages": [
+  {
+   "id": "R1",
+   "title": "Real benign: UK public-sector templates",
+   "kind": "real",
+   "deterministic": true,
+   "complete": true,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "compared 5 file(s) against 17 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (5 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "examined the filename base of 5 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "labeled client statements agree (\"details to make it clear that\", \"of\" and \"of a\")"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "FINDINGS",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "3 labeled client value(s) differ from the declared recipient \"Cabinet Office\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 5 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "5 file(s) had enough extractable text; compared 10 of 10 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "FINDINGS",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "5 file(s) checked against 3 requirement(s); 1 mapped to none"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "5 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "identity.recipient_mismatch",
+     "severity": "medium",
+     "title": "Files name a different client than the declared recipient",
+     "evidence": [
+      {
+       "file": "model-contract-change-list.pdf",
+       "locator": "page 36, line 27",
+       "excerpt": "account: details to make it clear that"
+      },
+      {
+       "file": "model-contract-change-list.pdf",
+       "locator": "page 22, line 70",
+       "excerpt": "account: of"
+      },
+      {
+       "file": "model-contract-change-list.pdf",
+       "locator": "page 19, line 12",
+       "excerpt": "account: of a"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "report-documentation-page.docx",
+       "locator": "file name",
+       "excerpt": "report-documentation-page.docx"
+      }
+     ]
+    }
+   ],
+   "limitations": [],
+   "expected": {
+    "findings": {
+     "anomaly.unmapped_file": 1
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "title": "Real benign: US tax forms and GSA invoice template",
+   "kind": "real",
+   "deterministic": true,
+   "complete": true,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "compared 5 file(s) against 15 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (5 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "examined the filename base of 5 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "FINDINGS",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "6 distinct labeled client value(s) across 2 file(s)"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "FINDINGS",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "6 labeled client value(s) differ from the declared recipient \"Vendor onboarding office\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 4 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "5 file(s) had enough extractable text; compared 10 of 10 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "5 file(s) checked against 5 requirement(s); 0 mapped to none"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 5,
+     "excluded": 0,
+     "detail": "5 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "identity.client_conflict",
+     "severity": "high",
+     "title": "Client names conflict across files",
+     "evidence": [
+      {
+       "file": "irs-f4506t.pdf",
+       "locator": "page 2, line 77",
+       "excerpt": "customer: file number   should not   contain an SSN"
+      },
+      {
+       "file": "irs-f4506t.pdf",
+       "locator": "page 2, line 76",
+       "excerpt": "customer: file number that will appear on the transcript. The"
+      },
+      {
+       "file": "irs-f4506t.pdf",
+       "locator": "page 2, line 33",
+       "excerpt": "customer: File Number.   The transcripts provided by the IRS"
+      },
+      {
+       "file": "irs-f1099msc.pdf",
+       "locator": "page 3, line 23",
+       "excerpt": "account: number (see instructions)"
+      },
+      {
+       "file": "irs-f1099msc.pdf",
+       "locator": "page 2, line 37",
+       "excerpt": "account: number (see instructions)   2nd TIN not"
+      },
+      {
+       "file": "irs-f1099msc.pdf",
+       "locator": "page 5, line 7",
+       "excerpt": "account: number.   May show an account or other unique number the payer"
+      }
+     ]
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "severity": "medium",
+     "title": "Files name a different client than the declared recipient",
+     "evidence": [
+      {
+       "file": "irs-f4506t.pdf",
+       "locator": "page 2, line 77",
+       "excerpt": "customer: file number   should not   contain an SSN"
+      },
+      {
+       "file": "irs-f4506t.pdf",
+       "locator": "page 2, line 76",
+       "excerpt": "customer: file number that will appear on the transcript. The"
+      },
+      {
+       "file": "irs-f4506t.pdf",
+       "locator": "page 2, line 33",
+       "excerpt": "customer: File Number.   The transcripts provided by the IRS"
+      },
+      {
+       "file": "irs-f1099msc.pdf",
+       "locator": "page 3, line 23",
+       "excerpt": "account: number (see instructions)"
+      },
+      {
+       "file": "irs-f1099msc.pdf",
+       "locator": "page 2, line 37",
+       "excerpt": "account: number (see instructions)   2nd TIN not"
+      },
+      {
+       "file": "irs-f1099msc.pdf",
+       "locator": "page 5, line 7",
+       "excerpt": "account: number.   May show an account or other unique number the payer"
+      }
+     ]
+    }
+   ],
+   "limitations": [],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "R3",
+   "title": "Real benign: contract documents (prose, many label words)",
+   "kind": "real",
+   "deterministic": true,
+   "complete": true,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "compared 6 file(s) against 12 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (6 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "examined the filename base of 6 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Cabinet Office\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 6 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "6 file(s) had enough extractable text; compared 15 of 15 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "FINDINGS",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "6 file(s) checked against 3 requirement(s); 3 mapped to none"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "6 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "msc-core-terms-v2.2A.docx",
+       "locator": "file name",
+       "excerpt": "msc-core-terms-v2.2A.docx"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "bduk-schedule-5.2-pricing.docx",
+       "locator": "file name",
+       "excerpt": "bduk-schedule-5.2-pricing.docx"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "process-timelines-appendix-a.xlsx",
+       "locator": "file name",
+       "excerpt": "process-timelines-appendix-a.xlsx"
+      }
+     ]
+    }
+   ],
+   "limitations": [],
+   "expected": {
+    "findings": {
+     "anomaly.unmapped_file": 2
+    }
+   }
+  },
+  {
+   "id": "R4",
+   "title": "Real: unrelated files in a business-rates delivery",
+   "kind": "real",
+   "deterministic": true,
+   "complete": true,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "compared 4 file(s) against 11 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (4 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "examined the filename base of 4 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Billing authority\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 4 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "4 file(s) had enough extractable text; compared 6 of 6 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "FINDINGS",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "4 file(s) checked against 2 requirement(s); 2 mapped to none"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 4,
+     "excluded": 0,
+     "detail": "4 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "irs-fw9.pdf",
+       "locator": "file name",
+       "excerpt": "irs-fw9.pdf"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "slides-high-blood-pressure.pptx",
+       "locator": "file name",
+       "excerpt": "slides-high-blood-pressure.pptx"
+      }
+     ]
+    }
+   ],
+   "limitations": [],
+   "expected": {
+    "findings": {
+     "brief.unrelated_file": 2,
+     "anomaly.unmapped_file": 2
+    }
+   }
+  },
+  {
+   "id": "R5",
+   "title": "Real: draft file for a final deliverable (real filename)",
+   "kind": "real",
+   "deterministic": true,
+   "complete": true,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared 2 file(s) against 11 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the brief states a final deliverable; 1 draft-named file(s) have no final sibling"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Department\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct contact domain(s) across 1 file(s)"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against 2 requirement(s); 1 mapped to none"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "brief.draft_deliverable",
+     "severity": "low",
+     "title": "Draft delivered for a final deliverable",
+     "evidence": [
+      {
+       "file": "sustainable-warmth-mou-draft.docx",
+       "locator": "file name",
+       "excerpt": "sustainable-warmth-mou-draft.docx"
+      }
+     ]
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "severity": "low",
+     "title": "Contact email addresses point at different organizations",
+     "evidence": [
+      {
+       "file": "sustainable-warmth-mou-draft.docx",
+       "locator": "word/document.xml paragraph 1424, line 1",
+       "excerpt": "email: dataprotection@beis.gov.uk"
+      },
+      {
+       "file": "sustainable-warmth-mou-draft.docx",
+       "locator": "word/document.xml paragraph 1417, line 1",
+       "excerpt": "email: casework@ico.org.uk"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "sustainable-warmth-mou-draft.docx",
+       "locator": "file name",
+       "excerpt": "sustainable-warmth-mou-draft.docx"
+      }
+     ]
+    }
+   ],
+   "limitations": [],
+   "expected": {
+    "findings": {
+     "brief.draft_deliverable": 1
+    }
+   }
+  },
+  {
+   "id": "R6",
+   "title": "Real: byte-identical pair (real names with copy counter)",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared 1 shared filename base(s) across 2 file(s); 0 with more than one final candidate"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Planning team\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 1 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "s55-appendix1-checklist-july2026.docx",
+       "locator": "content hash",
+       "excerpt": "sha256 4aa34a0172498e0a… (s55-appendix1-checklist-july2026.docx)"
+      },
+      {
+       "file": "s55-appendix1-checklist-july2026_1.docx",
+       "locator": "content hash",
+       "excerpt": "sha256 4aa34a0172498e0a… (s55-appendix1-checklist-july2026_1.docx)"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "duplicate.near_content": 1
+    }
+   }
+  },
+  {
+   "id": "R7",
+   "title": "Real: three revisions of one spreadsheet template",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared 3 file(s) against 7 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (3 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Planning team\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "FINDINGS",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 3 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "welsh-app-index-jul2025.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      },
+      {
+       "file": "welsh-app-index-aug2025.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      }
+     ]
+    },
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "welsh-app-index-jul2025.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      },
+      {
+       "file": "welsh-app-index-nov2025.xlsx",
+       "locator": "extracted text",
+       "excerpt": "5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5(2)(j) 5(2)(k) 5(2)(l) 5(2)(m) 5(2)(n) 5(2)(p) "
+      }
+     ]
+    },
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "welsh-app-index-aug2025.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      },
+      {
+       "file": "welsh-app-index-nov2025.xlsx",
+       "locator": "extracted text",
+       "excerpt": "5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5(2)(j) 5(2)(k) 5(2)(l) 5(2)(m) 5(2)(n) 5(2)(p) "
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "duplicate.near_content": 3
+    }
+   }
+  },
+  {
+   "id": "R8",
+   "title": "Real: two revisions of one checklist",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared 2 file(s) against 6 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared 1 shared filename base(s) across 2 file(s); 0 with more than one final candidate"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Planning team\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "duplicate.near_content": 1
+    }
+   }
+  },
+  {
+   "id": "R9",
+   "title": "Real: two consecutive licence variations (PDF)",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Licence holder\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 1 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "vessel-licence-eu-var8-2024-11.pdf",
+       "locator": "extracted text",
+       "excerpt": "licence to fish in united kingdom waters – eu vessel uk foreign vessel licence (eu) var 8 20241111 page 4 part 2: condit"
+      },
+      {
+       "file": "vessel-licence-eu-var9-2024-12.pdf",
+       "locator": "extracted text",
+       "excerpt": "licence to fish in united kingdom waters – eu vessel uk foreign vessel licence (eu) var 9 20241216 page 4 part 2: condit"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "duplicate.near_content": 1
+    }
+   }
+  },
+  {
+   "id": "R10",
+   "title": "Real benign: three different slide decks from one template",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared 3 file(s) against 6 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (3 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Health board\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "R11",
+   "title": "Real benign: related contract texts that are not copies",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared 3 file(s) against 6 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (3 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Cabinet Office\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "R12",
+   "title": "Empty brief, no requirements, no recipient (SKIPPED coverage)",
+   "kind": "real",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (3 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "the delivery has no declared recipient, so observed client statements cannot be compared to one"
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "recipient consistency was not checked because the delivery record has no recipient",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {},
+    "status": {
+     "brief.unrelated_file": "SKIPPED",
+     "brief.draft_deliverable": "SKIPPED",
+     "identity.recipient_mismatch": "SKIPPED",
+     "anomaly.unmapped_file": "SKIPPED"
+    }
+   }
+  },
+  {
+   "id": "D1",
+   "title": "Derived: client conflict (Northwind vs Contoso)",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct labeled client value(s) across 2 file(s)"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "1 labeled client value(s) differ from the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "identity.client_conflict",
+     "severity": "high",
+     "title": "Client names conflict across files",
+     "evidence": [
+      {
+       "file": "d1b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "client: Contoso Ltd"
+      },
+      {
+       "file": "d1a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "client: Northwind Traders Ltd"
+      }
+     ]
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "severity": "medium",
+     "title": "Files name a different client than the declared recipient",
+     "evidence": [
+      {
+       "file": "d1b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "client: Contoso Ltd"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "identity.client_conflict": 1,
+     "identity.recipient_mismatch": 1
+    }
+   }
+  },
+  {
+   "id": "D2",
+   "title": "Derived benign: same client written three ways",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (3 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "labeled client statements agree (\"Northwind Traders Ltd\")"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "every labeled client statement matches the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D3",
+   "title": "Derived: client conflict, no recipient declared",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct labeled client value(s) across 2 file(s)"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no declared recipient, so observed client statements cannot be compared to one"
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "identity.client_conflict",
+     "severity": "high",
+     "title": "Client names conflict across files",
+     "evidence": [
+      {
+       "file": "d1b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "client: Contoso Ltd"
+      },
+      {
+       "file": "d1a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "client: Northwind Traders Ltd"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "recipient consistency was not checked because the delivery record has no recipient",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "identity.client_conflict": 1
+    },
+    "status": {
+     "identity.recipient_mismatch": "SKIPPED"
+    }
+   }
+  },
+  {
+   "id": "D4",
+   "title": "Derived: label client vs company property",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree (\"Northwind Traders Ltd\")"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "every labeled client statement matches the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "identity.client_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "D5",
+   "title": "Derived: project conflict",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct labeled project value(s) across 2 file(s)"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "identity.project_conflict",
+     "severity": "medium",
+     "title": "Project names conflict across files",
+     "evidence": [
+      {
+       "file": "d2a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "project: Atlas Rebrand"
+      },
+      {
+       "file": "d2b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "project name: Borealis Website"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "identity.project_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "D6",
+   "title": "Derived benign: same project, different case/label",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled project statements agree (\"Atlas Rebrand\")"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D7",
+   "title": "Derived: deadline conflict (ISO vs long form)",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct labeled deadline(s) across 2 file(s)"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "dates.deadline_conflict",
+     "severity": "medium",
+     "title": "Deadlines conflict across files",
+     "evidence": [
+      {
+       "file": "d3a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "deadline: 2026-11-03"
+      },
+      {
+       "file": "d3b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "due date: 10 November 2026"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "dates.deadline_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "D8",
+   "title": "Derived benign: same deadline in two formats",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled deadlines agree (2026-11-03)"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D9",
+   "title": "Derived: ambiguous numeric date",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled deadlines agree (2026-11-03)"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "file \"d3d.docx\" word/document.xml paragraph 1, line 1: date \"03/04/2026\" is ambiguous (day/month order), so it was not compared",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D10",
+   "title": "Derived: email domains differ",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct contact domain(s) across 2 file(s)"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "contacts.email_conflict",
+     "severity": "low",
+     "title": "Contact email addresses point at different organizations",
+     "evidence": [
+      {
+       "file": "d4b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "contact email: sam@contoso.example"
+      },
+      {
+       "file": "d4a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "email: anna.lee@northwind.example"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "contacts.email_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "D11",
+   "title": "Derived benign: two people at one domain",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "all labeled contact emails share the domain \"northwind.example\" (2 address(es))"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D12",
+   "title": "Derived: phone numbers differ",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct labeled phone number(s) across 2 file(s)"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "contacts.phone_conflict",
+     "severity": "low",
+     "title": "Phone numbers conflict across files",
+     "evidence": [
+      {
+       "file": "d5b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "tel: +44 20 7946 0111"
+      },
+      {
+       "file": "d5a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "phone: +44 20 7946 0958"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "contacts.phone_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "D13",
+   "title": "Derived benign: same phone, three notations",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (3 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "all labeled phone numbers resolve to one number (2 spelling(s))"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D14",
+   "title": "Derived: totals differ in one currency",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 conflicting labeled total(s) across 2 file(s)"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "every labeled total uses one currency (USD, 2 amount(s))"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "financial.total_conflict",
+     "severity": "medium",
+     "title": "Total amounts conflict across files",
+     "evidence": [
+      {
+       "file": "d6a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "total: $1,200.00"
+      },
+      {
+       "file": "d6b.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "grand total: $1,250.00"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "financial.total_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "D15",
+   "title": "Derived benign: same total twice",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "only one labeled total was found, so there is nothing to conflict"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "every labeled total uses one currency (USD, 1 amount(s))"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {}
+   }
+  },
+  {
+   "id": "D16",
+   "title": "Derived: same amount in two currencies",
+   "kind": "derived-edit",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (2 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled client statements agree ()"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Northwind Traders\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "labeled totals agree within their currency (€1,200.00, $1,200.00)"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 distinct currencies among labeled totals"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "financial.currency_mismatch",
+     "severity": "low",
+     "title": "Labeled amounts use different currencies",
+     "evidence": [
+      {
+       "file": "d6d.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "total: €1,200.00"
+      },
+      {
+       "file": "d6a.docx",
+       "locator": "word/document.xml paragraph 1, line 1",
+       "excerpt": "total: $1,200.00"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "financial.currency_mismatch": 1
+    }
+   }
+  },
+  {
+   "id": "N1",
+   "title": "Renamed: two finals of one base, one other base",
+   "kind": "derived-rename",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared 3 file(s) against 5 brief/requirement term(s); 0 share no term"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "FINDINGS",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared 1 shared filename base(s) across 3 file(s); 1 with more than one final candidate"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 0 draft/final pair(s); 1 base(s) with several finals were reported under competing finals instead"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Client\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "version.competing_finals",
+     "severity": "medium",
+     "title": "Multiple potential final versions detected",
+     "evidence": [
+      {
+       "file": "Quarterly_report_final.docx",
+       "locator": "file name",
+       "excerpt": "Quarterly_report_final.docx"
+      },
+      {
+       "file": "Quarterly_report_final_v2.docx",
+       "locator": "file name",
+       "excerpt": "Quarterly_report_final_v2.docx"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "version.competing_finals": 1
+    }
+   }
+  },
+  {
+   "id": "N2",
+   "title": "Renamed: one final with one draft; unrelated lone draft; brief does not say final",
+   "kind": "derived-rename",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared 1 shared filename base(s) across 3 file(s); 0 with more than one final candidate"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "FINDINGS",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "examined the filename base of 3 file(s); 1 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Client\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 0,
+     "detail": "3 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "version.draft_alongside_final",
+     "severity": "low",
+     "title": "Draft delivered alongside its final",
+     "evidence": [
+      {
+       "file": "Service_agreement_final.docx",
+       "locator": "file name",
+       "excerpt": "Service_agreement_final.docx"
+      },
+      {
+       "file": "Service_agreement_draft.docx",
+       "locator": "file name",
+       "excerpt": "Service_agreement_draft.docx"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "version.draft_alongside_final": 1
+    }
+   }
+  },
+  {
+   "id": "N3",
+   "title": "Renamed: final older than its draft (real metadata dates)",
+   "kind": "derived-rename",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared 1 shared filename base(s) across 2 file(s); 0 with more than one final candidate"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 1 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Client\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "1 file(s) whose metadata dates contradict their stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 1 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "version.draft_alongside_final",
+     "severity": "low",
+     "title": "Draft delivered alongside its final",
+     "evidence": [
+      {
+       "file": "Application_Index_final.xlsx",
+       "locator": "file name",
+       "excerpt": "Application_Index_final.xlsx"
+      },
+      {
+       "file": "Application_Index_draft.xlsx",
+       "locator": "file name",
+       "excerpt": "Application_Index_draft.xlsx"
+      }
+     ]
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "severity": "low",
+     "title": "Metadata dates are inconsistent with the stated revision order",
+     "evidence": [
+      {
+       "file": "Application_Index_final.xlsx",
+       "locator": "document properties (modified)",
+       "excerpt": "modified 2025-07-21T10:17:55Z (final by name)"
+      },
+      {
+       "file": "Application_Index_draft.xlsx",
+       "locator": "document properties (modified)",
+       "excerpt": "modified 2025-08-11T13:21:38Z (draft by name)"
+      }
+     ]
+    },
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "Application_Index_final.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      },
+      {
+       "file": "Application_Index_draft.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "version.draft_alongside_final": 1,
+     "dates.metadata_conflict": 1
+    }
+   }
+  },
+  {
+   "id": "N4",
+   "title": "Renamed: final newer than its draft",
+   "kind": "derived-rename",
+   "deterministic": true,
+   "complete": false,
+   "extractionFailures": [],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "the delivery has no brief, recipient or requirement text with enough terms to judge relevance"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared 1 shared filename base(s) across 2 file(s); 0 with more than one final candidate"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "examined the filename base of 2 file(s); 1 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Client\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 2 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "FINDINGS",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) had enough extractable text; compared 1 of 1 candidate pair(s); 1 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "SKIPPED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "no requirements are recorded on this delivery, so there is nothing to map files against"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "PASSED",
+     "considered": 2,
+     "excluded": 0,
+     "detail": "2 file(s) checked against the expected document format set; 0 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "version.draft_alongside_final",
+     "severity": "low",
+     "title": "Draft delivered alongside its final",
+     "evidence": [
+      {
+       "file": "Application_Index_final.xlsx",
+       "locator": "file name",
+       "excerpt": "Application_Index_final.xlsx"
+      },
+      {
+       "file": "Application_Index_draft.xlsx",
+       "locator": "file name",
+       "excerpt": "Application_Index_draft.xlsx"
+      }
+     ]
+    },
+    {
+     "rule": "duplicate.near_content",
+     "severity": "medium",
+     "title": "Duplicate content detected",
+     "evidence": [
+      {
+       "file": "Application_Index_final.xlsx",
+       "locator": "extracted text",
+       "excerpt": "5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5(2)(j) 5(2)(k) 5(2)(l) 5(2)(m) 5(2)(n) 5(2)(p) "
+      },
+      {
+       "file": "Application_Index_draft.xlsx",
+       "locator": "extracted text",
+       "excerpt": "model information any other media information 5(2)(a) 5(2)(b) 5(2)(c) 5(2)(d) 5(2)(e) 5(2)(f) 5(2)(g) 5(2)(h) 5(2)(i) 5("
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "relevance to the brief was not assessed: fewer than 5 meaningful terms are available",
+    "unmapped-file check was skipped: the delivery has no requirements"
+   ],
+   "expected": {
+    "findings": {
+     "version.draft_alongside_final": 1
+    }
+   }
+  },
+  {
+   "id": "N5",
+   "title": "Renamed/zipped: unmapped files and unusual types",
+   "kind": "derived-rename",
+   "deterministic": true,
+   "complete": true,
+   "extractionFailures": [
+    {
+     "file": "tool.exe",
+     "reasons": [
+      "\"exe\" appears to be a binary format with no deterministic text extraction."
+     ]
+    },
+    {
+     "file": "archive.zip",
+     "reasons": [
+      "\"zip\" appears to be a binary format with no deterministic text extraction."
+     ]
+    },
+    {
+     "file": "notes",
+     "reasons": [
+      "\"no extension\" appears to be a binary format with no deterministic text extraction."
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "rule": "brief.unrelated_file",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "compared 3 file(s) against 9 brief/requirement term(s); 0 share no term; 1 text-free asset(s) not assessed"
+    },
+    {
+     "rule": "brief.draft_deliverable",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "neither the brief nor any requirement states a final deliverable, so draft names are not a mismatch"
+    },
+    {
+     "rule": "version.competing_finals",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "no filename base is shared by more than one file (6 file(s) examined)"
+    },
+    {
+     "rule": "version.draft_alongside_final",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "examined the filename base of 6 file(s); 0 draft/final pair(s)"
+    },
+    {
+     "rule": "identity.client_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled client or company statement was found in any file"
+    },
+    {
+     "rule": "identity.recipient_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no file states a labeled client, so none contradicts the declared recipient \"Client\""
+    },
+    {
+     "rule": "identity.project_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled project statement was found in any file"
+    },
+    {
+     "rule": "dates.deadline_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled deadline date was found in any file"
+    },
+    {
+     "rule": "dates.metadata_conflict",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "compared metadata timestamps for 3 file(s); no contradiction with the stated revision order"
+    },
+    {
+     "rule": "contacts.email_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled contact email address was found in any file"
+    },
+    {
+     "rule": "contacts.phone_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled phone number was found in any file"
+    },
+    {
+     "rule": "financial.total_conflict",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled total amount with a readable currency was found in any file"
+    },
+    {
+     "rule": "financial.currency_mismatch",
+     "status": "PASSED",
+     "considered": 3,
+     "excluded": 3,
+     "detail": "no labeled total amount with an explicit currency was found in any file"
+    },
+    {
+     "rule": "duplicate.near_content",
+     "status": "PASSED",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "3 file(s) had enough extractable text; compared 3 of 3 candidate pair(s); 0 duplicate(s) found"
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "status": "FINDINGS",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "6 file(s) checked against 2 requirement(s); 4 mapped to none"
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "status": "FINDINGS",
+     "considered": 6,
+     "excluded": 0,
+     "detail": "6 file(s) checked against the expected document format set; 3 outside it"
+    }
+   ],
+   "findings": [
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "irs-fw9.pdf",
+       "locator": "file name",
+       "excerpt": "irs-fw9.pdf"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "tool.exe",
+       "locator": "file name",
+       "excerpt": "tool.exe"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "archive.zip",
+       "locator": "file name",
+       "excerpt": "archive.zip"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unmapped_file",
+     "severity": "low",
+     "title": "Unmapped file",
+     "evidence": [
+      {
+       "file": "notes",
+       "locator": "file name",
+       "excerpt": "notes"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "severity": "low",
+     "title": "Unusual file type",
+     "evidence": [
+      {
+       "file": "tool.exe",
+       "locator": "file name",
+       "excerpt": "tool.exe"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "severity": "low",
+     "title": "Unusual file type",
+     "evidence": [
+      {
+       "file": "archive.zip",
+       "locator": "file name",
+       "excerpt": "archive.zip"
+      }
+     ]
+    },
+    {
+     "rule": "anomaly.unexpected_type",
+     "severity": "low",
+     "title": "Unusual file type",
+     "evidence": [
+      {
+       "file": "notes",
+       "locator": "file name",
+       "excerpt": "notes"
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "file \"tool.exe\" was not extractable for package analysis: \"exe\" appears to be a binary format with no deterministic text extraction.",
+    "file \"archive.zip\" was not extractable for package analysis: \"zip\" appears to be a binary format with no deterministic text extraction.",
+    "file \"notes\" was not extractable for package analysis: \"no extension\" appears to be a binary format with no deterministic text extraction.",
+    "file \"tool.exe\" has no extractable text, so relevance to the brief was not assessed",
+    "file \"notes\" has no extractable text, so relevance to the brief was not assessed",
+    "1 asset(s) without extractable text (images, fonts, archives) were not assessed for relevance",
+    "files without an extension were reported as unusual; CAST does not guess their type from content here"
+   ],
+   "expected": {
+    "findings": {
+     "anomaly.unmapped_file": 4,
+     "anomaly.unexpected_type": 3
+    }
+   }
+  }
+ ]
+}

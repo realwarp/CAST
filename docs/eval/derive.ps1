@@ -30,9 +30,10 @@ function Edit-Docx([string]$base, [string]$dst, [string]$paragraph, [string]$com
       $e = $zip.GetEntry('docProps/app.xml')
       if (-not $e) { throw "no docProps/app.xml in $base" }
       $r = New-Object System.IO.StreamReader($e.Open(), [Text.Encoding]::UTF8); $xml = $r.ReadToEnd(); $r.Close()
-      if ($xml -match '<Company>.*?</Company>') { $xml = $xml -replace '<Company>.*?</Company>', "<Company>$company</Company>" }
-      elseif ($xml -match '<Company\s*/>') { $xml = $xml -replace '<Company\s*/>', "<Company>$company</Company>" }
-      else { $xml = $xml -replace '</Properties>', "<Company>$company</Company></Properties>" }
+      # handles <Company/>, <Company>x</Company> and the ap: prefixed forms
+      if ($xml -match '<(ap:)?Company>.*?</(ap:)?Company>') { $xml = $xml -replace '<((?:ap:)?)Company>.*?</(?:ap:)?Company>', ('<$1Company>' + $company + '</$1Company>') }
+      elseif ($xml -match '<(ap:)?Company\s*/>') { $xml = $xml -replace '<((?:ap:)?)Company\s*/>', ('<$1Company>' + $company + '</$1Company>') }
+      else { throw "no Company element in $base" }
       $e.Delete()
       $n = $zip.CreateEntry('docProps/app.xml')
       $w = New-Object System.IO.StreamWriter($n.Open(), (New-Object Text.UTF8Encoding($false))); $w.Write($xml); $w.Close()

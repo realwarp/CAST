@@ -1,0 +1,523 @@
+{
+  "note": "Manifest only. Documents are NOT committed; they live in <HOME>\\.kiro\\crew\\scratch\\real-eval (corpus/, derived/). All real files were downloaded from public URLs; none was uploaded anywhere. archive.zip hash depends on build time and may differ on rebuild. Packages that rename real files (N1-N5) are defined in packages.ts; they add no new files.",
+  "baseFileKey": {
+    "D": "midtier-schedule21-variation-form.docx",
+    "C": "mhra-serious-breach-form-v7.docx",
+    "A": "report-documentation-page.docx",
+    "B": "bduk-schedule-5.2-pricing.docx"
+  },
+  "real": [
+    {
+      "file": "irs-fw9.pdf",
+      "kind": "real",
+      "sourceUrl": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+      "licence": "US federal government work, public domain (not individually verified)",
+      "sha256": "2d420cbb4123dcf1fb82595b2359cfbb5d81f00b9df9d359fcc7af361d093f53",
+      "bytes": 140815,
+      "description": "IRS Form W-9 (Request for Taxpayer Identification Number), PDF"
+    },
+    {
+      "file": "irs-fw4.pdf",
+      "kind": "real",
+      "sourceUrl": "https://www.irs.gov/pub/irs-pdf/fw4.pdf",
+      "licence": "US federal government work, public domain (not individually verified)",
+      "sha256": "92444d8856ce55d9e25dca8b6d1420634fc68b11e1ab1f760916ea29ddd312b2",
+      "bytes": 208845,
+      "description": "IRS Form W-4 (Employee Withholding Certificate), PDF"
+    },
+    {
+      "file": "irs-f1099msc.pdf",
+      "kind": "real",
+      "sourceUrl": "https://www.irs.gov/pub/irs-pdf/f1099msc.pdf",
+      "licence": "US federal government work, public domain (not individually verified)",
+      "sha256": "38051fe1cdce8fac5183a7e7b182b1a0de590dcfec3e4f66a156eba3f98943fa",
+      "bytes": 561788,
+      "description": "IRS Form 1099-MISC with instructions, PDF"
+    },
+    {
+      "file": "irs-f4506t.pdf",
+      "kind": "real",
+      "sourceUrl": "https://www.irs.gov/pub/irs-pdf/f4506t.pdf",
+      "licence": "US federal government work, public domain (not individually verified)",
+      "sha256": "4de7303eee766f31deb9afbb66aa538e8e04909d31307c494b328e69fbbe634e",
+      "bytes": 680124,
+      "description": "IRS Form 4506-T (Request for Transcript of Tax Return), PDF"
+    },
+    {
+      "file": "gsa-invoice-upload-template-2024.pdf",
+      "kind": "real",
+      "sourceUrl": "https://gsa.gov/system/files/OASIS%20CPRM_Prices%20Paid%20Data_Inv%20Upload%20Template%202024.05.pdf",
+      "licence": "US federal government work, public domain (not individually verified)",
+      "sha256": "52595568000cc7d205e0abd96eacfca13f5003e22c12ed3b4674aca1c8ce8806",
+      "bytes": 1783809,
+      "description": "GSA OASIS prices-paid invoice upload template guide, PDF"
+    },
+    {
+      "file": "msc-list-of-changes-v2.2.pdf",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "67b483c24e79a175a4c2fdfd/List_of_Changes_-_MSC_v2.2_2025.pdf",
+      "sha256": "6921ee933cb48a3e367656b55820f05ad9b88f1a6079b23184a6d9e11d95b5e9",
+      "bytes": 450791,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "msc-core-terms-v2.2A.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "68af256b969253904d1558e5/MSC_-_Core_Terms_-_E_W_-_Word_v2.2A_2025.DOCX",
+      "sha256": "43c7e8b70daf21779253921143b6bc71419ec3b59dba1071469cdc5f557a7f8e",
+      "bytes": 177274,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "bduk-schedule-5.2-pricing.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5a7f2522ed915d74e6228a9d/BDUK_New_Procurement_Pipeline_template_-_Schedule_5.2__Wholesale_Access_Pricing__V1.0.DOCX",
+      "sha256": "30c75cc91020eaee73db6ef4dd748ccc0d75bbaa8ac2c38033b5746b930c6842",
+      "bytes": 21533,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "mhra-presubmission-notification-form.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "66fbecddc71e42688b65ef5c/Pre-submission_Notification_Form.docx",
+      "sha256": "bc727f986a5e22240e31ac2cbe14ec40750b63fb73cf54a2341c8b0d098026a9",
+      "bytes": 268735,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "report-documentation-page.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "67b887a94ad141d9083533da/Report_documentation_page_gov_uk_version.docx",
+      "sha256": "aca731acf0eb0b69db4c1a5ee77bb2b6b5e20b83e020424c7ad21b94a7862056",
+      "bytes": 67954,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "mhra-serious-breach-form-v7.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5f22f5a6d3bf7f1b13f64f88/Notification_of_Serious_Breach_Form_v7.docx",
+      "sha256": "070a91775bf37ff3ebf6234e181a34a0d6d66467b4b92f2d6d268cd7448c98cb",
+      "bytes": 233171,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "sustainable-warmth-mou-draft.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "60c8a7ece90e0743acb7a1ed/sustainable-warmth-mou-draft.docx",
+      "sha256": "48a91ac3b3156ae63e5362c5a80cfd20b2ba8ea6edb35070cfad5bd5160acf1b",
+      "bytes": 371435,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "s55-appendix1-checklist-july2026.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "6a671fb91557992b0f3dba4f/Appendix_1_s55_checklist_EXTERNAL_July_2026.docx",
+      "sha256": "4aa34a0172498e0a9715b45cc9992add52aba839811e76e3b6a095320680a6a3",
+      "bytes": 95399,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "s55-appendix1-checklist-july2026_1.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "6a6721e41557992b0f3dba52/Appendix_1_s55_checklist_EXTERNAL_July_2026_1.docx",
+      "sha256": "4aa34a0172498e0a9715b45cc9992add52aba839811e76e3b6a095320680a6a3",
+      "bytes": 95399,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "s55-appendix2-checklist-may2025-a.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "683842e6e0f10eed80aafac9/13076_-_25_05_15_Appendix_2_S55_checklist_EXTERNAL_-_May_2025.docx",
+      "sha256": "edf00f217c2fcc426b9518d070ca3a0a40430fe8cd90e9318cc498d925d72ce6",
+      "bytes": 89147,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "s55-appendix2-checklist-may2025-b.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "68a725d9969253904d155758/Appendix_2_S55_checklist_EXTERNAL_May_2025.docx",
+      "sha256": "db695a4615e8fcd131419566b2f700ce0c31bf59c1b386402c8376d007cdb8cb",
+      "bytes": 99329,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "nndr-claims-template.xlsx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "69ca896895a323ea3496ed3f/NNDR_claims_template_for_billing_authorities.xlsx",
+      "sha256": "8e0a5570f69b5371da1f63d2224df4094f9f013dba08d2a182549cc52c38fcf1",
+      "bytes": 78355,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "bduk-suppliers-intention-v4.xlsx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5a80b618e5274a2e8ab51baf/160916_Suppliers_with_intention_to_participate_in_upcoming_BDUK_procurements_v4.0.xlsx",
+      "sha256": "47f4cee09501f43057ca18fb93cb114f2f7e182c07760367733b69b28092da15",
+      "bytes": 11637,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "process-timelines-appendix-a.xlsx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "69579f70e8f9a8d94d8d1908/Appendix_A_Process_Timelines.xlsx",
+      "sha256": "e83a2ad3aef3c7a4c10383cf0296f0aee392f20db9d5fcc402d967af0b5b1eb3",
+      "bytes": 82092,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "welsh-app-index-aug2025.xlsx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "6899ee9e586f9c9360656a97/WELSH_-_Appendix_1_Application_Index_-_Template_-_Aug_2025.xlsx",
+      "sha256": "0ee08b5a3479dd1196f52d0b5177e98212c30294530ed29fbcda3b48fc6fe9ca",
+      "bytes": 81084,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "welsh-app-index-jul2025.xlsx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "687e400fae8555bab409a048/WELSH_-_Appendix_1_Application_Index_-_Template_-_July_2025.xlsx",
+      "sha256": "7f04833d137b4447eae785adf950eb7333932101b00c3e72fbbae9fb8514d307",
+      "bytes": 79375,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "welsh-app-index-nov2025.xlsx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "6931ae480cf0b7e681ff4281/WELSH_-_Appendix_1_Application_Index_-_Template_-_Nov_2025.xlsx",
+      "sha256": "c6d17ce3b39771b10965f0a0192dd2fc9462dee60bd600151c9516e523e086c9",
+      "bytes": 79932,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "slides-ccg-standard.pptx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5a755630e5274a3cb28699f0/CCG_standard_slide_set.pptx",
+      "sha256": "5cc89afe96ca38b52e18c4bb7798db52d61ca49f0cca22873a82c806707180bd",
+      "bytes": 1630304,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "slides-hwboard-standard.pptx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5a7f8201e5274a2e8ab4c988/HWBoard_standard_slide_set.pptx",
+      "sha256": "54e5e3c07ddd5442f81060882f67403aabb500ef13863087e4062fb82628daa5",
+      "bytes": 1618532,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "slides-high-blood-pressure.pptx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5a7f5e78ed915d74e622a0af/Tackling_high_blood_pressure_-_standard_slide-set.pptx",
+      "sha256": "1d3ddf0a4a562d466e9de04241a5936313eb101d8bfeda27b9cbbec7838fbeb8",
+      "bytes": 1844726,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "midtier-schedule21-variation-form.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "67b490e34e79a175a4c2fe46/Mid-Tier_Schedule_21__Variation_Form__Word_v1.3_2025.DOCX",
+      "sha256": "9a685a55c57776e80c1002c4d1e58253b1ff9a58a0275d3b9fea35da24abd46a",
+      "bytes": 31659,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "purchase-order-terms.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "63b83d468fa8f55e2ed42344/purchase_order_terms_and_conditions.docx",
+      "sha256": "9df22b5e65d7f051ab015f84e5b49a90298ca99313d57d02b36fbe5293d8fac4",
+      "bytes": 37479,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "collab-purchase-order-terms.docx",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "5a7f59dbed915d74e33f5e55/collaborative_purchase_order_terms_and_conditions.docx",
+      "sha256": "064161cfdf874ff2b76f72cc23653560a8bfc903ced29ca761e2e0614a35d4aa",
+      "bytes": 41800,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "vessel-licence-eu-var8-2024-11.pdf",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "672debb80207c4664564ce84/UK_Foreign_Vessel_Licence__EU__Var_8_20241111_Conditions.pdf",
+      "sha256": "21fdf2f226850aabec7396dd058815c508addfcaf1380950b48ebf18dd61c5e6",
+      "bytes": 298595,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    },
+    {
+      "file": "vessel-licence-eu-var9-2024-12.pdf",
+      "kind": "real",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/",
+      "licence": "6759695278973003bbfaec87/UK_Foreign_Vessel_Licence__EU_Vessels__Variation_9_Conditions_16_December_2024.pdf",
+      "sha256": "8c7587db9388d7267e4c7eef035d287e4c84d68d1b28f383de030615c3f9c7e6",
+      "bytes": 305446,
+      "description": "Open Government Licence v3.0 (GOV.UK default; no other licence seen on the publishing page; not individually verified)"
+    }
+  ],
+  "derived": [
+    {
+      "file": "d1a.docx",
+      "kind": "derived-edit",
+      "baseFile": "report-documentation-page.docx",
+      "alteration": "Added first paragraph \"Client: Northwind Traders Ltd.\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "9e3487fc3716fe628798d10dd16671439c82e03c451da3d20f1d324dd377177f",
+      "bytes": 66709
+    },
+    {
+      "file": "d1b.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added first paragraph \"Client: Contoso Ltd\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "f158dd4b03f7607f63f283330f55def13fb37740a8566b75113a01fe50ea0700",
+      "bytes": 20779
+    },
+    {
+      "file": "d1d.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added first paragraph \"Prepared for: northwind traders\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "8ac0fc36b40954bf3960e9ad670d93216615fb5cf38a5e3d1af2d40fd4f3f7c8",
+      "bytes": 20787
+    },
+    {
+      "file": "d1e.docx",
+      "kind": "derived-edit",
+      "baseFile": "mhra-serious-breach-form-v7.docx",
+      "alteration": "Added first paragraph \"Customer: Northwind Traders Limited\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "0826b4d1e43f31aa79bf2a9a4192e1d37d739d020e986368023e3b8d5a63fad2",
+      "bytes": 231870
+    },
+    {
+      "file": "d1f.docx",
+      "kind": "derived-edit",
+      "baseFile": "midtier-schedule21-variation-form.docx",
+      "alteration": "Set docProps/app.xml Company to \"Contoso Ltd\"; body unchanged",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "cb3b29e9e7f479c0b4c627e62f64d9ebc3b8037dc8a23e44396d58929c0e52ee",
+      "bytes": 31399
+    },
+    {
+      "file": "d2a.docx",
+      "kind": "derived-edit",
+      "baseFile": "report-documentation-page.docx",
+      "alteration": "Added \"Project: Atlas Rebrand\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "1c2956f24578101c848a771c806793a2b199b8c174ca2db33c236187cbc1e16f",
+      "bytes": 66703
+    },
+    {
+      "file": "d2b.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added \"Project name: Borealis Website\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "caf8f11086f8d7e7d997b9829cab5fb3d231ca4f11d317abd436679481244540",
+      "bytes": 20783
+    },
+    {
+      "file": "d2c.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added \"Project: Atlas Rebrand\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "57564ae7a67a6fb6cfb536fc61829986f2a09759668fed8723ca478c213aa98f",
+      "bytes": 20778
+    },
+    {
+      "file": "d2d.docx",
+      "kind": "derived-edit",
+      "baseFile": "mhra-serious-breach-form-v7.docx",
+      "alteration": "Added \"Project title: ATLAS REBRAND\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "ce80c3d5f1b5e7093fc8d0cb46bdded23d34e01eefd1b1fbad5df9deb0c1d502",
+      "bytes": 231865
+    },
+    {
+      "file": "d3a.docx",
+      "kind": "derived-edit",
+      "baseFile": "report-documentation-page.docx",
+      "alteration": "Added \"Deadline: 2026-11-03\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "03947ebb18e6973a36a42c78a4af48c614db932a657df3358ac97cee4cda2977",
+      "bytes": 66699
+    },
+    {
+      "file": "d3b.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added \"Due date: 10 November 2026\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "72a149a4e589976996f5586becad85394e63cced3f6ddfcbfa9b6edf6360c183",
+      "bytes": 20783
+    },
+    {
+      "file": "d3c.docx",
+      "kind": "derived-edit",
+      "baseFile": "mhra-serious-breach-form-v7.docx",
+      "alteration": "Added \"Delivery date: November 3, 2026\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "576468f38ce9205019a22a1454520a73db7e92bf6d01b86803fe335753d02843",
+      "bytes": 231867
+    },
+    {
+      "file": "d3d.docx",
+      "kind": "derived-edit",
+      "baseFile": "midtier-schedule21-variation-form.docx",
+      "alteration": "Added \"Deadline: 03/04/2026\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "a969b2e66f437d4a770a91c0fc52ff7e034538c691a0ef1aa9cf5b5e4e436f3f",
+      "bytes": 31661
+    },
+    {
+      "file": "d4a.docx",
+      "kind": "derived-edit",
+      "baseFile": "report-documentation-page.docx",
+      "alteration": "Added \"Email: anna.lee@northwind.example\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "0a624ce2e99ca05dcdd3297b29017b4749cd3a8a0a0ed6018ac1c2441163276c",
+      "bytes": 66712
+    },
+    {
+      "file": "d4b.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added \"Contact email: sam@contoso.example\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "92df25ac09246b44ea3fa3e617994af80868d0d62342382c7a267cf14ae3252f",
+      "bytes": 20791
+    },
+    {
+      "file": "d4c.docx",
+      "kind": "derived-edit",
+      "baseFile": "mhra-serious-breach-form-v7.docx",
+      "alteration": "Added \"E-mail: bo@northwind.example\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "fc5824bcfb0507d44865e38fce21dd413fa7ad9fa8bb9953875cd73e19473bfc",
+      "bytes": 231869
+    },
+    {
+      "file": "d5a.docx",
+      "kind": "derived-edit",
+      "baseFile": "report-documentation-page.docx",
+      "alteration": "Added \"Phone: +44 20 7946 0958\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "1f3474f36f4d6126d272d0077943a0cbfaf97087a31ce84af996744b5b6099ff",
+      "bytes": 66704
+    },
+    {
+      "file": "d5b.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added \"Tel: +44 20 7946 0111\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "f449b1265aa17475c39b0f1290641a59bdec9caf4f50c9da13a2269e4ea13038",
+      "bytes": 20782
+    },
+    {
+      "file": "d5c.docx",
+      "kind": "derived-edit",
+      "baseFile": "mhra-serious-breach-form-v7.docx",
+      "alteration": "Added \"Telephone: 0044 20 7946 0958\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "e8a71b50cf481df4403f7866ebda84b3c5da38a7933fbecc225e687ae08aeba8",
+      "bytes": 231863
+    },
+    {
+      "file": "d5d.docx",
+      "kind": "derived-edit",
+      "baseFile": "midtier-schedule21-variation-form.docx",
+      "alteration": "Added \"Mobile: 020 7946 0958\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "1fa79f62c3b315e46927641fe8719c7e615b73a39b03cd78e70b55bbbf000102",
+      "bytes": 31662
+    },
+    {
+      "file": "d6a.docx",
+      "kind": "derived-edit",
+      "baseFile": "report-documentation-page.docx",
+      "alteration": "Added \"Total: $1,200.00\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "e6ec88e9d4bff6b35f35ce4dec0dd6be0cd5b0cf67e622fb27e20e6335737199",
+      "bytes": 66701
+    },
+    {
+      "file": "d6b.docx",
+      "kind": "derived-edit",
+      "baseFile": "bduk-schedule-5.2-pricing.docx",
+      "alteration": "Added \"Grand total: $1,250.00\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "f0045d61a7c05267323614181741d6e2c0fc1605b0b7d3e354cb8613431c7c28",
+      "bytes": 20787
+    },
+    {
+      "file": "d6c.docx",
+      "kind": "derived-edit",
+      "baseFile": "mhra-serious-breach-form-v7.docx",
+      "alteration": "Added \"Total due: $1,200.00\"",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "103543b78a5d66305b30fa11388d0ddfb403fb8358d7c91a835429e931757644",
+      "bytes": 231860
+    },
+    {
+      "file": "d6d.docx",
+      "kind": "derived-edit",
+      "baseFile": "midtier-schedule21-variation-form.docx",
+      "alteration": "Added \"Total: EUR-sign 1,200.00\" (euro symbol)",
+      "note": "DERIVED, not a real document. All values are invented example values. Built by docs/eval/derive.ps1.",
+      "sha256": "1bfab23ec9b2392cfd8e010cc476d1c5ebbfd4651f725dfc2410e622c54783bf",
+      "bytes": 31666
+    },
+    {
+      "file": "tool.exe",
+      "kind": "derived-rename",
+      "baseFile": "irs-fw4.pdf",
+      "alteration": "Byte-identical copy renamed to .exe (still a PDF; not executable)",
+      "sha256": "92444d8856ce55d9e25dca8b6d1420634fc68b11e1ab1f760916ea29ddd312b2",
+      "bytes": 208845
+    },
+    {
+      "file": "notes",
+      "kind": "derived-rename",
+      "baseFile": "purchase-order-terms.docx",
+      "alteration": "Byte-identical copy renamed with no extension",
+      "sha256": "9df22b5e65d7f051ab015f84e5b49a90298ca99313d57d02b36fbe5293d8fac4",
+      "bytes": 37479
+    },
+    {
+      "file": "archive.zip",
+      "kind": "derived-rename",
+      "baseFile": "irs-fw9.pdf",
+      "alteration": "ZIP archive (created by derive.ps1) wrapping the unmodified PDF",
+      "sha256": "03af63966a92753172c0e1ea80d8db25d092ce2acef3541e3ed2d8e776ded844",
+      "bytes": 120273
+    }
+  ]
+}
