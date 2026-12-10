@@ -98,8 +98,8 @@ There is no AI feature and no `ai` package; no network access is used.
 
 ## Tests
 
-- The suite runs with `bun test` from the repo root (724 tests / 10150 expect
-  calls across 50 files at HEAD `f7fd075`, 2026-12-09). Unit tests live next to the code
+- The suite runs with `bun test` from the repo root (740 tests / 10194 expect
+  calls across 52 files, 0 fail, at HEAD `6981e0d`, 2026-12-11). Unit tests live next to the code
   (`packages/**/*.test.ts`, `apps/server/src/*.test.ts`, `apps/web/src/*.test.ts`).
 - `packages/synth` builds the synthetic PDF/OOXML/image/ZIP fixtures used by the
   tests programmatically — fixtures are code, never hand-edited binary blobs. The
@@ -114,7 +114,9 @@ There is no AI feature and no `ai` package; no network access is used.
   plus end-to-end browser passes with Playwright/system Chrome
   (`apps/web/e2e/full-journey.mjs`, `apps/web/e2e/release-record.journey.mjs`; see
   `docs/FINAL-QA.md`, `docs/PHASE5-VERIFICATION.md` and earlier phase records for
-  results and limits). They are scripts, not part of `bun test`.
+  results and limits). They are scripts, not part of `bun test`. The cross-browser
+  journey and axe runs (Chrome, Edge, Firefox, WebKit) are in
+  `docs/R6-BROWSER-A11Y-VERIFICATION.md`; its scripts are under `docs/verification-r6/`.
 - Run `bun run typecheck` before committing anything: it typechecks all
   ten workspaces (strict, `noUncheckedIndexedAccess`).
 

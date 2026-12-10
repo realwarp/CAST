@@ -12,7 +12,8 @@ a malicious ZIP or document to:
 - Read or write files outside the import location (path traversal).
 - Exhaust memory/disk/CPU (zip bombs, decompression bombs, entity expansion).
 - Smuggle executable content.
-- Inject instructions into the AI layer (prompt injection).
+- Inject instructions into an AI layer (prompt injection). No AI layer exists in the
+  product today (see section 10), so this threat does not apply to the built code.
 - Leak content through logs, metadata or external requests.
 
 The user of CAST is trusted (single-user local tool). **Anyone who can reach the CAST
@@ -23,7 +24,7 @@ HTTP port has full access** — see Limitations.
 ### 1. File ingestion
 
 - Files are accepted only through the CAST API into a controlled per-delivery directory
-  (`<data>/deliveries/<id>/files`). The API never accepts a server-side filesystem path
+  (`<data>/files/<deliveryId>/<relative path>`). The API never accepts a server-side filesystem path
   from the client — only bytes + a client-side filename.
 - Filenames are sanitized: path components are stripped/rejected (`..`, absolute paths,
   drive letters, UNC), control characters and reserved names are neutralized, length is
@@ -31,6 +32,10 @@ HTTP port has full access** — see Limitations.
 - Per-file and per-delivery size limits are enforced during streaming upload; oversized
   uploads are rejected with a clear error, not truncated silently.
 - Duplicate detection by SHA-256 (same content imported twice is flagged, not re-stored).
+- A second upload to a path that already exists (compared case-insensitively) is refused
+  with 409 `path_exists`; it never overwrites the first file's bytes.
+- More than 256 files in one multipart request is refused with 413, not silently cut
+  (SECURITY-REVIEW F10). File names that sanitize to nothing are refused with 400 (F8).
 
 ### 2. Format validation
 
@@ -69,7 +74,12 @@ Imported files are opened read-only by parsers. CAST never:
 
 ### 5. Contained processing
 
-Parsing happens in memory with hard byte/count/depth limits; nothing extracted is
+Parsing happens in memory with hard byte/count/depth limits. PDF stream inflation is
+capped at 32 MiB of output per file (`PDF_INFLATE_CAP_BYTES`); a PDF over the cap is not
+parsed and is reported as not fully inspected, never as clean (SECURITY-REVIEW F1).
+Limit: only plain Flate streams are measured; a stream behind a filter chain (for
+example ASCII85 then Flate) is not, so that cap is not complete protection.
+Findings are written in one transaction per batch (F2); nothing extracted is
 written outside the per-delivery data directory, and nothing is executed. No
 system temp directory sprawl. If the process crashes mid-scan, the next boot
 settles orphaned QUEUED/SCANNING runs as FAILED (recorded limitation, never a
@@ -85,12 +95,16 @@ absolute server paths.
 - Never logs document text, extracted content, passwords, API keys or full filenames of
   evidence excerpts beyond what is needed.
 - Structured logs contain events and ids, not content.
+- The server log prints only start-up lines, scan-recovery warnings and unhandled errors.
+  An unhandled error can print a local absolute path and a stack trace to the server
+  console (never to the client; client errors are generic).
 
 ### 8. Secrets
 
-- API keys are read from environment variables at request time; CAST stores only the
-  variable *name* in settings.
-- Keys are never written to the database, manifests, reports or logs.
+- CAST has no API keys, tokens or provider settings. No AI or other network service is
+  configured, so there is nothing of that kind to store.
+- If a future layer adds one, keys must come from environment variables and never be
+  written to the database, manifests, reports or logs.
 
 ### 9. Display safety (XSS)
 
@@ -98,7 +112,11 @@ All extracted strings (filenames, metadata, document text, AI text) are treated 
 untrusted and escaped/rendered as text in the UI. The report generator escapes by
 default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 
-### 10. AI layer
+### 10. AI layer (not built)
+
+**There is no AI layer in the product.** No `ai` package, no provider code, no network
+call. The rules below are requirements any future AI layer would have to meet. They
+describe no control that exists today.
 
 - **Prompt injection**: extracted document content is placed inside clearly delimited
   data sections and the system prompt states that document text is data, not
@@ -113,8 +131,12 @@ default. No `dangerouslySetInnerHTML` with raw document content anywhere.
 
 ### 11. Network
 
-- The API binds to `127.0.0.1` by default (localhost only).
-- No telemetry, no outbound calls unless the user explicitly configures an AI provider.
+- The API binds to `127.0.0.1` by default. A `CAST_HOST` that is not a loopback address
+  (`127.0.0.1`, `localhost`, `::1`) is refused at start, in `bun run start` and when the
+  server is run directly (`assertLoopbackHost` in `apps/server/src/config.ts`; SECURITY-REVIEW F5).
+- JSON and static-file responses send `frame-ancestors 'none'` and `X-Frame-Options: DENY`,
+  so another site cannot embed the UI (F6).
+- No telemetry and no outbound calls. The product makes none.
 
 ### 12. Release decisions and triage integrity
 

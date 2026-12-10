@@ -5,6 +5,8 @@ decided. They are not bugs and not gaps to be closed by default. Each entry says
 code does today (with file:line at HEAD `ccd586b`), what was decided, and what would reopen
 the decision. Engineering decisions stay in `docs/DECISIONS.md`.
 
+Re-checked at HEAD `6981e0d` (2026-12-11): the policy version, the deletion route and tombstone table, the NOT_SCANNED message in `scan.ts`, the `evaluate.ts` message and the `inspectors` list still match the text. Line numbers below are from `ccd586b` and may be a few lines off; later commits changed only web and intelligence code.
+
 Release policy stays at **v1.0.0** (`packages/release-engine/src/policy.ts:23`). Nothing here
 changes it.
 

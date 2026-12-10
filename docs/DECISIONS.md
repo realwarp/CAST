@@ -56,6 +56,9 @@ every inspector.
 not one enormous function. Splitting archives, intelligence, AI and reports keeps each
 concern testable in isolation.
 
+**Status at HEAD 6981e0d:** the `ai` and `reports` packages were never built. The package set is
+`shared`, `core`, `inspectors`, `archive`, `release-engine`, `intelligence`, `release-record` and `synth`.
+
 ## D6. ESM + workspace-internal imports compiled per app (no bundler for server)
 
 **Decision:** Strict TypeScript, ESM, `tsc` build for the server. The web app uses Vite.
@@ -74,6 +77,9 @@ paths.
 **Reason:** ZIP content is fully attacker-controlled. This is the highest-risk import
 surface in the product (zip bombs, path traversal, malicious filenames).
 
+**Status at HEAD 6981e0d:** the limits exist in `packages/archive/src/limits.ts` (ratio 200:1, 10,000 entries,
+256 MiB per entry, 1 GiB total). Nested ZIPs are not opened at all, so no nesting-depth limit is needed. ZIP is read only inside OOXML files.
+
 ## D8. AI is optional and evidence-grounded; deterministic path must work without it
 
 **Decision:** All inspection, package intelligence, and release decisions function with
@@ -83,12 +89,16 @@ cross-file inference — always schema-validated and marked `inferred`.
 **Reason:** The product promise is evidence, not AI assertion. It also keeps the local-
 only mode genuinely useful (no network dependency).
 
+**Status at HEAD 6981e0d:** the optional AI layer was never built. Only the "works with zero AI" half of this decision is in the code.
+
 ## D9. API keys only via environment variables, never stored
 
 **Decision:** Provider config references environment variable *names* (like FLUX does).
 No key values are persisted to disk, logs, manifests or reports.
 
 **Reason:** Standard secret-handling practice; matches WARP ecosystem conventions.
+
+**Status at HEAD 6981e0d:** no provider config exists, so there are no key names or values anywhere in the code. This is a rule for a future AI layer.
 
 ## D10. Fixture-driven testing with programmatically generated synthetic documents
 
@@ -123,6 +133,8 @@ structured findings, not original files).
 
 **Reason:** The product processes confidential documents; privacy is a first-class
 feature, not a footnote.
+
+**Status at HEAD 6981e0d:** there is no external provider and no opt-in. File bytes never leave the machine because the product makes no outbound call.
 
 ## D14. No authentication for the local MVP
 
@@ -367,7 +379,7 @@ The delete trigger aborts unless a row for the event's `delivery_id` exists in
 removes it before COMMIT, so the guard never persists and a rollback discards it. The database
 also gets an `integrity_check` on every open (refuse to run on failure) and
 `PRAGMA user_version` = 1 (older DBs are upgraded in place by the existing idempotent steps;
-a newer version is refused).
+a newer version is refused). The version is now 2 (D37).
 
 **Reason:** SQLite triggers cannot read temp tables or connection state, so a guard table is
 the smallest way to allow the D35 delete and nothing else. Alternatives rejected: dropping and

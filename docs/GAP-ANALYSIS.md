@@ -10,6 +10,26 @@ scratch scripts are not committed. Another worker is editing `packages/core` and
 for the cascade-delete fix; delivery deletion and orphaned child rows are therefore **not**
 re-listed here (known gap, `SECURITY.md` section 15, `PHASE5-VERIFICATION.md` section 7).
 
+## Status at HEAD 6981e0d (added 2026-12-11)
+
+The analysis below is kept as written at `1e4001d`. Status now, from the current source:
+
+| # | Status |
+|---|---|
+| G1 | Fixed: a second upload to an existing path (case-insensitive) is refused with 409 `path_exists` (`apps/server/src/ingest.ts`). |
+| G2 | Not fixed, by owner decision. No acknowledgement action exists. A file with no inspector keeps the run incomplete, so READY is unreachable (`PRODUCT-DECISIONS.md` PD3; TXT/CSV/ZIP design in `DESIGN-TEXT-CSV-ZIP.md`, not built). The engine message still mentions a "policy-permitted exception" that does not exist. |
+| G3 | Fixed: one Host/Origin check for every request, JSON bodies required (`apps/server/src/boundary.ts`, `routes.ts`). |
+| G4 | Not built, by owner decision: no bulk triage (`PRODUCT-DECISIONS.md` PD1). |
+| G5 | Default lowered to 64 MB (`config.ts`). The 25x figure was not re-measured. |
+| G6 | Fixed: `README.md`, `bun run start` (one port), corrected env table. |
+| G7 | Fixed for (a), (b), (c): audit triggers, integrity check at open, `user_version` (now 2), `BACKUP-RECOVERY.md`. One exception by design: deleting a delivery removes its audit rows and leaves one `deletion_records` row (D36, D37). |
+| G8 | Fixed: folder import with relative paths (`webkitdirectory`, `api.ts`). |
+| G9 | Fixed: see `A11Y-REVIEW.md`. |
+| G10 | Open: still no error boundary in `apps/web/src`. |
+| G11 | Open: raw `.zip` is still not opened. |
+
+Statements in the body now out of date: "Another worker is editing ... cascade-delete" and the orphaned-rows gap (fixed, D35); "Full bun test ... were not run" (run at HEAD 6981e0d: 740 pass, 0 fail).
+
 Severity: **Critical** = CAST can state something false about the package. **High** = the
 workflow cannot reach its goal or a boundary is open. **Medium** = real operator cost or risk,
 workaround exists. **Low** = minor.

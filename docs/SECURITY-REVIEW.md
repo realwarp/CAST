@@ -5,6 +5,25 @@ This is a bounded review, not a certification. It does not show the product is s
 
 Method: read the code, then ran hostile inputs against a real server on a scratch data directory (random loopback port, own web dir). The server was stopped and the scratch data deleted afterwards. No product code was changed. Windows, Bun 1.4.4, Node 22.15.
 
+## Status at HEAD 6981e0d (added 2026-12-11)
+
+The text below is the review as written at `b97989a`. It is kept unchanged as a record. Later commits changed the code. Status read from git history and the current source; fixed items have a regression test in the repo, but the timings in F2/F3 were not measured again.
+
+| # | Status | Where |
+|---|---|---|
+| F1 | Fixed, with a limit. PDF Flate streams are capped at 32 MiB of output; over the cap the file is not parsed and is reported as failed/not fully inspected. Streams behind a filter chain are not measured (code comment in `pdf.ts`). | `2336050`, `packages/inspectors/src/pdf.ts` |
+| F2, F3 | Fixed in code: `appendFindings` writes in one transaction. The 4 s, 16.5 s and 12 s timings were not re-measured. | `2336050`, `repository.ts` |
+| F4 | Fixed: one `deletion_records` row stays after a delete (D37). | `ccd586b` |
+| F5 | Fixed: `CAST_HOST` must be loopback in every start mode (`assertLoopbackHost`). Data directory permissions are still the OS default. | `545c6b6`, `config.ts` |
+| F6 | Fixed: `frame-ancestors 'none'` and `X-Frame-Options: DENY` on JSON and static responses. | `545c6b6`, `router.ts`, `static.ts` |
+| F7 | Open by design: `actor` is as typed. Documented in `SECURITY.md`. | `545c6b6` |
+| F8, F9 | Fixed: 400 instead of 500. | `545c6b6` |
+| F10 | Fixed: over 256 files in one upload gives 413. | `545c6b6`, `multipart.ts` |
+| F11 | Open: `decision_records`, `findings`, `files` still have no triggers. | `repository.ts` |
+| F12 | Open by design (PD2). | `PRODUCT-DECISIONS.md` |
+
+Statements in the body that are now out of date: the F4 "Nothing records the deletion", the F5 "`CAST_HOST` accepts any address", the F8 line `ingest.ts:75/157`, and the "no `frame-ancestors`" notes. Line numbers cite `b97989a`.
+
 ## Summary
 
 | # | Finding | Rating |

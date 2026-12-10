@@ -240,7 +240,8 @@ envelope `{ "error": { "code", "message" } }`:
 | POST | `/api/deliveries` | Create a delivery (name, recipient, brief, restricted terms, notes) |
 | GET | `/api/deliveries/:id` | Full workspace bundle: delivery + requirements + files + audit + `scanStatus` + `scanCurrent` (latest full run incl. `packageAnalysis`) + `scanHistory` |
 | PATCH | `/api/deliveries/:id` | Edit delivery fields (partial patch) |
-| DELETE | `/api/deliveries/:id` | Delete delivery, its files and history, including its audit rows (D35, D36). Release records stay. |
+| DELETE | `/api/deliveries/:id` | Delete delivery, its files and history, including its audit rows (D35, D36). Optional JSON body `{ actor, reason }`. Writes one `deletion_records` row (id, time, actor, reason; no content; D37). Release records stay. |
+| GET | `/api/deletions` | `{ deletions }`: the deletion records, read-only. Any other method gets 405 (D37). |
 | GET | `/api/deliveries/:id/files` | List stored files |
 | POST | `/api/deliveries/:id/files` | Import files (multipart, streamed, byte-counted) |
 | DELETE | `/api/deliveries/:id/files/:fileId` | Remove a stored file |
@@ -270,7 +271,9 @@ envelope `{ "error": { "code", "message" } }`:
 | PATCH | `/api/findings/:id/decision` | Record triage decision (`resolved` / `dismissed` / `accepted_risk`; mandatory reason + actor + policy version). Finding itself is never mutated; audited |
 
 Every request, including static files, passes one Host/Origin check (loopback names
-only, else 403), and JSON routes require `application/json` (else 415). When
+or the configured loopback host, else 403), and request bodies other than multipart
+uploads require `application/json` (else 415). The server refuses to start on a
+non-loopback `CAST_HOST`. JSON and static-file responses carry `frame-ancestors 'none'` and `X-Frame-Options: DENY`. When
 `CAST_WEB_DIR` is set (`bun run start`), non-`/api` GET requests serve the built web
 app and extension-less paths fall through to the SPA's `index.html`; otherwise only the
 API is served. Every mutation writes an audit event (`delivery_created`, `delivery_updated`, `requirements_added`,
@@ -337,7 +340,9 @@ AI-derived claims:
   fully inspected.
 - Persistence: `scan_runs` / `scan_file_results` (settled runs, append-only),
   `package_analysis` (one row per run), `decision_records` (append-only decisions
-  incl. NOT_EVALUATED), `finding_decisions` (append-only triage). Findings retain
+  incl. NOT_EVALUATED), `finding_decisions` (append-only triage), `release_exports`
+  (immutable inspection records) and `deletion_records` (one tombstone per deleted
+  delivery). `PRAGMA user_version` is 2 (`SCHEMA_VERSION` in `repository.ts`). Findings retain
   their `run_id` forever; decisions carry over re-inspections by content
   fingerprint, including package findings (null file, null hash, sorted evidence).
 

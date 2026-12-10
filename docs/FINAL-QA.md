@@ -78,6 +78,10 @@ No dead ends found. No overclaim in the record. Contradiction was never rated RE
 - Memory use on the 3 GB host was not measured.
 - A full-page screenshot is a single image and was cropped to read it. Smaller details in uncropped areas of those pages may have been missed.
 
+## Status of D1-D9 at HEAD 6981e0d (added 2026-12-11)
+
+The defect list above is as found at `2336050`. All nine were handled in `f7fd075` (see `docs/POLISH-LOG.md`). Code check: D1 message and Retry button exist (`apps/web/src/api.ts`, `components/ui.tsx`); D2 chip text is "Ready" (`RELEASE_LABEL`). The other seven were not re-driven in a browser for this note. Left as noted in POLISH-LOG "Deferred": the audit-trail text "0 finding(s)" comes from the server and is unchanged; a hard reload with the server down still shows the browser's own error page. The test counts in the Numbers table are those at `2336050` (723 tests, 50 files); the current count is 740 tests, 52 files.
+
 ## R6-B update (2026-12-11, HEAD 205ffd9 + web fixes)
 
 New evidence, kept apart from the sections above. Full detail: `docs/R6-BROWSER-A11Y-VERIFICATION.md`.

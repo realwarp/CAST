@@ -120,7 +120,12 @@ properties, filenames and hashes:
   - total — `Grand total`, `Total amount`, `Total due`, `Amount due`,
     `Invoice total`, `Total`
 - **Document properties**: OOXML core properties (author, last modified by,
-  company, created, modified) and PDF Info metadata.
+  company, created, modified) and PDF Info metadata. The Office `Company` property
+  is stored in `docProps/app.xml` as `<Company>` or `<ap:Company>`; it is matched by XML
+  local name (`Company` or `company`) (DEF-1, fixed in `3b15c29`). A single-word label such as `Account` or `Customer`
+  counts only when a delimiter follows it, so "Account number (see instructions)"
+  is not a client statement (DEF-2, fixed in `3b15c29`). Details:
+  `eval/DEF-FIX-REPORT.md`.
 - **Filenames**: parsed into a base (what the deliverable is) and markers (what
   the name claims about it: final / draft / revision / copy / counter).
 - **Content hashes**: `sha256` per stored file, including visible rejection
