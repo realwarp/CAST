@@ -374,3 +374,15 @@ the smallest way to allow the D35 delete and nothing else. Alternatives rejected
 re-creating the trigger inside the delete (schema change per call, risky on failure) and
 removing audit deletion (breaks D35). Limit: anyone with raw database access can drop the
 triggers; this guards against bugs and accidents, not a hostile editor.
+## D37. Deleting a delivery leaves one minimal deletion record (supersedes D35/D36 in part)
+
+**Decision:** The purge in D35/D36 stays: files, findings, decisions and audit rows go.
+`deleteDelivery` also inserts one row into `deletion_records` in the same transaction:
+delivery id, deletion time, actor (default `user`, max 120), optional reason (max 500).
+No names, contents or findings. `BEFORE UPDATE` and `BEFORE DELETE` triggers abort, as on
+`release_exports`. `PRAGMA user_version` is now 2; the table is created by the existing
+idempotent schema step, so older databases open unchanged. `DELETE /api/deliveries/:id`
+accepts an optional JSON body `{actor, reason}`. `GET /api/deletions` lists the rows.
+
+**Reason:** Owner decision on F4: the deletion must stay provable without keeping evidence.
+Limit: anyone with raw database access can drop the triggers. The row is not signed.

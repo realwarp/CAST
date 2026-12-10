@@ -377,6 +377,15 @@ describe("immutability", () => {
     }
   });
 
+  test("delete records a tombstone with actor and reason; bad body is 400", async () => {
+    const id = await needsReview();
+    expect((await call("DELETE", `/api/deliveries/${id}`, { reason: "x".repeat(501) })).status).toBe(400);
+    expect((await call("DELETE", `/api/deliveries/${id}`, { name: "no" })).status).toBe(400);
+    expect((await call("DELETE", `/api/deliveries/${id}`, { actor: "Dana", reason: "asked" })).status).toBe(200);
+    const rows = (await call("GET", "/api/deletions")).json.deletions as any[];
+    expect(rows.find((r) => r.deliveryId === id)).toMatchObject({ actor: "Dana", reason: "asked" });
+  });
+
   test("A7: raw UPDATE and DELETE fail; the store has no such methods", async () => {
     const rec = await created(await needsReview());
     const raw = new Database(dbPath);

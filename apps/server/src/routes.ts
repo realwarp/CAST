@@ -110,6 +110,10 @@ const RequirementMatchSchema = z
   })
   .strict();
 
+const DeleteDeliverySchema = z
+  .object({ actor: ActorSchema.optional(), reason: z.string().trim().max(500).optional() })
+  .strict();
+
 const ActorOnlySchema = z
   .object({ actor: ActorSchema.optional() })
   .strict();
@@ -209,10 +213,14 @@ export function registerRoutes(router: Router, app: AppContext): void {
     return { status: 200, body: { delivery: updated } };
   });
 
-  router.delete("/api/deliveries/:id", async (_req, params) => {
+  router.get("/api/deletions", () => ({ status: 200, body: { deletions: app.repo.listDeletions() } }));
+
+  router.delete("/api/deliveries/:id", async (_req, params, _q, body) => {
     const delivery = requireDelivery(app, params.id!);
+    const parsed = DeleteDeliverySchema.safeParse(body ?? {});
+    if (!parsed.success) throw badRequest("Only actor (1-120 chars) and reason (max 500 chars) are accepted.");
     // Deleting a delivery removes its DB rows (cascade) and stored content.
-    app.repo.deleteDelivery(delivery.id);
+    app.repo.deleteDelivery(delivery.id, parsed.data);
     await app.store.removeTree(delivery.id);
     return { status: 200, body: { ok: true } };
   });

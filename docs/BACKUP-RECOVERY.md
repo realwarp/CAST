@@ -33,8 +33,8 @@ Tested: a database was created, backed up, overwritten with garbage, and the ser
 ## What CAST checks at start
 
 - **Integrity check.** `PRAGMA integrity_check` runs on every open. If it does not return `ok`, CAST refuses to start and prints "failed its integrity check". It does not repair or delete anything. Restore a backup.
-- **Schema version.** `PRAGMA user_version` is currently 1. A database with version 0 (made before versioning) is upgraded in place, and all its data stays as it was. A database with a higher version than the build knows is refused: use a newer CAST or restore an older backup.
-- **Audit trail.** Audit rows cannot be changed or deleted by SQL. The one exception is deleting a whole delivery, which removes that delivery's audit rows (DECISIONS D36).
+- **Schema version.** `PRAGMA user_version` is currently 2. A database with version 0 (made before versioning) is upgraded in place, and all its data stays as it was. A database with a higher version than the build knows is refused: use a newer CAST or restore an older backup.
+- **Audit trail.** Audit rows cannot be changed or deleted by SQL. The one exception is deleting a whole delivery, which removes that delivery's audit rows (DECISIONS D36). That delete leaves one record in `deletion_records` (delivery id, time, actor, reason; no content), also blocked from UPDATE and DELETE (DECISIONS D37).
 
 ## Limits
 

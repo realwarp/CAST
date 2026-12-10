@@ -247,7 +247,7 @@ export function findingFingerprint(
 }
 
 /** PRAGMA user_version of this build. 0 = database from before versioning. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Refuse to run on a damaged database. `PRAGMA integrity_check` returns one row "ok" when sound. */
 function checkIntegrity(db: SqlDb, path: string): void {
@@ -439,6 +439,22 @@ CREATE TRIGGER IF NOT EXISTS audit_events_no_delete
   WHEN NOT EXISTS (SELECT 1 FROM audit_delete_guard WHERE delivery_id = OLD.delivery_id)
   BEGIN SELECT RAISE(ABORT, 'audit events cannot be deleted'); END;
 ${RELEASE_EXPORTS_SCHEMA}
+
+-- Deletion tombstone (DECISIONS D37). One row per deleted delivery, written in the same
+-- transaction as the delete. No FK on purpose, no content, no names. Append-only by trigger.
+CREATE TABLE IF NOT EXISTS deletion_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  delivery_id TEXT NOT NULL,
+  deleted_at TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TRIGGER IF NOT EXISTS deletion_records_no_update
+  BEFORE UPDATE ON deletion_records
+  BEGIN SELECT RAISE(ABORT, 'deletion records cannot be updated'); END;
+CREATE TRIGGER IF NOT EXISTS deletion_records_no_delete
+  BEFORE DELETE ON deletion_records
+  BEGIN SELECT RAISE(ABORT, 'deletion records cannot be deleted'); END;
 `;
 
 /**
@@ -895,7 +911,7 @@ export class DeliveryRepository {
     );
   }
 
-  deleteDelivery(id: string): boolean {
+  deleteDelivery(id: string, opts: { actor?: string; reason?: string } = {}): boolean {
     const before = this.getDelivery(id);
     if (!before) return false;
     // PRAGMA foreign_keys is never enabled, so the declared ON DELETE CASCADE does not
@@ -924,12 +940,26 @@ export class DeliveryRepository {
       }
       this.db.run("DELETE FROM deliveries WHERE id = ?", [id]);
       this.db.run("DELETE FROM audit_delete_guard WHERE delivery_id = ?", [id]);
+      // Tombstone: id, time, actor, reason only. Survives the delivery; append-only by trigger.
+      this.db.run(
+        "INSERT INTO deletion_records (delivery_id, deleted_at, actor, reason) VALUES (?, ?, ?, ?)",
+        [id, nowIso(), opts.actor ?? "user", opts.reason ?? ""],
+      );
       this.db.exec("COMMIT");
     } catch (e) {
       this.db.exec("ROLLBACK");
       throw e;
     }
     return true;
+  }
+
+  /** Deletion tombstones, oldest first. Read-only. */
+  listDeletions(): { id: number; deliveryId: string; deletedAt: string; actor: string; reason: string }[] {
+    return this.db
+      .all<{ id: number; delivery_id: string; deleted_at: string; actor: string; reason: string }>(
+        "SELECT id, delivery_id, deleted_at, actor, reason FROM deletion_records ORDER BY id",
+      )
+      .map((r) => ({ id: r.id, deliveryId: r.delivery_id, deletedAt: r.deleted_at, actor: r.actor, reason: r.reason }));
   }
 
   /* --------------------------- files ---------------------------- */

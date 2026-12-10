@@ -188,8 +188,9 @@ Applies to inspection records: built by `packages/release-record` (format:
 - Deleting a delivery (`DELETE /api/deliveries/:id`) removes its child rows in one
   transaction (`deleteDelivery` in `packages/core/src/repository.ts`: `files`, `findings`,
   `decision_records`, `audit_events` and others), because SQLite foreign keys are never
-  enabled and the declared cascade does not run. This includes the audit rows. The deletion
-  itself is not recorded, and the API asks for no typed confirmation. Records stay.
+  enabled and the declared cascade does not run. This includes the audit rows. One tombstone row
+  (delivery id, time, actor, optional reason; no content) stays in `deletion_records`, blocked from
+  UPDATE and DELETE by trigger (D37). The API asks for no typed confirmation. Records stay.
   (The gap noted in `PHASE5-VERIFICATION.md` section 7 was fixed afterwards.)
 - A record is a snapshot of persisted evidence. The builder takes the verdict from the
   stored decision and refuses a `not_evaluated` decision. Eligibility refuses a stale
