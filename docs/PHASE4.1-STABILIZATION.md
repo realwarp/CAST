@@ -539,7 +539,7 @@ dialog component in the app and none was added); it now has
 
 ### 14.4 Verification (fresh scratch data, real API, system Chrome)
 
-Data: `<HOME>\.kiro\crew\scratch\phase4.1-finalization\data`. One
+Data: `<scratch>\phase4.1-finalization\data`. One
 dense delivery of 13 files built from the existing `@cast/synth` scenarios
 (client mismatch, encrypted PDF, consistent, conflicting dates, duplicate
 content, unexpected file), 26 findings: 2 high, 12 medium, 12 low, plus one
@@ -565,7 +565,7 @@ real-browser runs.
 
 ### 14.5 Visual review
 
-New captures: `<HOME>\.kiro\crew\scratch\phase4.1-finalization\screens\`
+New captures: `<scratch>\phase4.1-finalization\screens\`
 (`vp{1440,1280,900}_dense_RELEASE_DECISION.png`, `*_dense_workspace_FULL.png`,
 `vp*_delete_dialog_*.png`, `vp1440_goto_finding_expanded.png`,
 `vp1440_after_reeval_top.png`, `vp1280_after_delete_list.png`).

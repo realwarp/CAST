@@ -1,5 +1,5 @@
 {
-  "note": "Manifest only. Documents are NOT committed; they live in <HOME>\\.kiro\\crew\\scratch\\real-eval (corpus/, derived/). All real files were downloaded from public URLs; none was uploaded anywhere. archive.zip hash depends on build time and may differ on rebuild. Packages that rename real files (N1-N5) are defined in packages.ts; they add no new files.",
+  "note": "Manifest only. Documents are NOT committed; they live in <scratch>\\real-eval (corpus/, derived/). All real files were downloaded from public URLs; none was uploaded anywhere. archive.zip hash depends on build time and may differ on rebuild. Packages that rename real files (N1-N5) are defined in packages.ts; they add no new files.",
   "baseFileKey": {
     "D": "midtier-schedule21-variation-form.docx",
     "C": "mhra-serious-breach-form-v7.docx",

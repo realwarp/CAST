@@ -68,7 +68,7 @@ Button text `accent-ink` on accent: 7.48. ink-3 on the review-tinted panel backg
 - Touch targets: several inline buttons are 15-21px tall (hash button, download links, "Go to finding"). WCAG 2.2 AA minimum (24px) was not enforced by axe here. Not fixed, as it needs layout changes.
 - Reduced-motion and 200% zoom/text-resize were not tested.
 - axe-core covers about a third of WCAG issues. Passing it is not a conformance claim.
-- Scratch folder `<HOME>\.kiro\crew\scratch\a11y` holds the scripts, `result.json` and the screenshots in `screens/`.
+- Scratch folder `<scratch>\a11y` holds the scripts, `result.json` and the screenshots in `screens/`.
 
 ## R6-B update (2026-12-11, HEAD 205ffd9 + web fixes)
 

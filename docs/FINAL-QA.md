@@ -20,7 +20,7 @@ Provoked on purpose: the 400 and its console line come from submitting the empty
 - Fresh scratch data dir (the script refuses a non-empty one). Production start, one port, `127.0.0.1:4318`.
 - Real Chrome (`channel: chrome`), headless, widths 1440x1000, 1280x900, 900x1000.
 - Packages from `@cast/synth`: `client-mismatch` (proposal.docx names Northwind Traders, cost-summary.docx names Contoso Ltd) and `consistent` (2 DOCX + 1 PDF, clean). Everything past the file bytes was done by clicking in the UI: create, import, add requirements, inspect, verify requirements, triage, evaluate, create record, download.
-- Screenshots in `<HOME>\.kiro\crew\scratch\final-qa\screens`. Only the ones cited below were kept. Data, downloads and other scratch were deleted.
+- Screenshots in `<scratch>\final-qa\screens`. Only the ones cited below were kept. Data, downloads and other scratch were deleted.
 
 ## Steps
 

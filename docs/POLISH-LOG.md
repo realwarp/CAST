@@ -2,7 +2,7 @@
 
 Scope: `apps/web/src` only. No change to the release engine, policy, fingerprints, statuses or any API.
 Checked in real Chrome (via `apps/web/e2e/full-journey.mjs`, 10 PASS, 0 FAIL) on scratch data. The journey captures 1440, 1280 and 900 px.
-Cited screenshots (crops of the journey captures) are in `<HOME>\.kiro\crew\scratch\polish\screens`.
+Cited screenshots (crops of the journey captures) are in `<scratch>\polish\screens`.
 
 | D | Before | After | Seen |
 |---|---|---|---|

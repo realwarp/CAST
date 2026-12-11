@@ -22,3 +22,31 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Test and tooling output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+packages/*/test/tmp-*/
+
+# Local databases (SQLite and sidecar files) and uploaded delivery files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Scratch and temp
+scratch/
+tmp/
+*.tmp
+*.bak
+
+# Env (keep examples)
+.env.*
+!.env.example
+
+# Browser profiles
+.playwright/

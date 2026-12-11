@@ -46,7 +46,7 @@ Workflow: create a delivery (name, recipient, paste the brief, list restricted t
 ## Evidence on Hand
 
 - User's product brief (conversation, summarized in docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/SECURITY.md).
-- WARP brand reference: `<LOCAL_WORKSPACE>\Warp Brand Theme and Naming System.md` (philosophy reference only; CAST identity must stand alone).
+- WARP brand reference: a private WARP brand note (not part of this repository) (philosophy reference only; CAST identity must stand alone).
 - Demo fixture plan: ACME branding package (Brand_Guidelines.pptx, Pricing.xlsx, Proposal_v2.pdf, Logo_Final.png, missing Typography_Guide.pdf) — to be generated programmatically; no findings hardcoded.
 - No logos, no marketing copy, no customer evidence exists yet. Do not fabricate any.
 

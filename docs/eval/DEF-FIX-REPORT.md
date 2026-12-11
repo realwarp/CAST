@@ -84,4 +84,4 @@ DEF-1 is fixed as written, but it exposes a design question: should a Company pr
 
 - No accuracy percentage is given.
 - No real labelled client positives exist, so the DEF-2 fix could only be checked for removed false positives, not for lost true positives, apart from the unit test.
-- Scratch files stayed under `<HOME>\.kiro\crew\scratch\real-eval\` (`results-before.json` added).
+- Scratch files stayed under `<scratch>\real-eval\` (`results-before.json` added).

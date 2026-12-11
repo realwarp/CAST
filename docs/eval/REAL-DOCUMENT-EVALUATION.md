@@ -10,7 +10,7 @@ No server was started. No document was uploaded anywhere.
 - It is a **small, controlled** run on public documents: 30 real files (PDF 8, DOCX 13, XLSX 6, PPTX 3) and 27 derived files, in 33 packages.
 - It is **not** an accuracy measurement. There is **no overall accuracy figure**. Counts are per check, from a few packages each. One more package could move any number.
 - It is **not** customer data. Every real file is a public form, template or contract text. See `corpus-manifest.json` (source URL, licence, SHA-256, description).
-- Documents are **not committed**. They are in `<HOME>\.kiro\crew\scratch\real-eval\` (`corpus/`, `derived/`).
+- Documents are **not committed**. They are in `<scratch>\real-eval\` (`corpus/`, `derived/`).
 - Real client deliveries may behave differently (invoices, branded decks, scanned pages).
 
 ## 2. Method

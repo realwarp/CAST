@@ -18,9 +18,9 @@ The verifier wrote none of the product code and changed none. Spec: `PHASE5-RELE
 
 - Isolated data: `CAST_DATA_DIR=<scratch>\data CAST_PORT=4318 bun src/main.ts` in `apps/server`, and
   `bun x vite --port 5183 --strictPort` in `apps/web`. The data directory was empty at the start of the final run.
-- `PLAYWRIGHT_CORE_DIR=<HOME> JOURNEY_OUT=<scratch> node apps/web/e2e/release-record.journey.mjs`
+- `PLAYWRIGHT_CORE_DIR=<dir-containing-node_modules/playwright-core> JOURNEY_OUT=<scratch> node apps/web/e2e/release-record.journey.mjs`
   with system Chrome (`channel: "chrome"`, headless).
-- Scratch: `<HOME>\.kiro\crew\scratch\phase5-verification` (`results.json`, `screens\`, `downloads\`).
+- Scratch: `<scratch>\phase5-verification` (`results.json`, `screens\`, `downloads\`).
 - The script seeds three deliveries through the real API from `@cast/synth` scenarios
   (`false-positive-traps` for READY, `client-mismatch` for NEEDS REVIEW), then drives the UI.
   It deletes every delivery on the API first. Do not point it at real data.
@@ -50,7 +50,7 @@ only to load pages; it uses `page.goto`.
 
 ## 4. Screenshots
 
-Saved under `<HOME>\.kiro\crew\scratch\phase5-verification\screens`:
+Saved under `<scratch>\phase5-verification\screens`:
 `b1-workspace-ready-1280.png`, `b4-record-html-ready-1280.png`, `b6-record-html-xss-1280.png`,
 `b9-reports-after-delete-1280.png`, `b11-workspace-{1440,1280,900}.png`, `b11-reports-{1440,1280,900}.png`.
 

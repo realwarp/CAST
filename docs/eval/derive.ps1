@@ -3,7 +3,7 @@
 # fields exist for checks that no safe real source covers. Nothing here is
 # uploaded anywhere; inputs and outputs stay under the scratch folder.
 #
-#   pwsh docs/eval/derive.ps1 -Root <HOME>\.kiro\crew\scratch\real-eval
+#   pwsh docs/eval/derive.ps1 -Root <scratch>\real-eval
 param([Parameter(Mandatory)][string]$Root)
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem

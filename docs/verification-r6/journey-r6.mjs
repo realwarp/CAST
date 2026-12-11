@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const REPO = "<HOME>/Desktop/work";
+const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../..");
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\//, ""));
 const BROWSER = process.argv[2];
 const OUT = path.join(HERE, "out", BROWSER);

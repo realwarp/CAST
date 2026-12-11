@@ -108,4 +108,4 @@ Not added. Checks 5 to 13 need files that carry labelled client, deadline, conta
 ## 6. Files
 
 - Raw result (after): `docs/eval/results-r6.json`. Original baseline: `docs/eval/results.json` (same as scratch `results-before.json`). DEF-stage run: scratch `results-def.json`.
-- Scratch (not committed): `<HOME>\.kiro\crew\scratch\real-eval\` (`results-r6-1..3.json`, `cmp.ts`, `den.ts`).
+- Scratch (not committed): `<scratch>\real-eval\` (`results-r6-1..3.json`, `cmp.ts`, `den.ts`).
