@@ -91,7 +91,7 @@ Added: `coverage/`, `.nyc_output/`, `playwright-report/`, `test-results/`, `pack
 | Copyright holder declared | **nowhere** (no author, owner or holder in `package.json`, README or `docs/DECISIONS.md`) |
 | `LICENSE` file | did not exist |
 
-Action: added `LICENSE` with the standard MIT text and the line `Copyright (c) 2026 CAST contributors`. The holder name is my placeholder, because none is declared. **The owner should confirm or replace it** (a person, `realwarp`, or an organisation) before publishing. `package.json` has `"private": true`, which only blocks npm publish and does not affect the license.
+Action: added `LICENSE` with the standard MIT text and the line `Copyright (c) 2026 realwarp` (holder set by the owner). `package.json` has `"private": true`, which only blocks npm publish and does not affect the license.
 
 ### Third-party notices
 
